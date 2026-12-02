@@ -64,6 +64,7 @@ class Promocion(db.Model):
                 "nombre": self.producto.nombre,
                 "imagen_url": self.producto.imagen_principal,
                 "precio": float(self.producto.precio),
+                "precio_final": self.producto.precio_final,
             } if self.producto else None,
             "fecha_inicio": self.fecha_inicio.isoformat() if self.fecha_inicio else None,
             "fecha_fin": self.fecha_fin.isoformat() if self.fecha_fin else None,

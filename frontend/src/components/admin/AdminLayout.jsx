@@ -194,7 +194,7 @@ export default function AdminLayout() {
 function PestanasSeccion({ seccion, paginaActiva, reducir }) {
   return (
     <LayoutGroup id="pestanas-seccion">
-      <nav aria-label={`Páginas de ${seccion.label}`} className="-mx-4 mb-6 overflow-x-auto overflow-y-hidden border-b border-plum/12 px-4 sm:mx-0 sm:px-0">
+      <nav aria-label={`Páginas de ${seccion.label}`} className="-mx-4 mb-6 overflow-x-auto overflow-y-hidden border-b [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-plum/12 px-4 sm:mx-0 sm:px-0">
         <div className="flex gap-6">
           {seccion.paginas.map((p) => {
             const activa = p.to === paginaActiva;

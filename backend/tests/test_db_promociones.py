@@ -16,4 +16,5 @@ def test_lista_con_promocion_ligada_a_un_producto(fabrica, cliente):
     producto = r.get_json()[0]["producto"]
     assert producto["id"] == p.id
     assert producto["precio"] == 80
+    assert producto["precio_final"] == 80
     assert "imagen_url" in producto
