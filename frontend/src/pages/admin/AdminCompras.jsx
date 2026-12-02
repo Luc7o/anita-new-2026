@@ -102,8 +102,9 @@ export default function AdminCompras() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-plum">Compras</h1>
-          <p className="text-sm text-plum-soft">Mercadería que le compras a tus proveedores. Cada compra sube el stock.</p>
+          <p className="ceja">Inventario</p>
+          <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Compras</h1>
+          <p className="mt-2 text-sm text-plum-soft">Mercadería que le compras a tus proveedores. Cada compra sube el stock.</p>
         </div>
         {puedeRegistrar && (
           <Link

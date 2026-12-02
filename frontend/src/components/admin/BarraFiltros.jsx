@@ -5,7 +5,7 @@ import { IconSearch, IconClose } from "../Icons.jsx";
 // buscador a la izquierda, filtros al lado y "Limpiar filtros" cuando hay alguno activo.
 
 const claseControl =
-  "rounded-[10px] bg-white text-sm text-plum ring-1 ring-plum/20 hover:ring-plum/40 focus:outline-hidden focus:ring-2 focus:ring-berry";
+  "h-11 rounded-full bg-transparent text-sm font-semibold normal-case tracking-normal text-plum ring-1 ring-plum/20 transition-shadow hover:ring-plum focus:outline-hidden focus:ring-2 focus:ring-plum";
 
 // Compara sin importar mayúsculas ni tildes; cada palabra escrita debe aparecer en algún campo.
 const normalizar = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -18,7 +18,7 @@ export function coincide(busqueda, ...campos) {
 
 export function SelectFiltro({ etiqueta, value, onChange, children }) {
   return (
-    <select aria-label={etiqueta} value={value} onChange={(e) => onChange(e.target.value)} className={`${claseControl} px-3 py-2`}>
+    <select aria-label={etiqueta} value={value} onChange={(e) => onChange(e.target.value)} className={`${claseControl} pl-4 pr-3`}>
       {children}
     </select>
   );
@@ -26,7 +26,7 @@ export function SelectFiltro({ etiqueta, value, onChange, children }) {
 
 export function CampoFecha({ etiqueta, value, onChange, min, max }) {
   return (
-    <label className="flex items-center gap-2 text-sm text-plum-soft">
+    <label className="ceja flex items-center gap-2">
       {etiqueta}
       <input
         type="date"
@@ -34,7 +34,7 @@ export function CampoFecha({ etiqueta, value, onChange, min, max }) {
         min={min || undefined}
         max={max || undefined}
         onChange={(e) => onChange(e.target.value)}
-        className={`${claseControl} px-3 py-1.5`}
+        className={`${claseControl} px-4`}
       />
     </label>
   );
@@ -42,9 +42,9 @@ export function CampoFecha({ etiqueta, value, onChange, min, max }) {
 
 export default function BarraFiltros({ busqueda, onBusqueda, placeholder, hayFiltros, onLimpiar, children }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2" role="search">
+    <div className="mb-5 mt-6 flex flex-wrap items-center gap-2" role="search">
       <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
-        <IconSearch size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-plum-soft" />
+        <IconSearch size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-plum-soft" />
         <input
           type="search"
           value={busqueda}
@@ -52,7 +52,7 @@ export default function BarraFiltros({ busqueda, onBusqueda, placeholder, hayFil
           aria-label={placeholder}
           placeholder={placeholder}
           onChange={(e) => onBusqueda(e.target.value)}
-          className={`${claseControl} w-full py-2 pl-9 pr-9 [&::-webkit-search-cancel-button]:appearance-none`}
+          className={`${claseControl} w-full pl-10 pr-9 [&::-webkit-search-cancel-button]:appearance-none`}
         />
         {busqueda && (
           <button
@@ -67,7 +67,7 @@ export default function BarraFiltros({ busqueda, onBusqueda, placeholder, hayFil
       </div>
       {children}
       {hayFiltros && (
-        <button type="button" onClick={onLimpiar} className="px-1 text-sm font-medium text-berry hover:underline">
+        <button type="button" onClick={onLimpiar} className="px-2 text-sm font-bold text-berry hover:underline">
           Limpiar filtros
         </button>
       )}

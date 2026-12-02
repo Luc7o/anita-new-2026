@@ -9,13 +9,26 @@ import React from "react";
 //   cambio: % frente al periodo anterior (null si no hay con qué comparar)
 //   textoCambio: p. ej. "frente a octubre"
 //   modo: "meses" (guía y monto en cada punto) o "dias" (solo el mejor día; sin guías)
-//   cierre: muestra el monto y el cambio junto a la flecha (por defecto solo en "meses": en «días»
+//   cierre: muestra el monto y el cambio arriba a la derecha (por defecto solo en "meses": en «días»
 //           la cifra grande ya está al lado del gráfico y repetirla lo ensucia)
 
 const formato = (n) => Number(n || 0).toLocaleString("es-PE", { maximumFractionDigits: 0 });
 const formatoSoles = (n) => `S/ ${Number(n || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function GraficoLinea({ puntos = [], cambio = null, textoCambio = "", modo = "meses", alto = 240, etiquetaFinal, cierre = modo === "meses" }) {
+  // El SVG se estira (preserveAspectRatio="none"), así que el ángulo real del último tramo
+  // depende del ancho: se mide para que la punta de la flecha siga la línea sin quiebre.
+  const caja = React.useRef(null);
+  const [ancho, setAncho] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const el = caja.current;
+    if (!el) return undefined;
+    const medir = () => setAncho(el.clientWidth);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const n = puntos.length;
   if (!n) return null;
   const maximo = Math.max(...puntos.map((p) => p.total), 0) || 1;
@@ -26,10 +39,25 @@ export default function GraficoLinea({ puntos = [], cambio = null, textoCambio =
   const ultimo = puntos[n - 1];
   const mejor = puntos.reduce((a, p, i) => (p.total > puntos[a].total ? i : a), 0);
   const sinVentas = puntos.every((p) => !p.total);
+  // Dirección del último tramo en píxeles (con un solo punto, según la tendencia).
+  const angulo = n > 1 && ancho
+    ? Math.atan2(((pts[n - 1][1] - pts[n - 2][1]) / 100) * alto, ((pts[n - 1][0] - pts[n - 2][0]) / 1000) * ancho) * (180 / Math.PI)
+    : sube ? -45 : 45;
+  const color = sube ? "text-berry" : "text-peligro";
 
   return (
     <figure className="m-0">
-      <div className="relative" style={{ height: alto }} role="img" aria-label={resumen(puntos, cambio, textoCambio)}>
+      {cierre && (
+        <div className="mb-3 text-right">
+          <span className={`block text-2xl font-extrabold tracking-tight ${color}`}>{etiquetaFinal ?? formatoSoles(ultimo.total)}</span>
+          {cambio != null && (
+            <span className={`mt-0.5 block text-xs font-bold ${sube ? "text-exito" : "text-peligro"}`}>
+              {sube ? "sube" : "baja"} {Math.abs(Math.round(cambio))}% {textoCambio}
+            </span>
+          )}
+        </div>
+      )}
+      <div ref={caja} className="relative" style={{ height: alto }} role="img" aria-label={resumen(puntos, cambio, textoCambio)}>
         <svg viewBox="0 0 1000 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           {n > 1 && (
             <polyline
@@ -72,30 +100,17 @@ export default function GraficoLinea({ puntos = [], cambio = null, textoCambio =
           </span>
         )}
 
-        {/* Final: guía magenta, flecha de tendencia y el dato de cierre. */}
+        {/* Final: guía magenta hasta el último punto. */}
         <span aria-hidden="true" className={`absolute bottom-0 border-l border-dashed ${sube ? "border-berry/40" : "border-peligro/40"}`} style={{ left: `${x(n - 1)}%`, height: `${altura(ultimo.total)}%` }} />
+        {/* Punta de flecha: dos trazos del mismo grosor que el tramo, girados según su ángulo,
+            con la punta exactamente en el último punto: la línea misma es el asta. */}
         <svg
-          viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-          className={`absolute ${sube ? "text-berry" : "text-peligro"}`}
-          style={{ left: `${x(n - 1)}%`, bottom: `${altura(ultimo.total)}%`, margin: sube ? "0 0 -9px -9px" : "0 0 -21px -9px" }}
+          width="22" height="22" viewBox="-11 -11 22 22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+          className={`pointer-events-none absolute overflow-visible ${color}`}
+          style={{ left: `${x(n - 1)}%`, bottom: `${altura(ultimo.total)}%`, margin: "0 0 -11px -11px", transform: `rotate(${angulo}deg)` }}
         >
-          {sube ? (
-            <><path d="M6 18 18 6" /><path d="M8.5 6H18v9.5" /></>
-          ) : (
-            <><path d="M6 6l12 12" /><path d="M18 8.5V18H8.5" /></>
-          )}
+          <path d="M-9 -7 0 0 -9 7" />
         </svg>
-        {cierre && <span
-          className="absolute whitespace-nowrap text-right"
-          style={{ right: `calc(${100 - x(n - 1)}% + 20px)`, bottom: `calc(${Math.max(altura(ultimo.total), 22)}% - 36px)` }}
-        >
-          <span className={`block text-2xl font-extrabold tracking-tight ${sube ? "text-berry" : "text-peligro"}`}>{etiquetaFinal ?? formatoSoles(ultimo.total)}</span>
-          {cambio != null && (
-            <span className={`mt-0.5 block text-xs font-bold ${sube ? "text-exito" : "text-peligro"}`}>
-              {sube ? "sube" : "baja"} {Math.abs(Math.round(cambio))}% {textoCambio}
-            </span>
-          )}
-        </span>}
       </div>
 
       {modo === "meses" ? (

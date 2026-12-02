@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Select } from "@base-ui/react/select";
 import { api } from "../../api/client.js";
 import ErrorCarga from "../../components/ErrorCarga.jsx";
 import { SkeletonPanelAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
@@ -34,8 +35,6 @@ function periodos() {
 export default function AdminNegocio() {
   const opciones = useMemo(periodos, []);
   const [periodo, setPeriodo] = useState(opciones[0]);
-  const [eligiendo, setEligiendo] = useState(false); // formulario de fechas a mano
-  const [rango, setRango] = useState({ desde: opciones[0].desde, hasta: opciones[0].hasta });
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
@@ -60,54 +59,7 @@ export default function AdminNegocio() {
     <div className="mx-auto max-w-5xl">
       <p className="ceja">Cómo va la tienda</p>
       <h1 className="titulo-revista mt-2 text-4xl text-plum sm:text-5xl">Negocio</h1>
-      <div role="group" aria-label="Periodo" className="mt-5 flex flex-wrap gap-2">
-        {opciones.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            aria-pressed={o.id === periodo.id}
-            onClick={() => setPeriodo(o)}
-            className={`min-h-10 rounded-full border px-4 text-sm font-semibold transition-colors ${
-              o.id === periodo.id ? "border-plum bg-plum text-ivory" : "border-plum/20 text-plum hover:border-plum"
-            }`}
-          >
-            {o.label}
-          </button>
-        ))}
-        <button
-          type="button"
-          aria-pressed={periodo.id === "fechas"}
-          aria-expanded={eligiendo}
-          onClick={() => setEligiendo((v) => !v)}
-          className={`min-h-10 rounded-full border px-4 text-sm font-semibold transition-colors ${
-            periodo.id === "fechas" ? "border-plum bg-plum text-ivory" : "border-plum/20 text-plum hover:border-plum"
-          }`}
-        >
-          {periodo.id === "fechas" ? periodo.label : "Elegir fechas"}
-        </button>
-      </div>
-      {eligiendo && (
-        <form
-          className="mt-3 flex flex-wrap items-end gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!rango.desde || !rango.hasta || rango.desde > rango.hasta) return;
-            const corto = (f) => new Date(`${f}T12:00`).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" });
-            setPeriodo({ id: "fechas", label: `${corto(rango.desde)} – ${corto(rango.hasta)}`, desde: rango.desde, hasta: rango.hasta, comparado: "el mismo largo antes" });
-            setEligiendo(false);
-          }}
-        >
-          <label className="grid gap-1 text-xs font-semibold text-plum-soft">
-            Desde
-            <input type="date" required value={rango.desde} max={rango.hasta || undefined} onChange={(e) => setRango((r) => ({ ...r, desde: e.target.value }))} className="h-10 border border-plum/25 bg-transparent px-3 text-sm text-plum" />
-          </label>
-          <label className="grid gap-1 text-xs font-semibold text-plum-soft">
-            Hasta
-            <input type="date" required value={rango.hasta} min={rango.desde || undefined} onChange={(e) => setRango((r) => ({ ...r, hasta: e.target.value }))} className="h-10 border border-plum/25 bg-transparent px-3 text-sm text-plum" />
-          </label>
-          <button type="submit" className="min-h-10 border border-plum bg-plum px-4 text-sm font-bold text-ivory hover:bg-plum/85">Ver</button>
-        </form>
-      )}
+      <SelectorPeriodo opciones={opciones} periodo={periodo} alCambiar={setPeriodo} />
 
       {error ? (
         <ErrorCarga className="mt-8" onReintentar={cargar} />
@@ -118,6 +70,65 @@ export default function AdminNegocio() {
           <Contenido datos={datos} periodo={periodo} />
         </div>
       )}
+    </div>
+  );
+}
+
+const corto = (f) => new Date(`${f}T12:00`).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" });
+
+// Periodo: un desplegable con los rangos de siempre y, al lado, las dos fechas. Elegir un rango
+// rellena las fechas; tocar una fecha cambia el desplegable a «Fechas elegidas».
+function SelectorPeriodo({ opciones, periodo, alCambiar }) {
+  const cambiarFecha = (campo, valor) => {
+    const r = { desde: periodo.desde, hasta: periodo.hasta, [campo]: valor };
+    if (!r.desde || !r.hasta || r.desde > r.hasta) return;
+    alCambiar({ id: "fechas", label: `${corto(r.desde)} – ${corto(r.hasta)}`, ...r, comparado: "el mismo largo antes" });
+  };
+  const claseFecha = "h-11 min-w-0 rounded-full border border-plum/20 bg-transparent px-4 text-sm font-semibold text-plum outline-none transition-colors hover:border-plum focus-visible:border-plum";
+
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <Select.Root
+        value={periodo.id}
+        onValueChange={(id) => {
+          const o = opciones.find((x) => x.id === id);
+          if (o) alCambiar(o);
+        }}
+      >
+        <Select.Trigger
+          aria-label="Periodo"
+          className="flex h-11 min-w-52 items-center justify-between gap-3 rounded-full border border-plum bg-plum pl-5 pr-4 text-sm font-semibold text-ivory outline-none transition-colors hover:bg-plum/90 focus-visible:ring-2 focus-visible:ring-berry/50"
+        >
+          <Select.Value>{(id) => (id === "fechas" ? "Fechas elegidas" : opciones.find((x) => x.id === id)?.label)}</Select.Value>
+          <Select.Icon className="flex transition-transform duration-200 data-[popup-open]:rotate-180">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner alignItemWithTrigger={false} side="bottom" align="start" sideOffset={6} className="z-[60]">
+            <Select.Popup className="menu-cuenta min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-2xl border border-plum/15 bg-[var(--admin-pg,#fff)] p-1.5 text-plum shadow-[0_20px_40px_-18px_rgb(0_0_0/0.35)] outline-none">
+              {opciones.map((o) => (
+                <Select.Item
+                  key={o.id}
+                  value={o.id}
+                  className="flex cursor-default items-center justify-between gap-6 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none select-none data-[highlighted]:bg-plum/[0.06]"
+                >
+                  <Select.ItemText>{o.label}</Select.ItemText>
+                  <Select.ItemIndicator className="text-berry">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7" /></svg>
+                  </Select.ItemIndicator>
+                </Select.Item>
+              ))}
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+
+      <div role="group" aria-label="Fechas" className="flex flex-wrap items-center gap-2">
+        <input type="date" aria-label="Desde" required value={periodo.desde} max={periodo.hasta} onChange={(e) => cambiarFecha("desde", e.target.value)} className={claseFecha} />
+        <span aria-hidden="true" className="text-plum-soft">–</span>
+        <input type="date" aria-label="Hasta" required value={periodo.hasta} min={periodo.desde} onChange={(e) => cambiarFecha("hasta", e.target.value)} className={claseFecha} />
+      </div>
     </div>
   );
 }

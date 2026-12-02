@@ -303,8 +303,9 @@ export default function AdminPromociones() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="mb-1 text-2xl font-semibold text-plum">Promociones de Temporada</h1>
-        <p className="text-sm text-plum-soft">
+        <p className="ceja">Catálogo</p>
+        <h1 className="titulo-revista mb-1 mt-2 text-4xl sm:text-5xl text-plum">Promociones de Temporada</h1>
+        <p className="mt-2 text-sm text-plum-soft">
           Los banners que se muestran en el carrusel del inicio. Crea una para el Día de la Madre, el Día del Niño,
           Navidad, etc. y actívala solo mientras dure la campaña.
         </p>
@@ -312,7 +313,7 @@ export default function AdminPromociones() {
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         <form onSubmit={guardar} className="glass h-fit space-y-4 rounded-2xl p-6">
-          <h2 className="text-lg font-semibold text-plum">{editandoId ? "Editar promoción" : "Nueva promoción"}</h2>
+          <h2 className="titulo-revista text-2xl text-plum">{editandoId ? "Editar promoción" : "Nueva promoción"}</h2>
 
           <VistaPrevia form={form} />
 

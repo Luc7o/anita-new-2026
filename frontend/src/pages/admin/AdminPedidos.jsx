@@ -85,8 +85,9 @@ export default function AdminPedidos() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-plum">Pedidos</h1>
-        <p className="text-sm text-plum-soft">Toca un pedido para ver su detalle y cambiar su estado.</p>
+        <p className="ceja">Ventas</p>
+        <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Pedidos</h1>
+        <p className="mt-2 text-sm text-plum-soft">Toca un pedido para ver su detalle y cambiar su estado.</p>
       </div>
 
       <BarraFiltros
