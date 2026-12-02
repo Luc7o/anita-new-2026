@@ -84,6 +84,10 @@ def actualizar(proveedor_id):
         proveedor.ruc = ruc
 
     campos = ["nombre", "contacto_nombre", "telefono", "email", "direccion", "notas", "activo"]
+    if "nombre" in data:
+        data["nombre"] = (data["nombre"] or "").strip()
+        if not data["nombre"]:
+            return jsonify({"error": "El nombre es obligatorio"}), 400
     for campo in campos:
         if campo in data:
             setattr(proveedor, campo, data[campo])

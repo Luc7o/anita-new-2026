@@ -42,3 +42,13 @@ def test_almacen_filtra_por_proveedor(fabrica, cliente):
     r = cliente.get(f"/api/admin/almacen/stock?proveedor_id={proveedor['id']}", headers=cab)
     assert [p["producto_id"] for p in r.get_json()["productos"]] == [suyo.id]
     assert r.get_json()["productos"][0]["precio"] == 80
+
+
+def test_un_proveedor_no_se_queda_sin_nombre_y_se_puede_reactivar(fabrica, cliente):
+    cab = fabrica.cabeceras(fabrica.usuario("almacen"))
+    ruta = f"/api/admin/proveedores/{cliente.post('/api/admin/proveedores', json={'nombre': 'Cueros Prueba'}, headers=cab).get_json()['id']}"
+    assert cliente.put(ruta, json={"nombre": "  "}, headers=cab).status_code == 400
+    cliente.delete(ruta, headers=cab)
+    assert cliente.get(ruta, headers=cab).get_json()["activo"] is False
+    r = cliente.put(ruta, json={"activo": True}, headers=cab)
+    assert (r.get_json()["nombre"], r.get_json()["activo"]) == ("Cueros Prueba", True)
