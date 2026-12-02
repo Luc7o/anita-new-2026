@@ -69,8 +69,10 @@ class ProveedorProducto(db.Model):
                 "nombre": self.producto.nombre,
                 "sku": self.producto.sku,
                 "imagen_url": self.producto.imagen_principal,
-                "precio": float(self.producto.precio),
+                "precio": self.producto.precio_final,
                 "stock": self.producto.stock,
+                "estado_stock": self.producto.estado_stock,
+                "activo": bool(self.producto.activo),
             } if self.producto else None,
         }
 

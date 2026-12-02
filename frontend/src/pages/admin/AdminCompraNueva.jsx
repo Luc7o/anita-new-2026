@@ -33,7 +33,7 @@ export default function AdminCompraNueva() {
   useBloquearSalida(cambios);
 
   const [proveedores, setProveedores] = useState(null);
-  const [proveedorId, setProveedorId] = useState("");
+  const [proveedorId, setProveedorId] = useState(() => new URLSearchParams(window.location.search).get("proveedor") || "");
   const [precios, setPrecios] = useState({}); // precio acordado con el proveedor, por producto
   const [surtido, setSurtido] = useState(false); // el proveedor tiene productos anotados
   const [tipoDocumento, setTipoDocumento] = useState("factura");
