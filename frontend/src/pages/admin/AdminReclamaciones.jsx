@@ -82,7 +82,7 @@ function DetalleReclamo({ reclamo, puedeResponder, onCerrar, onRespondido }) {
       className="max-h-[90vh] w-[min(94vw,720px)] overflow-y-auto rounded-2xl bg-white p-5 sm:p-7">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 id="reclamo-titulo" className="titulo-revista text-2xl text-plum">
+          <h2 id="reclamo-titulo" className="text-lg font-bold text-plum">
             {reclamo.tipo === "queja" ? "Queja" : "Reclamo"} N° {reclamo.codigo}
           </h2>
           <p className="text-sm text-plum-soft">
@@ -184,8 +184,7 @@ export default function AdminReclamaciones() {
 
   return (
     <div>
-      <p className="ceja">Ventas</p>
-      <h1 className="titulo-revista mb-2 mt-2 text-4xl sm:text-5xl text-plum">Libro de Reclamaciones</h1>
+      <h1 className="text-2xl font-extrabold text-plum">Libro de reclamaciones</h1>
       <p className="mb-6 text-sm text-plum-soft">
         Cada reclamo o queja debe responderse en un máximo de 15 días hábiles.
       </p>

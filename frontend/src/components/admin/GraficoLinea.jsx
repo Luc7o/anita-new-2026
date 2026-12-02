@@ -8,14 +8,11 @@ import React from "react";
 //   puntos: [{ etiqueta: "Nov", total: 7691.9 }, …]
 //   cambio: % frente al periodo anterior (null si no hay con qué comparar)
 //   textoCambio: p. ej. "frente a octubre"
-//   modo: "meses" (guía y monto en cada punto) o "dias" (solo el mejor día; sin guías)
-//   cierre: muestra el monto y el cambio arriba a la derecha (por defecto solo en "meses": en «días»
-//           la cifra grande ya está al lado del gráfico y repetirla lo ensucia)
 
 const formato = (n) => Number(n || 0).toLocaleString("es-PE", { maximumFractionDigits: 0 });
 const formatoSoles = (n) => `S/ ${Number(n || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-export default function GraficoLinea({ puntos = [], cambio = null, textoCambio = "", modo = "meses", alto = 240, etiquetaFinal, cierre = modo === "meses" }) {
+export default function GraficoLinea({ puntos = [], cambio = null, textoCambio = "", alto = 240 }) {
   // El SVG se estira (preserveAspectRatio="none"), así que el ángulo real del último tramo
   // depende del ancho: se mide para que la punta de la flecha siga la línea sin quiebre.
   const caja = React.useRef(null);
@@ -37,8 +34,6 @@ export default function GraficoLinea({ puntos = [], cambio = null, textoCambio =
   const pts = puntos.map((p, i) => [x(i) * 10, 100 - altura(p.total)]);
   const sube = cambio == null || cambio >= 0;
   const ultimo = puntos[n - 1];
-  const mejor = puntos.reduce((a, p, i) => (p.total > puntos[a].total ? i : a), 0);
-  const sinVentas = puntos.every((p) => !p.total);
   // Dirección del último tramo en píxeles (con un solo punto, según la tendencia).
   const angulo = n > 1 && ancho
     ? Math.atan2(((pts[n - 1][1] - pts[n - 2][1]) / 100) * alto, ((pts[n - 1][0] - pts[n - 2][0]) / 1000) * ancho) * (180 / Math.PI)
@@ -47,16 +42,14 @@ export default function GraficoLinea({ puntos = [], cambio = null, textoCambio =
 
   return (
     <figure className="m-0">
-      {cierre && (
-        <div className="mb-3 text-right">
-          <span className={`block text-2xl font-extrabold tracking-tight ${color}`}>{etiquetaFinal ?? formatoSoles(ultimo.total)}</span>
-          {cambio != null && (
-            <span className={`mt-0.5 block text-xs font-bold ${sube ? "text-exito" : "text-peligro"}`}>
-              {sube ? "sube" : "baja"} {Math.abs(Math.round(cambio))}% {textoCambio}
-            </span>
-          )}
-        </div>
-      )}
+      <div className="mb-3 text-right">
+        <span className={`block text-2xl font-extrabold tracking-tight ${color}`}>{formatoSoles(ultimo.total)}</span>
+        {cambio != null && (
+          <span className={`mt-0.5 block text-xs font-bold ${sube ? "text-exito" : "text-peligro"}`}>
+            {sube ? "sube" : "baja"} {Math.abs(Math.round(cambio))}% {textoCambio}
+          </span>
+        )}
+      </div>
       <div ref={caja} className="relative" style={{ height: alto }} role="img" aria-label={resumen(puntos, cambio, textoCambio)}>
         <svg viewBox="0 0 1000 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           {n > 1 && (
@@ -78,27 +71,18 @@ export default function GraficoLinea({ puntos = [], cambio = null, textoCambio =
           )}
         </svg>
 
-        {modo === "meses" &&
-          puntos.slice(0, -1).map((p, i) => (
-            <React.Fragment key={p.etiqueta + i}>
-              <span aria-hidden="true" className="absolute bottom-0 border-l border-dashed border-plum/25" style={{ left: `${x(i)}%`, height: `${altura(p.total)}%` }} />
-              <span
-                className="absolute -translate-x-1/2 bg-[var(--admin-pg,#fff)] px-1 font-mono text-[11px] tabular-nums text-plum"
-                style={{ left: `${x(i)}%`, bottom: `calc(${altura(p.total)}% + 8px)` }}
-              >
-                {formato(p.total)}
-              </span>
-            </React.Fragment>
-          ))}
-
-        {modo === "dias" && !sinVentas && mejor !== n - 1 && (
-          <span
-            className="absolute -translate-x-1/2 whitespace-nowrap rounded-sm border border-berry/40 bg-[var(--admin-pg,#fff)] px-1.5 py-0.5 text-[11px] font-semibold text-berry"
-            style={{ left: `${x(mejor)}%`, bottom: `calc(${altura(puntos[mejor].total)}% + 8px)` }}
-          >
-            Mejor día: {puntos[mejor].etiqueta} · {formatoSoles(puntos[mejor].total)}
-          </span>
-        )}
+        {puntos.slice(0, -1).map((p, i) => (
+          <React.Fragment key={p.etiqueta + i}>
+            <span aria-hidden="true" className="absolute bottom-0 border-l border-dashed border-plum/25" style={{ left: `${x(i)}%`, height: `${altura(p.total)}%` }} />
+            {/* El penúltimo va corrido a la izquierda para que no lo cruce el tramo final. */}
+            <span
+              className={`absolute px-1 text-xs font-semibold tabular-nums text-plum ${i === n - 2 ? "-translate-x-[85%]" : "-translate-x-1/2"}`}
+              style={{ left: `${x(i)}%`, bottom: `calc(${altura(p.total)}% + 8px)` }}
+            >
+              {formato(p.total)}
+            </span>
+          </React.Fragment>
+        ))}
 
         {/* Final: guía magenta hasta el último punto. */}
         <span aria-hidden="true" className={`absolute bottom-0 border-l border-dashed ${sube ? "border-berry/40" : "border-peligro/40"}`} style={{ left: `${x(n - 1)}%`, height: `${altura(ultimo.total)}%` }} />
@@ -113,21 +97,11 @@ export default function GraficoLinea({ puntos = [], cambio = null, textoCambio =
         </svg>
       </div>
 
-      {modo === "meses" ? (
-        <div className="grid border-t border-plum pt-2.5 text-center" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
-          {puntos.map((p, i) => (
-            <span key={p.etiqueta + i} className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${i === n - 1 ? (sube ? "text-berry" : "text-peligro") : "text-plum-soft"}`}>
-              {p.etiqueta}
-            </span>
-          ))}
-        </div>
-      ) : (
-        <div className="flex justify-between border-t border-plum pt-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-plum-soft">
-          <span>{puntos[0].etiqueta}</span>
-          <span>{puntos[Math.floor((n - 1) / 2)].etiqueta}</span>
-          <span className={sube ? "text-berry" : "text-peligro"}>{ultimo.etiqueta}</span>
-        </div>
-      )}
+      <div className="grid border-t border-plum/30 pt-2.5 text-center" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+        {puntos.map((p, i) => (
+          <span key={p.etiqueta + i} className={`text-xs font-semibold ${i === n - 1 ? (sube ? "text-berry" : "text-peligro") : "text-plum-soft"}`}>{p.etiqueta}</span>
+        ))}
+      </div>
 
       {/* Los mismos datos como lista, para lectores de pantalla. */}
       <ul className="sr-only">

@@ -84,8 +84,7 @@ export default function AdminCompraDetalle() {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-3">
-            <p className="ceja">Inventario · Compras</p>
-            <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Compra {compra.numero}</h1>
+            <h1 className="text-2xl font-extrabold text-plum">Compra {compra.numero}</h1>
             <InsigniaEstadoCompra estado={compra.estado} />
           </div>
           <p className="text-sm text-plum-soft">
@@ -188,7 +187,7 @@ export default function AdminCompraDetalle() {
             onSubmit={anular}
             className="animate-scale-in glass-strong relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-glass-lg sm:p-8"
           >
-            <h2 id="anular-titulo" className="titulo-revista mb-2 text-2xl text-plum">¿Anular la compra {compra.numero}?</h2>
+            <h2 id="anular-titulo" className="mb-2 text-lg font-bold text-plum">¿Anular la compra {compra.numero}?</h2>
             <p className="mb-4 text-sm text-plum-soft">
               Se descontará del stock todo lo que ingresó con esta compra. Si ya se vendió parte de esa mercadería, no se podrá anular.
             </p>

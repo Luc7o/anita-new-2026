@@ -13,7 +13,7 @@ export function InsigniaEstadoPedido({ estado, label, className = "" }) {
   const estilo = ESTILO_ESTADO_PEDIDO[estado] || ESTILO_ESTADO_DESCONOCIDO;
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-none border border-current px-2 py-[3px] text-[11px] font-bold uppercase tracking-[0.08em] ${estilo.insignia} ${className}`}
+      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${estilo.insignia} ${className}`}
     >
       {label || estado}
     </span>
@@ -25,7 +25,7 @@ export function InsigniaEstadoPago({ estado, label, className = "" }) {
   const estilo = ESTILO_ESTADO_PAGO[estado] || "bg-plum/10 text-plum-soft";
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-none border border-current px-2 py-[3px] text-[11px] font-bold uppercase tracking-[0.08em] ${estilo} ${className}`}
+      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${estilo} ${className}`}
     >
       {label || estado}
     </span>
@@ -44,7 +44,7 @@ export function InsigniaEntregaPedido({ pedido, className = "" }) {
   const { clases, Icono } = ESTILO_ENTREGA[tipo];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-none border border-current px-2 py-[3px] text-[11px] font-bold uppercase tracking-[0.08em] ${clases} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${clases} ${className}`}
     >
       <Icono size={13} />
       {ENTREGAS_PEDIDO[tipo]}

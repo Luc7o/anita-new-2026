@@ -221,9 +221,8 @@ export default function AdminPedidoDetalle() {
         <div className="glass rounded-2xl p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="ceja">Ventas · Pedido</p>
-            <h1 className="titulo-revista mt-2 text-3xl sm:text-4xl text-plum">{pedido.numero_pedido}</h1>
-            <p className="mt-2 text-sm text-plum-soft">
+            <h1 className="text-2xl font-extrabold text-plum">{pedido.numero_pedido}</h1>
+            <p className="mt-0.5 text-sm text-plum-soft">
               {new Date(pedido.fecha_creacion).toLocaleString("es-PE")}
               {pedido.origen === "presencial" && (
                 <span className="ml-2 rounded-md bg-plum/10 px-2 py-0.5 text-xs font-semibold text-plum-soft">
@@ -265,7 +264,7 @@ export default function AdminPedidoDetalle() {
 
         <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
           <div className="glass rounded-2xl p-5 sm:p-6">
-            <h2 className="mb-3 ceja !text-plum">Productos</h2>
+            <h2 className="mb-3 text-base font-bold text-plum">Productos</h2>
         <LineasPedido detalles={pedido.detalles} conVariantes className="pt-1" />
 
         <TotalesPedido pedido={pedido} />
@@ -287,7 +286,7 @@ export default function AdminPedidoDetalle() {
           <div className="space-y-6">
             <div className="glass rounded-2xl p-5">
           <div>
-            <h2 className="mb-2 ceja !text-plum">
+            <h2 className="mb-2 text-base font-bold text-plum">
               Cuenta del cliente
             </h2>
             <p className="text-plum">{pedido.cliente}</p>
@@ -299,7 +298,7 @@ export default function AdminPedidoDetalle() {
             </div>
             <div className="glass rounded-2xl p-5">
           <div>
-            <h2 className="mb-2 ceja !text-plum">
+            <h2 className="mb-2 text-base font-bold text-plum">
               Entrega (datos del pedido)
             </h2>
             <InsigniaEntregaPedido pedido={pedido} className="mb-1" />
@@ -323,7 +322,7 @@ export default function AdminPedidoDetalle() {
         {pedido.estado_pago !== "no_aplica" && (
           <div className="glass rounded-2xl p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="ceja !text-plum">
+              <h2 className="text-base font-bold text-plum">
                 {pedido.metodo_pago === "yape" ? "Comprobante de pago" : "Seguimiento de pago"}
               </h2>
               <InsigniaEstadoPago estado={pedido.estado_pago} label={pedido.estado_pago_label} />
@@ -391,7 +390,7 @@ export default function AdminPedidoDetalle() {
 
         {puedeGestionar && !esAlmacen && pedido.estado === "listo_recojo" && pedido.requiere_codigo_recojo && (
           <form onSubmit={entregarRecojo} className="glass rounded-2xl border-berry/30 p-5">
-            <h2 className="mb-1 ceja !text-plum">
+            <h2 className="mb-1 text-base font-bold text-plum">
               Entregar al cliente
             </h2>
             <p className="mb-3 text-sm text-plum-soft">

@@ -8,7 +8,7 @@ import ErrorCarga from "../../components/ErrorCarga.jsx";
 import { SkeletonPanelAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import GraficoBarras from "../../components/admin/GraficoBarras.jsx";
 import { IconBook, IconClock, IconPackage, IconReceipt, IconStore, IconTruck, IconWarehouse } from "../../components/Icons.jsx";
-import { CAJA, Cifras, ComoTePagan, ENLACE, MasVendidos, PorCategoria, Tarjeta } from "./inicio/Tarjetas.jsx";
+import { CAJA, Cifras, ComoTePagan, ENLACE, MasVendidos, PorCategoria, Tarjeta } from "../../components/admin/Tarjetas.jsx";
 import { rutaAdmin } from "../../lib/appMode.js";
 import {
   PUEDE_GESTIONAR_PRODUCTOS, PUEDE_GESTIONAR_REEMBOLSOS, PUEDE_REGISTRAR_COMPRAS, PUEDE_VER_ALMACEN,
@@ -90,7 +90,7 @@ export default function AdminInicio() {
   const tarjetaBandeja = <Bandeja grupos={grupos} total={total} rol={rol} alTerminar={cargar} />;
 
   return (
-    <div className="inicio-panel">
+    <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-plum">Inicio</h1>

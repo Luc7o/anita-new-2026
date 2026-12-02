@@ -111,8 +111,7 @@ export default function AdminConfiguracion() {
   if (errorCarga) {
     return (
       <div className="space-y-2">
-        <p className="ceja">Ajustes</p>
-        <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Configuración</h1>
+        <h1 className="text-2xl font-extrabold text-plum">Configuración</h1>
         <p className="text-sm text-peligro" role="alert">{errorCarga}</p>
         <p className="text-sm text-plum-soft">Recarga la página; si sigue igual, avisa a quien administra el sistema.</p>
       </div>
@@ -123,9 +122,8 @@ export default function AdminConfiguracion() {
     <form onSubmit={guardar} className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
         <div className="min-w-0 flex-1">
-          <p className="ceja">Ajustes</p>
-          <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Configuración</h1>
-          <p className="mt-2 text-sm text-plum-soft">
+          <h1 className="text-2xl font-extrabold text-plum">Configuración</h1>
+          <p className="mt-0.5 text-sm text-plum-soft">
             Datos que ve el cliente en la tienda (Contacto, Nuestras Tiendas, pie de página y páginas
             legales). Lo que dejes vacío no se publica.
           </p>
@@ -153,7 +151,7 @@ export default function AdminConfiguracion() {
 
       <fieldset disabled={!puedeEditar || guardando} className="grid min-w-0 gap-6 lg:grid-cols-2">
           <section className="glass space-y-3 rounded-2xl p-6">
-            <h2 className="ceja !text-plum">Datos de la tienda</h2>
+            <h2 className="text-base font-bold text-plum">Datos de la tienda</h2>
             <Campo id="cfg-nombre" etiqueta="Nombre comercial" required maxLength={120}
               value={form.nombre_comercial} onChange={cambiar("nombre_comercial")} />
             <div>
@@ -193,7 +191,7 @@ export default function AdminConfiguracion() {
           </section>
 
           <section className="glass space-y-3 rounded-2xl p-6">
-            <h2 className="ceja !text-plum">Contacto</h2>
+            <h2 className="text-base font-bold text-plum">Contacto</h2>
             <Campo id="cfg-correo" etiqueta="Correo de contacto" type="email" maxLength={120}
               value={form.correo_contacto} onChange={cambiar("correo_contacto")} />
             <div className="grid gap-3 sm:grid-cols-2">
@@ -206,7 +204,7 @@ export default function AdminConfiguracion() {
           </section>
 
           <section className="glass space-y-3 rounded-2xl p-6 lg:col-span-2">
-            <h2 className="ceja !text-plum">Tienda física</h2>
+            <h2 className="text-base font-bold text-plum">Tienda física</h2>
             <Campo id="cfg-direccion" etiqueta="Dirección" maxLength={200}
               value={form.direccion} onChange={cambiar("direccion")} />
             <Campo id="cfg-referencia" etiqueta="Referencia" maxLength={200}
@@ -240,7 +238,7 @@ export default function AdminConfiguracion() {
           </section>
 
           <section className="glass space-y-3 rounded-2xl p-6">
-            <h2 className="ceja !text-plum">Redes sociales</h2>
+            <h2 className="text-base font-bold text-plum">Redes sociales</h2>
             <Campo id="cfg-facebook" etiqueta="Facebook" maxLength={200} placeholder="https://..."
               value={form.facebook_url} onChange={cambiar("facebook_url")} />
             <Campo id="cfg-instagram" etiqueta="Instagram" maxLength={200} placeholder="https://..."
@@ -250,7 +248,7 @@ export default function AdminConfiguracion() {
           </section>
 
           <section className="glass rounded-2xl p-6">
-            <h2 className="mb-1 ceja !text-plum">Moneda</h2>
+            <h2 className="mb-1 text-base font-bold text-plum">Moneda</h2>
             <p className="text-sm text-plum">Soles peruanos (S/)</p>
             <p className="text-xs text-plum-soft/70">
               Fija: los precios y el cobro con Culqi funcionan en soles.

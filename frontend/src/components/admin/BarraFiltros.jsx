@@ -5,7 +5,7 @@ import { IconSearch, IconClose } from "../Icons.jsx";
 // buscador a la izquierda, filtros al lado y "Limpiar filtros" cuando hay alguno activo.
 
 const claseControl =
-  "h-11 rounded-full bg-transparent text-sm font-semibold normal-case tracking-normal text-plum ring-1 ring-plum/20 transition-shadow hover:ring-plum focus:outline-hidden focus:ring-2 focus:ring-plum";
+  "h-11 rounded-full bg-[var(--admin-surface)] text-sm font-semibold text-plum ring-1 ring-plum/15 transition-shadow hover:ring-plum focus:outline-hidden focus:ring-2 focus:ring-plum";
 
 // Compara sin importar mayúsculas ni tildes; cada palabra escrita debe aparecer en algún campo.
 const normalizar = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -26,7 +26,7 @@ export function SelectFiltro({ etiqueta, value, onChange, children }) {
 
 export function CampoFecha({ etiqueta, value, onChange, min, max }) {
   return (
-    <label className="ceja flex items-center gap-2">
+    <label className="flex items-center gap-2 text-sm font-semibold text-plum-soft">
       {etiqueta}
       <input
         type="date"
