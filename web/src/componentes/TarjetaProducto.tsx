@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ProductoResumen } from "@/lib/catalogo";
 import { quedanPocas, soles } from "@/lib/precio";
+import { BotonFavorito } from "./BotonFavorito";
 import { EtiquetaOferta } from "./EtiquetaOferta";
 import { Foto } from "./Foto";
 
@@ -20,6 +21,9 @@ export function TarjetaProducto({ producto, indice = 0, prioridad = false }: { p
             <span className="aviso-fino absolute bottom-3 left-3">Nuevo</span>
           ) : null}
         </Link>
+        <div className="absolute left-2 top-2">
+          <BotonFavorito productoId={producto.id} nombre={producto.nombre} />
+        </div>
         {producto.tieneOferta && (
           <EtiquetaOferta chica precio={producto.precioFinal} antes={producto.precio} className="absolute -right-1 top-0" />
         )}

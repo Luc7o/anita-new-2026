@@ -800,9 +800,9 @@ html.dark:not(.admin-mode) :is(.bg-plum\/30, .bg-plum\/40) { background-color: r
   width: auto;
   max-width: 24rem;
 }
-/* Centrados también en computadora: a la derecha tapaban los botones del carrito lateral. */
+/* En computadora, abajo a la derecha. */
 @media (min-width: 640px) {
-  .avisos { bottom: 1.5rem; }
+  .avisos { bottom: 1.5rem; left: auto; right: 1.5rem; width: 24rem; margin: 0; }
 }
 .aviso {
   --alto: var(--toast-frontmost-height, var(--toast-height));

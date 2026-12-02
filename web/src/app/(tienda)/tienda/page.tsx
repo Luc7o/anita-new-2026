@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TarjetaProducto } from "@/componentes/TarjetaProducto";
 import { BarraPrecio } from "@/componentes/tienda/BarraPrecio";
 import { Desplegable } from "@/componentes/tienda/Desplegable";
+import { Paginacion } from "@/componentes/Paginacion";
 import {
   GENEROS,
   listarCategorias,
@@ -119,7 +120,7 @@ function Opcion({ href, marcado, children }: { href: string; marcado: boolean; c
       >
         {marcado && (
           <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12.5l4.5 4.5L19 7.5" />
+            <path className="check-filtro" pathLength={1} d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         )}
       </span>
@@ -312,13 +313,9 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
         </div>
       )}
 
-      {paginas > 1 && (
-        <nav aria-label="Páginas" className="mt-12 flex items-center justify-center gap-4 text-sm font-semibold">
-          {pagina > 1 && <Link href={enlace(f, { pagina: pagina - 1 })} rel="prev" className="rounded-xl border border-plum/20 px-4 py-2">Anterior</Link>}
-          <span>Página {pagina} de {paginas}</span>
-          {pagina < paginas && <Link href={enlace(f, { pagina: pagina + 1 })} rel="next" className="rounded-xl border border-plum/20 px-4 py-2">Siguiente</Link>}
-        </nav>
-      )}
+      <div className="mt-12">
+        <Paginacion pagina={pagina} paginas={paginas} href={(n) => enlace(f, { pagina: n })} />
+      </div>
     </div>
   );
 }

@@ -157,3 +157,23 @@ html.admin-dark .glass-strong {
 html.admin-dark .adm-kpi:hover {
   border-color: rgb(233 166 221 / 0.35);
 }
+
+/* ---------- Barra lateral (BarraLateral.jsx) ---------- */
+/* Colapsada: el nombre de cada opción aparece a la derecha (Tooltip de Base UI, en un portal
+   para que la barra no lo recorte). */
+.tip-menu { transition: opacity 0.14s ease, transform 0.14s ease; }
+.tip-menu[data-starting-style],
+.tip-menu[data-ending-style] { opacity: 0; transform: translateX(-4px); }
+
+/* Menú de la cuenta: crece desde la esquina del botón. */
+.menu-cuenta { transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+.menu-cuenta[data-starting-style],
+.menu-cuenta[data-ending-style] { opacity: 0; transform: scale(0.95); }
+
+/* Hoja del menú en celular: entra por la izquierda con el fondo oscureciéndose. */
+.hoja-menu { transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+.hoja-menu[data-starting-style],
+.hoja-menu[data-ending-style] { transform: translateX(-100%); }
+.hoja-menu-fondo { transition: opacity 0.32s ease; }
+.hoja-menu-fondo[data-starting-style],
+.hoja-menu-fondo[data-ending-style] { opacity: 0; }

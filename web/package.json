@@ -14,6 +14,7 @@
     "diseno:preparar": "..\\backend\\venv\\Scripts\\python.exe scripts/diseno_preparar.py"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@fontsource/bodoni-moda": "5.3.0",
     "@fontsource/manrope": "5.3.0",
     "@fontsource/spline-sans-mono": "5.3.0",

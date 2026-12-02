@@ -45,8 +45,8 @@ export function Desplegable({ titulo, activos = 0, alinear = "izquierda", childr
         </svg>
       </summary>
       <div
-        className={`absolute top-full z-30 mt-2 w-max min-w-52 max-w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-plum/10 bg-ivory p-2 shadow-[0_20px_40px_-20px_rgb(28_26_29/0.35)] ${
-          alinear === "derecha" ? "right-0" : "left-0"
+        className={`menu-filtros absolute top-full z-30 mt-2 w-max min-w-52 max-w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-plum/10 bg-ivory p-2 shadow-[0_20px_40px_-20px_rgb(28_26_29/0.35)] ${
+          alinear === "derecha" ? "right-0 origin-top-right" : "left-0 origin-top-left"
         }`}
       >
         {children}

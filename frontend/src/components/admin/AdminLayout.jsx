@@ -1,12 +1,14 @@
 import { rutaAdmin, TIENDA_URL } from "../../lib/appMode.js";
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { NavLink, Outlet, Link, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
+import { Dialog } from "@base-ui/react/dialog";
+import BarraLateral, { IconoPanel } from "./BarraLateral.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Logo from "../Logo.jsx";
 import {
-  IconDashboard, IconBag, IconTag, IconPackage, IconStore, IconLogout, IconTruck, IconUsers, IconSettings,
-  IconCart, IconGift, IconBook, IconUser, IconSun, IconMoon, IconReport, IconWarehouse, IconReceipt,
+  IconDashboard, IconBag, IconTag, IconPackage, IconStore, IconTruck, IconUsers, IconSettings,
+  IconCart, IconGift, IconBook, IconSun, IconMoon, IconReport, IconWarehouse, IconReceipt,
 } from "../Icons.jsx";
 import useTemaAdmin from "../../hooks/useTemaAdmin.js";
 import useReducirMovimiento from "../../hooks/useReducirMovimiento.js";
@@ -17,12 +19,13 @@ import {
 } from "../../roles.js";
 
 // El menú va agrupado por sección (antes eran 14 opciones seguidas): cada grupo muestra su
-// título solo si el rol ve al menos una de sus opciones.
+// título solo si el rol ve al menos una de sus opciones. «padre»: la opción va dentro del
+// submenú de esa otra (si el rol la ve); «etiquetaHijo»: cómo se llama el padre dentro de él.
 const TODOS_LOS_ITEMS = [
   { to: rutaAdmin(), label: "Dashboard", Icon: IconDashboard, exact: true, roles: PUEDE_VER_INICIO, grupo: "General" },
-  { to: rutaAdmin("/pedidos"), label: "Pedidos", Icon: IconPackage, exact: true, roles: PUEDE_VER_PEDIDOS, grupo: "Ventas" },
-  { to: rutaAdmin("/pedidos/nueva-venta"), label: "Nueva venta", Icon: IconCart, roles: PUEDE_REGISTRAR_VENTA, grupo: "Ventas" },
-  { to: rutaAdmin("/pedidos/recojos"), label: "Recojos en tienda", Icon: IconStore, roles: PUEDE_VER_RECOJOS, grupo: "Ventas" },
+  { to: rutaAdmin("/pedidos"), label: "Pedidos", etiquetaHijo: "Todos los pedidos", Icon: IconPackage, exact: true, roles: PUEDE_VER_PEDIDOS, grupo: "Ventas" },
+  { to: rutaAdmin("/pedidos/nueva-venta"), label: "Nueva venta", Icon: IconCart, roles: PUEDE_REGISTRAR_VENTA, padre: rutaAdmin("/pedidos"), grupo: "Ventas" },
+  { to: rutaAdmin("/pedidos/recojos"), label: "Recojos en tienda", Icon: IconStore, roles: PUEDE_VER_RECOJOS, padre: rutaAdmin("/pedidos"), grupo: "Ventas" },
   { to: rutaAdmin("/reclamaciones"), label: "Reclamaciones", Icon: IconBook, roles: PUEDE_VER_RECLAMACIONES, grupo: "Ventas" },
   { to: rutaAdmin("/productos"), label: "Productos", Icon: IconBag, roles: PUEDE_VER_PRODUCTOS, grupo: "Catálogo" },
   { to: rutaAdmin("/categorias"), label: "Categorías", Icon: IconTag, roles: PUEDE_GESTIONAR_CATEGORIAS, grupo: "Catálogo" },
@@ -88,22 +91,31 @@ export default function AdminLayout() {
     [],
   );
 
-  // Indicador que se desliza hasta la opción activa del menú lateral.
-  const botonesMenu = useRef([]);
-  const [marca, setMarca] = useState(null);
-  useLayoutEffect(() => {
-    const medir = () => {
-      const el = botonesMenu.current[activo];
-      if (!el) {
-        setMarca(null);
-        return;
+  // Barra lateral colapsada (solo iconos) en computadora: se recuerda entre visitas y se
+  // alterna con el botón de la cabecera o con Ctrl/⌘ + B. En celular y tablet es una hoja.
+  const [colapsada, setColapsada] = useState(() => localStorage.getItem("admin-menu-colapsado") === "1");
+  const [menuMovil, setMenuMovil] = useState(false);
+  const alternarMenu = useCallback(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) {
+      setColapsada((c) => {
+        localStorage.setItem("admin-menu-colapsado", c ? "0" : "1");
+        return !c;
+      });
+    } else {
+      setMenuMovil((m) => !m);
+    }
+  }, []);
+  useEffect(() => {
+    const atajo = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b" && !e.target.closest?.("input, textarea, [contenteditable]")) {
+        e.preventDefault();
+        alternarMenu();
       }
-      setMarca((previa) => ({ y: el.offsetTop, h: el.offsetHeight, anima: previa !== null }));
     };
-    medir();
-    window.addEventListener("resize", medir);
-    return () => window.removeEventListener("resize", medir);
-  }, [activo, items.length]);
+    window.addEventListener("keydown", atajo);
+    return () => window.removeEventListener("keydown", atajo);
+  }, [alternarMenu]);
+  useEffect(() => setMenuMovil(false), [location.pathname]);
 
   // Antes cada clic del menú esperaba 150 ms para una animación de salida: en una herramienta
   // de trabajo eso solo retrasa. Ahora se navega al instante y la sección nueva entra con un
@@ -146,6 +158,15 @@ export default function AdminLayout() {
           --admin-header-h, que usan la barra lateral y las pestañas para pegarse justo debajo. */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-chrome">
         <div className="flex h-[calc(var(--admin-header-h)-1px)] items-center gap-3 px-4">
+          <button
+            type="button"
+            onClick={alternarMenu}
+            aria-label="Mostrar u ocultar el menú (Ctrl + B)"
+            title="Menú (Ctrl + B)"
+            className="-ml-1.5 grid h-11 w-11 place-items-center rounded-[10px] text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <IconoPanel size={19} />
+          </button>
           <Link to={rutaAdmin()} aria-label="Panel de administración">
             <Logo tone="light" />
           </Link>
@@ -170,109 +191,56 @@ export default function AdminLayout() {
             {TIENDA_URL && (
               <TiendaLink />
             )}
-            <button
-              onClick={logout}
-              className="rounded-[10px] p-2.5 text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
-              aria-label="Cerrar sesión"
-              title="Cerrar sesión"
-            >
-              <IconLogout size={16} />
-            </button>
           </div>
         </div>
       </header>
 
       <div className="flex flex-1">
-        {/* Barra lateral (pantallas grandes): ocupa todo el lado izquierdo, bajo la cabecera */}
-        <aside className="sticky top-(--admin-header-h) hidden h-[calc(100dvh-var(--admin-header-h))] w-60 shrink-0 flex-col overflow-y-auto bg-carbon text-white lg:flex">
-          <nav className="relative flex flex-1 flex-col gap-1 p-3" aria-label="Administración">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3 right-3 top-0 rounded-[10px] bg-white"
-              style={{
-                height: marca?.h ?? 0,
-                transform: `translateY(${marca?.y ?? 0}px)`,
-                opacity: marca ? 1 : 0,
-                transition: marca?.anima
-                  ? "transform .35s cubic-bezier(.25,1,.5,1), height .3s"
-                  : "none",
-              }}
-            />
-            {items.map((item, i) => (
-              <React.Fragment key={item.to}>
-                {(i === 0 || items[i - 1].grupo !== item.grupo) && (
-                  <span className={`px-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white/55 ${i === 0 ? "pt-1" : "pt-4"} pb-1`}>
-                    {item.grupo}
-                  </span>
-                )}
-                <NavLink
-                  ref={(el) => {
-                    botonesMenu.current[i] = el;
-                  }}
-                  to={item.to}
-                  end={item.exact}
-                  className={`relative z-10 flex items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-sm font-semibold transition-colors ${
-                    i === activo ? "text-carbon" : "text-white/70 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <item.Icon size={18} />
-                  {item.label}
-                </NavLink>
-              </React.Fragment>
-            ))}
-          </nav>
-
-          {/* Cuenta: al final de la barra lateral */}
-          <div className="border-t border-white/10 p-3">
-            <div className="mb-2 px-3.5">
-              <p className="truncate text-sm font-semibold text-white">
-                {[usuario?.nombre, usuario?.apellido].filter(Boolean).join(" ") || usuario?.email}
-              </p>
-              <p className="truncate text-xs text-white/60">{usuario?.rol_label}</p>
-            </div>
-            <button
-              type="button"
-              onClick={cambiarDeCuenta}
-              className="flex w-full items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-sm font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-            >
-              <IconUser size={18} />
-              Cambiar de cuenta
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              className="flex w-full items-center gap-3 rounded-[10px] px-3.5 py-2.5 text-sm font-semibold text-[#e9a6dd] transition-colors hover:bg-white/10"
-            >
-              <IconLogout size={18} />
-              Cerrar sesión
-            </button>
-          </div>
+        {/* Barra lateral (computadora): ocupa todo el lado izquierdo, bajo la cabecera. */}
+        <aside
+          className={`sticky top-(--admin-header-h) hidden h-[calc(100dvh-var(--admin-header-h))] shrink-0 overflow-hidden bg-carbon text-white transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:block ${
+            colapsada ? "w-[4.5rem]" : "w-60"
+          }`}
+        >
+          <BarraLateral
+            items={items}
+            activo={activo}
+            usuario={usuario}
+            colapsada={colapsada}
+            reducir={reducir}
+            onCambiarCuenta={cambiarDeCuenta}
+            onLogout={logout}
+          />
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          {/* Pestañas horizontales (celular y tablet), donde no cabe la barra lateral */}
-          <div className="sticky top-(--admin-header-h) z-30 border-b border-plum/10 bg-white lg:hidden">
-            <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4" aria-label="Administración">
-              {items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.exact}
-                  className={({ isActive }) =>
-                    `flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3.5 py-3 text-sm font-semibold transition-colors ${
-                      isActive
-                        ? "border-plum text-plum"
-                        : "border-transparent text-plum-soft hover:text-plum"
-                    }`
-                  }
-                >
-                  <item.Icon size={16} />
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
+        {/* Celular y tablet: la misma barra como hoja que entra por la izquierda. */}
+        <Dialog.Root open={menuMovil} onOpenChange={setMenuMovil}>
+          <Dialog.Portal>
+            <Dialog.Backdrop className="hoja-menu-fondo fixed inset-0 z-50 bg-black/45 lg:hidden" />
+            <Dialog.Popup className="hoja-menu fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col bg-carbon text-white shadow-2xl outline-none lg:hidden">
+              <div className="flex h-[calc(var(--admin-header-h)-1px)] shrink-0 items-center justify-between border-b border-white/10 px-4">
+                <Dialog.Title className="text-sm font-bold uppercase tracking-[0.12em] text-white/60">Menú</Dialog.Title>
+                <Dialog.Close aria-label="Cerrar menú" className="grid h-11 w-11 place-items-center rounded-[10px] text-white/70 hover:bg-white/10 hover:text-white">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                </Dialog.Close>
+              </div>
+              <div className="min-h-0 flex-1">
+                <BarraLateral
+                  items={items}
+                  activo={activo}
+                  usuario={usuario}
+                  movil
+                  reducir={reducir}
+                  onCambiarCuenta={cambiarDeCuenta}
+                  onLogout={logout}
+                  alNavegar={() => setMenuMovil(false)}
+                />
+              </div>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
 
+        <div className="flex min-w-0 flex-1 flex-col">
           <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-16 pt-8 sm:px-6 lg:px-8">
             {/* key: al cambiar de sección el contenido se vuelve a montar y entra en cascada */}
             <div key={location.pathname} className="adm-page">

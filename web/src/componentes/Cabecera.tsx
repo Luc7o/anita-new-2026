@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { BotonTema } from "./BotonTema";
 import { BuscadorMovil } from "./BuscadorMovil";
+import { BotonCarrito } from "./compra/CarritoLateral";
 import { MenuCuenta } from "./MenuCuenta";
 
 // Cabecera de la tienda: logo, buscador, modo noche/claro, cuenta y carrito. Los enlaces de la
 // derecha (cuenta y carrito) son <a> con recarga completa: así cada página arranca con la
-// sesión recién recuperada.
+// sesión recién recuperada. El de carrito, con un clic normal, abre el panel lateral.
 export function Cabecera() {
   return (
     <header className="sticky top-0 z-40 border-b border-plum/10 bg-ivory/90 backdrop-blur">
@@ -39,18 +40,7 @@ export function Cabecera() {
           <BuscadorMovil />
           <BotonTema />
           <MenuCuenta />
-          <a
-            href="/carrito"
-            aria-label="Carrito"
-            className="grid h-10 w-10 place-items-center rounded-xl bg-plum text-ivory hover:bg-black sm:block sm:h-auto sm:w-auto sm:px-4 sm:py-2"
-          >
-            {/* En celular, solo la bolsa (el texto no cabe junto al logo). */}
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-5 w-5 sm:hidden">
-              <path d="M5.5 8h13l-1 12.5h-11z" />
-              <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
-            </svg>
-            <span className="hidden sm:inline">Carrito</span>
-          </a>
+          <BotonCarrito />
         </div>
       </nav>
     </header>

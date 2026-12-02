@@ -5,8 +5,9 @@ import { Toast } from "@animate-ui/react/primitives/base-ui/toast";
 //   const toast = useToast();
 //   toast.success("Producto guardado");   toast.error("No se pudo guardar");
 //   toast.warning("…");                    toast.info("…");
+//   toast.success("Talla 38 · Negro", { titulo: "Stock actualizado", accion: { texto: "Deshacer", alHacer } });
 //
-// Salen ABAJO y centrados, para no tapar el menú (ni los botones del carrito lateral).
+// Salen abajo a la derecha (abajo y al centro en celular).
 // Usan el Toast de Animate UI sobre Base UI: suben desde el borde, se apilan, se pausan al
 // pasar el mouse, se descartan deslizando y muestran una barra con el tiempo que les queda.
 
@@ -61,13 +62,35 @@ const MAXIMO = 4;
 // Un solo gestor para toda la app: así toast.success(...) funciona desde cualquier parte.
 const gestor = Toast.createToastManager();
 
-const mostrar = (tipo) => (mensaje) =>
-  gestor.add({
+// Lo que se avisa antes de que el Provider esté escuchando (p. ej. en el primer efecto de una
+// pantalla) espera en cola: si no, el gestor lo emitiría sin nadie escuchando y se perdería.
+let listo = false;
+const enCola = [];
+
+const mostrar = (tipo) => (mensaje, opciones = {}) => {
+  if (!listo) {
+    enCola.push([tipo, mensaje, opciones]);
+    return undefined;
+  }
+  const { titulo, accion } = opciones;
+  const id = gestor.add({
+    title: titulo,
     description: mensaje,
     type: tipo,
     timeout: DURACION[tipo],
     priority: tipo === "error" ? "high" : "low", // los errores se anuncian al lector de pantalla
+    actionProps: accion
+      ? {
+          children: accion.texto,
+          onClick: () => {
+            accion.alHacer();
+            gestor.close(id);
+          },
+        }
+      : undefined,
   });
+  return id;
+};
 
 // Objeto estable: usarlo dentro de useEffect/useCallback no provoca bucles.
 const API = {
@@ -88,7 +111,11 @@ function ListaAvisos() {
         >
           {ICONOS[t.type] || ICONOS.info}
         </span>
-        <Toast.Description className="min-w-0 flex-1 text-sm font-semibold leading-snug text-plum" />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <Toast.Title className="text-sm font-bold leading-snug text-plum empty:hidden" />
+          <Toast.Description className={`text-sm leading-snug ${t.title ? "text-plum-soft" : "font-semibold text-plum"}`} />
+        </div>
+        <Toast.Action className="shrink-0 rounded-lg border border-plum/15 px-3 py-1.5 text-xs font-bold text-plum transition-colors hover:bg-plum hover:text-ivory empty:hidden" />
         <Toast.Close
           aria-label="Cerrar aviso"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-plum-soft transition-colors hover:bg-plum/5 hover:text-plum"
@@ -103,6 +130,14 @@ function ListaAvisos() {
 }
 
 export function ToastProvider({ children }) {
+  // Este efecto corre después de los de sus hijos: Toast.Provider ya se suscribió al gestor.
+  React.useEffect(() => {
+    listo = true;
+    enCola.splice(0).forEach(([tipo, mensaje, opciones]) => API[tipo](mensaje, opciones));
+    return () => {
+      listo = false;
+    };
+  }, []);
   return (
     <ToastContext.Provider value={API}>
       <Toast.Provider toastManager={gestor} limit={MAXIMO}>

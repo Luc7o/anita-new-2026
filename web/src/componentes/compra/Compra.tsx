@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { ListaAvisos, useAvisos, type TipoAviso } from "@/componentes/Avisos";
+import { useAvisos, type TipoAviso } from "@/componentes/Avisos";
 import { guardarSesion, pedir, recuperarSesion } from "@/lib/api";
 import { guardarLineas, leerLineas, type Linea } from "@/lib/carritoInvitado";
 
@@ -52,7 +52,7 @@ export function ProveedorCompra({ children }: { children: React.ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [listo, setListo] = useState(false);
   const [resumen, setResumen] = useState<Resumen>(VACIO);
-  const { avisos, avisar } = useAvisos();
+  const { avisar } = useAvisos();
   const usuarioRef = useRef<Usuario | null>(null);
   usuarioRef.current = usuario;
   const refrescoEnCurso = useRef<Promise<Resumen> | null>(null);
@@ -175,7 +175,6 @@ export function ProveedorCompra({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
-      <ListaAvisos avisos={avisos} />
     </Contexto.Provider>
   );
 }

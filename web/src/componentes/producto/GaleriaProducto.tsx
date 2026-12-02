@@ -10,6 +10,8 @@ import { EVENTO_COLOR } from "@/lib/eventos";
 // (mouse o foco) y no avanza sola si pidió "reducir movimiento" (WCAG 2.2.2). Se maneja con
 // las flechas, deslizando el dedo, con el teclado o tocando una miniatura. Si en «Comprar» se
 // elige un color, salta a la primera foto de ese color (evento EVENTO_COLOR).
+// Zoom: con mouse, al pasar sobre la foto esta se agranda al doble y sigue al puntero, para
+// ver el detalle del material (sobre las flechas no hay zoom). En pantallas táctiles no aplica.
 
 const INTERVALO_MS = 6000;
 
@@ -40,6 +42,18 @@ export function GaleriaProducto({ fotos, nombre }: { fotos: FotoGaleria[]; nombr
   const toqueX = useRef<number | null>(null);
   const fila = useRef<HTMLDivElement>(null);
   const miniaturas = useRef<(HTMLButtonElement | null)[]>([]);
+  const marco = useRef<HTMLElement>(null);
+  const [zoom, setZoom] = useState(false);
+
+  // Mueve el punto de zoom con el puntero: solo cambia dos variables CSS (sin volver a renderizar).
+  const moverZoom = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || !marco.current) return;
+    const sobreBoton = (e.target as Element).closest("button");
+    setZoom(!sobreBoton);
+    const r = marco.current.getBoundingClientRect();
+    marco.current.style.setProperty("--zx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(2)}%`);
+    marco.current.style.setProperty("--zy", `${(((e.clientY - r.top) / r.height) * 100).toFixed(2)}%`);
+  };
 
   useEffect(() => {
     const consulta = matchMedia("(prefers-reduced-motion: reduce)");
@@ -88,11 +102,17 @@ export function GaleriaProducto({ fotos, nombre }: { fotos: FotoGaleria[]; nombr
     // pantalla: el ancho se limita al alto disponible. En celular es 4:5 a todo el ancho.
     <div className="grid w-full gap-3 lg:mx-auto lg:max-w-[calc(100svh-16.5rem)] lg:self-start">
       <section
+        ref={marco}
         aria-roledescription="carrusel"
         aria-label={`Fotos de ${nombre}`}
-        className="relative aspect-4/5 w-full overflow-hidden rounded-md bg-[#ecebee] lg:aspect-square"
+        data-zoom={zoom || undefined}
+        className="galeria-zoom relative aspect-4/5 w-full overflow-hidden rounded-md bg-[#ecebee] lg:aspect-square"
         onMouseEnter={() => setPausado(true)}
-        onMouseLeave={() => setPausado(false)}
+        onMouseLeave={() => {
+          setPausado(false);
+          setZoom(false);
+        }}
+        onPointerMove={moverZoom}
         onFocusCapture={() => setPausado(true)}
         onBlurCapture={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPausado(false);
@@ -123,12 +143,14 @@ export function GaleriaProducto({ fotos, nombre }: { fotos: FotoGaleria[]; nombr
                 activa ? "scale-100 opacity-100" : "pointer-events-none scale-[1.03] opacity-0"
               }`}
             >
-              <Foto
-                url={f.url || null}
-                alt={i === 0 ? nombre : `${nombre}, foto ${i + 1}`}
-                prioridad={i === 0}
-                sizes="(min-width: 1024px) 55vw, 100vw"
-              />
+              <div className="zoom-foto absolute inset-0">
+                <Foto
+                  url={f.url || null}
+                  alt={i === 0 ? nombre : `${nombre}, foto ${i + 1}`}
+                  prioridad={i === 0}
+                  sizes="(min-width: 1024px) 80vw, 100vw"
+                />
+              </div>
             </div>
           );
         })}
