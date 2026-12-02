@@ -1,21 +1,25 @@
 import React, { useState } from "react";
-import ImagenOptimizada from "../../../components/ImagenOptimizada.jsx";
-import { IconBag, IconClock, IconPackage, IconReport, IconTag } from "../../../components/Icons.jsx";
+import ImagenOptimizada from "../ImagenOptimizada.jsx";
+import { IconBag, IconClock, IconPackage, IconReport, IconTag } from "../Icons.jsx";
 
-// Tarjetas de ventas de Inicio. Los colores de los gráficos (--viz-*) están en theme.css.
+// Tarjetas de Inicio, Negocio y Estado del sistema. Los colores de los gráficos (--viz-*) están
+// en theme.css.
 
 export const CAJA = "rounded-[14px] border border-plum/10 bg-[var(--admin-surface)] shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 export const ENLACE = "text-sm font-semibold text-berry hover:underline";
 
-const solesCorto = (n) => `S/ ${Number(n || 0).toLocaleString("es-PE", { maximumFractionDigits: 0 })}`;
-const porcentaje = (actual, anterior) => (anterior > 0 ? Math.round(((actual - anterior) / anterior) * 100) : null);
-const SinVentas = () => <p className="text-sm text-plum-soft">Sin ventas en este periodo.</p>;
+export const solesCorto = (n) => `S/ ${Number(n || 0).toLocaleString("es-PE", { maximumFractionDigits: 0 })}`;
+export const porcentaje = (actual, anterior) => (anterior > 0 ? Math.round(((actual - anterior) / anterior) * 100) : null);
+export const SinVentas = () => <p className="text-sm text-plum-soft">Sin ventas en este periodo.</p>;
 
-export function Tarjeta({ titulo, accion, children }) {
+export function Tarjeta({ titulo, nota, accion, children }) {
   return (
     <section className={`${CAJA} p-5`}>
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 className="text-base font-bold text-plum">{titulo}</h2>
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-plum">{titulo}</h2>
+          {nota && <p className="mt-0.5 text-sm text-plum-soft">{nota}</p>}
+        </div>
         {accion}
       </div>
       {children}
@@ -23,35 +27,56 @@ export function Tarjeta({ titulo, accion, children }) {
   );
 }
 
-function Cifra({ icono: Icono, titulo, valor, actual, anterior, dias }) {
-  const c = porcentaje(actual, anterior);
+// Una cifra con su variación (en %, null si no hay con qué comparar) y una nota corta.
+export function Cifra({ icono: Icono, titulo, valor, variacion = null, nota }) {
   return (
     <div className={`${CAJA} p-4 sm:p-5`}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-semibold text-plum-soft">{titulo}</p>
-        <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-berry/10 text-berry sm:grid"><Icono size={18} /></span>
+        {Icono && <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-berry/10 text-berry sm:grid"><Icono size={18} /></span>}
       </div>
       <p className="mt-2 text-2xl font-extrabold tracking-tight text-plum sm:text-3xl">{valor}</p>
       <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-plum-soft">
-        {c == null ? "Sin ventas antes para comparar" : (
-          <>
-            <span className={`rounded-full px-2 py-0.5 font-bold ${!c ? "bg-plum/[0.07] text-plum" : c > 0 ? "bg-exito/10 text-exito" : "bg-peligro/10 text-peligro"}`}>
-              {c ? `${c > 0 ? "▲" : "▼"} ${Math.abs(c)}%` : "Igual"}
-            </span>
-            vs. {dias} días antes
-          </>
+        {variacion != null && (
+          <span className={`rounded-full px-2 py-0.5 font-bold ${!variacion ? "bg-plum/[0.07] text-plum" : variacion > 0 ? "bg-exito/10 text-exito" : "bg-peligro/10 text-peligro"}`}>
+            {variacion ? `${variacion > 0 ? "▲" : "▼"} ${Math.abs(variacion)}%` : "Igual"}
+          </span>
         )}
+        {nota}
       </p>
     </div>
   );
 }
 
+// Lista de barras horizontales: nombre, dato y qué parte representa (0 a 1).
+export function ListaBarras({ filas }) {
+  return (
+    <ul className="grid gap-3.5">
+      {filas.map((f) => (
+        <li key={f.nombre}>
+          <div className="flex justify-between gap-3 text-sm text-plum">
+            <span className="truncate">{f.nombre}</span>
+            <span className="shrink-0 tabular-nums"><span className="text-plum-soft">{f.dato}</span> <b className="ml-1.5">{f.fuerte}</b></span>
+          </div>
+          <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-plum/[0.07]">
+            <div className="h-full rounded-full bg-[var(--viz-1)]" style={{ width: `${f.parte * 100}%` }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Cifras({ datos: { actual, anterior }, dias, total, urgentes }) {
+  const comparar = (campo) => {
+    const variacion = porcentaje(actual[campo], anterior[campo]);
+    return { variacion, nota: variacion == null ? "Sin ventas antes para comparar" : `vs. ${dias} días antes` };
+  };
   return (
     <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-      <Cifra dias={dias} icono={IconReport} titulo="Ventas" valor={solesCorto(actual.total)} actual={actual.total} anterior={anterior.total} />
-      <Cifra dias={dias} icono={IconBag} titulo="Pedidos" valor={actual.pedidos} actual={actual.pedidos} anterior={anterior.pedidos} />
-      <Cifra dias={dias} icono={IconTag} titulo="Ticket promedio" valor={solesCorto(actual.ticket_promedio)} actual={actual.ticket_promedio} anterior={anterior.ticket_promedio} />
+      <Cifra icono={IconReport} titulo="Ventas" valor={solesCorto(actual.total)} {...comparar("total")} />
+      <Cifra icono={IconBag} titulo="Pedidos" valor={actual.pedidos} {...comparar("pedidos")} />
+      <Cifra icono={IconTag} titulo="Ticket promedio" valor={solesCorto(actual.ticket_promedio)} {...comparar("ticket_promedio")} />
       <a
         href="#pendientes"
         onClick={(e) => {
@@ -176,21 +201,7 @@ export function PorCategoria({ categorias }) {
   return (
     <Tarjeta titulo="Ventas por categoría">
       {!categorias.length ? <SinVentas /> : (
-        <ul className="grid gap-3.5">
-          {categorias.slice(0, 5).map((c) => (
-            <li key={c.nombre}>
-              <div className="flex justify-between gap-3 text-sm text-plum">
-                <span className="truncate">{c.nombre}</span>
-                <span className="shrink-0 tabular-nums">
-                  <span className="text-plum-soft">{solesCorto(c.total)}</span> <b className="ml-1.5">{Math.round((c.total / suma) * 100)}%</b>
-                </span>
-              </div>
-              <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-plum/[0.07]">
-                <div className="h-full rounded-full bg-[var(--viz-1)]" style={{ width: `${(c.total / suma) * 100}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <ListaBarras filas={categorias.map((c) => ({ nombre: c.nombre, dato: solesCorto(c.total), fuerte: `${Math.round((c.total / suma) * 100)}%`, parte: c.total / suma }))} />
       )}
     </Tarjeta>
   );

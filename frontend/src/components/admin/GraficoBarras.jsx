@@ -4,6 +4,7 @@ import React, { useState } from "react";
 // moverse con las flechas. Un día sin ventas es un hueco, no una caída.
 // Dos tonos: el mejor día (o el día elegido) en magenta intenso y los demás en rosado.
 //   puntos: [{ clave, etiqueta: "19 nov", total }]
+//   unidad: «día» o «mes»
 //   alto: clase de altura (puede cambiar según la pantalla)
 
 const soles = (n) => `S/ ${Number(n || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -16,7 +17,7 @@ function tope(maximo) {
   return [1, 2, 4, 6, 8, 10].map((m) => m * base).find((t) => t >= maximo);
 }
 
-export default function GraficoBarras({ puntos = [], alto = "h-60" }) {
+export default function GraficoBarras({ puntos = [], alto = "h-60", unidad = "día" }) {
   const [activo, setActivo] = useState(null);
   const n = puntos.length;
   if (!n) return null;
@@ -44,7 +45,7 @@ export default function GraficoBarras({ puntos = [], alto = "h-60" }) {
       {!sinVentas && (
         <figcaption className="-mt-4 mb-5 flex items-center gap-2 text-xs text-plum-soft">
           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-[3px] bg-[var(--viz-1)]" />
-          <span>Mejor día: <b className="text-plum">{puntos[mejor].etiqueta}</b>, {soles(puntos[mejor].total)}</span>
+          <span>Mejor {unidad}: <b className="text-plum">{puntos[mejor].etiqueta}</b>, {soles(puntos[mejor].total)}</span>
         </figcaption>
       )}
       <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4">
@@ -55,7 +56,7 @@ export default function GraficoBarras({ puntos = [], alto = "h-60" }) {
           className={`relative touch-pan-y rounded-sm outline-offset-4 ${alto}`}
           tabIndex={0}
           role="group"
-          aria-label="Ventas por día en soles. Usa las flechas izquierda y derecha para ver cada día."
+          aria-label={`Ventas por ${unidad} en soles. Usa las flechas izquierda y derecha para ver cada ${unidad}.`}
           onPointerMove={alMover}
           onPointerDown={alMover}
           onPointerLeave={() => setActivo(null)}
@@ -69,7 +70,7 @@ export default function GraficoBarras({ puntos = [], alto = "h-60" }) {
             {puntos.map((p, i) => (
               <span key={p.clave} className={`flex h-full min-w-0 flex-1 items-end justify-center px-px ${i === activo ? "bg-plum/[0.06]" : ""}`}>
                 <span
-                  className="w-full max-w-6 rounded-t-[4px] bg-[var(--viz-1)] transition-opacity duration-150"
+                  className="w-full max-w-10 rounded-t-[4px] bg-[var(--viz-1)] transition-opacity duration-150"
                   style={{ height: `${(p.total / max) * 100}%`, opacity: i === (sel ? activo : mejor) ? 1 : 0.45 }}
                 />
               </span>

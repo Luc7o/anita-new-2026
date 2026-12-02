@@ -113,9 +113,8 @@ export default function AdminUsuarios() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <p className="ceja">Ajustes</p>
-          <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Usuarios y roles</h1>
-          <p className="mt-2 text-sm text-plum-soft">Quién puede entrar al panel y qué puede hacer.</p>
+          <h1 className="text-2xl font-extrabold text-plum">Usuarios y roles</h1>
+          <p className="mt-0.5 text-sm text-plum-soft">Quién puede entrar al panel y qué puede hacer.</p>
         </div>
         <button
           onClick={() => setMostrarForm(true)}
@@ -281,7 +280,7 @@ export default function AdminUsuarios() {
             onSubmit={crear}
             className="animate-scale-in glass-strong relative w-full max-w-md rounded-2xl p-6 shadow-glass-lg sm:p-8"
           >
-            <h2 id="nuevo-staff-titulo" className="titulo-revista mb-4 text-2xl text-plum">
+            <h2 id="nuevo-staff-titulo" className="mb-4 text-lg font-bold text-plum">
               Nuevo miembro del staff
             </h2>
 

@@ -267,8 +267,7 @@ export default function AdminVentaPresencial() {
     return (
       <div className="mx-auto max-w-lg">
         <div className="glass rounded-2xl p-8 text-center">
-          <p className="ceja">Ventas</p>
-          <h1 className="titulo-revista mt-2 text-3xl sm:text-4xl text-plum">Venta registrada</h1>
+          <h1 className="text-2xl font-extrabold text-plum">Venta registrada</h1>
           <p className="mt-1 text-sm text-plum-soft">
             Pedido {pedidoConfirmado.numero_pedido} · S/ {pedidoConfirmado.total.toFixed(2)}
           </p>
@@ -308,9 +307,8 @@ export default function AdminVentaPresencial() {
       <div className="mt-4 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         {/* Columna izquierda: buscar y elegir productos */}
         <div className="glass rounded-2xl p-6 sm:p-8">
-          <p className="ceja">Ventas</p>
-          <h1 className="titulo-revista mt-2 text-3xl sm:text-4xl text-plum">Venta presencial</h1>
-          <p className="mt-2 text-sm text-plum-soft">
+          <h1 className="text-2xl font-extrabold text-plum">Venta presencial</h1>
+          <p className="mt-0.5 text-sm text-plum-soft">
             Registra una venta hecha en el mostrador — el pago se marca como recibido al momento.
           </p>
 
@@ -467,7 +465,7 @@ export default function AdminVentaPresencial() {
 
         {/* Columna derecha: resumen de la venta */}
         <div className="glass h-fit rounded-2xl p-6 sm:p-8 lg:sticky lg:top-20">
-          <h2 className="titulo-revista text-2xl text-plum">
+          <h2 className="text-lg font-bold text-plum">
             Venta actual{unidades > 0 && <span className="ml-2 text-sm font-normal text-plum-soft">({unidades} {unidades === 1 ? "unidad" : "unidades"})</span>}
           </h2>
 

@@ -1,20 +1,19 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Select } from "@base-ui/react/select";
 import { api } from "../../api/client.js";
 import ErrorCarga from "../../components/ErrorCarga.jsx";
 import { SkeletonPanelAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
+import GraficoBarras from "../../components/admin/GraficoBarras.jsx";
 import GraficoLinea from "../../components/admin/GraficoLinea.jsx";
-import ImagenOptimizada from "../../components/ImagenOptimizada.jsx";
+import { Cifra, ComoTePagan, ListaBarras, MasVendidos, porcentaje, PorCategoria, SinVentas, solesCorto, Tarjeta } from "../../components/admin/Tarjetas.jsx";
+import { IconBag, IconReport, IconTag, IconUsers } from "../../components/Icons.jsx";
 
-// Negocio: cómo va la tienda en un periodo, en cuatro preguntas — ¿cuánto vendí?, ¿qué se
-// vende?, ¿de dónde vienen?, ¿dónde se pierden? — más los tiempos de atención. Cada cifra se
-// compara con el periodo anterior del mismo largo. Reemplaza las pestañas Ventas, Tráfico y
-// Operación del dashboard anterior.
+// Negocio: cómo va la tienda en un periodo, en tarjetas — cuánto se vendió, qué se vende, por
+// dónde entra y en qué paso se pierden las compras — más los tiempos de atención. Cada cifra se
+// compara con el periodo anterior del mismo largo.
 
 const soles = (n) => `S/ ${Number(n || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const solesCorto = (n) => `S/ ${Number(n || 0).toLocaleString("es-PE", { maximumFractionDigits: 0 })}`;
 const pct = (parte, todo) => (todo ? Math.round((parte / todo) * 100) : 0);
-const cambio = (a, b) => (b > 0 ? ((a - b) / b) * 100 : null);
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -24,11 +23,11 @@ function periodos() {
   const m = hoy.getMonth();
   const menos = (dias) => new Date(a, m, hoy.getDate() - dias);
   return [
-    { id: "30d", label: "Últimos 30 días", desde: iso(menos(29)), hasta: iso(hoy), comparado: "los 30 días anteriores" },
-    { id: "mes", label: "Este mes", desde: iso(new Date(a, m, 1)), hasta: iso(hoy), comparado: "el periodo anterior" },
-    { id: "mes_ant", label: "Mes anterior", desde: iso(new Date(a, m - 1, 1)), hasta: iso(new Date(a, m, 0)), comparado: "el mes previo" },
-    { id: "3m", label: "Últimos 3 meses", desde: iso(new Date(a, m - 2, 1)), hasta: iso(hoy), comparado: "los 3 meses anteriores" },
-    { id: "anio", label: "Este año", desde: `${a}-01-01`, hasta: iso(hoy), comparado: "el mismo largo antes" },
+    { id: "30d", label: "Últimos 30 días", desde: iso(menos(29)), hasta: iso(hoy) },
+    { id: "mes", label: "Este mes", desde: iso(new Date(a, m, 1)), hasta: iso(hoy) },
+    { id: "mes_ant", label: "Mes anterior", desde: iso(new Date(a, m - 1, 1)), hasta: iso(new Date(a, m, 0)) },
+    { id: "3m", label: "Últimos 3 meses", desde: iso(new Date(a, m - 2, 1)), hasta: iso(hoy) },
+    { id: "anio", label: "Este año", desde: `${a}-01-01`, hasta: iso(hoy) },
   ];
 }
 
@@ -39,15 +38,19 @@ export default function AdminNegocio() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
 
+  const turno = useRef(0); // solo vale la última respuesta si se cambia rápido de periodo
+
   const cargar = useCallback(async () => {
+    const t = ++turno.current;
     setCargando(true);
     setError(false);
     try {
-      setDatos(await api.adminNegocio({ desde: periodo.desde, hasta: periodo.hasta }));
+      const d = await api.adminNegocio({ desde: periodo.desde, hasta: periodo.hasta });
+      if (t === turno.current) setDatos(d);
     } catch {
-      setError(true);
+      if (t === turno.current) setError(true);
     } finally {
-      setCargando(false);
+      if (t === turno.current) setCargando(false);
     }
   }, [periodo]);
 
@@ -56,18 +59,22 @@ export default function AdminNegocio() {
   }, [cargar]);
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <p className="ceja">Cómo va la tienda</p>
-      <h1 className="titulo-revista mt-2 text-4xl text-plum sm:text-5xl">Negocio</h1>
-      <SelectorPeriodo opciones={opciones} periodo={periodo} alCambiar={setPeriodo} />
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-plum">Negocio</h1>
+          <p className="mt-0.5 text-sm text-plum-soft">Cómo va la tienda en el periodo que elijas.</p>
+        </div>
+        <SelectorPeriodo opciones={opciones} periodo={periodo} alCambiar={setPeriodo} />
+      </div>
 
       {error ? (
-        <ErrorCarga className="mt-8" onReintentar={cargar} />
+        <ErrorCarga className="mt-5" onReintentar={cargar} />
       ) : !datos ? (
-        <div className="mt-8"><SkeletonPanelAdmin etiqueta="Cargando los números" /></div>
+        <div className="mt-5"><SkeletonPanelAdmin etiqueta="Cargando los números" /></div>
       ) : (
         <div className={`transition-opacity duration-200 ${cargando ? "opacity-50" : ""}`} aria-busy={cargando}>
-          <Contenido datos={datos} periodo={periodo} />
+          <Contenido datos={datos} />
         </div>
       )}
     </div>
@@ -82,12 +89,12 @@ function SelectorPeriodo({ opciones, periodo, alCambiar }) {
   const cambiarFecha = (campo, valor) => {
     const r = { desde: periodo.desde, hasta: periodo.hasta, [campo]: valor };
     if (!r.desde || !r.hasta || r.desde > r.hasta) return;
-    alCambiar({ id: "fechas", label: `${corto(r.desde)} – ${corto(r.hasta)}`, ...r, comparado: "el mismo largo antes" });
+    alCambiar({ id: "fechas", label: `${corto(r.desde)} – ${corto(r.hasta)}`, ...r });
   };
-  const claseFecha = "h-11 min-w-0 rounded-full border border-plum/20 bg-transparent px-4 text-sm font-semibold text-plum outline-none transition-colors hover:border-plum focus-visible:border-plum";
+  const claseFecha = "h-11 min-w-0 rounded-full border border-plum/15 bg-[var(--admin-surface)] px-4 text-sm font-semibold text-plum outline-none transition-colors hover:border-plum focus-visible:border-plum";
 
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <Select.Root
         value={periodo.id}
         onValueChange={(id) => {
@@ -106,7 +113,7 @@ function SelectorPeriodo({ opciones, periodo, alCambiar }) {
         </Select.Trigger>
         <Select.Portal>
           <Select.Positioner alignItemWithTrigger={false} side="bottom" align="start" sideOffset={6} className="z-[60]">
-            <Select.Popup className="menu-cuenta min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-2xl border border-plum/15 bg-[var(--admin-pg,#fff)] p-1.5 text-plum shadow-[0_20px_40px_-18px_rgb(0_0_0/0.35)] outline-none">
+            <Select.Popup className="menu-cuenta min-w-[var(--anchor-width)] origin-[var(--transform-origin)] rounded-2xl border border-plum/15 bg-[var(--admin-surface)] p-1.5 text-plum shadow-[0_20px_40px_-18px_rgb(0_0_0/0.35)] outline-none">
               {opciones.map((o) => (
                 <Select.Item
                   key={o.id}
@@ -133,126 +140,77 @@ function SelectorPeriodo({ opciones, periodo, alCambiar }) {
   );
 }
 
-function Contenido({ datos, periodo }) {
+const DOS_TERCIOS = "mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]";
+const mayuscula = (t) => t[0].toUpperCase() + t.slice(1);
+const mesNombre = (clave) => MESES_LARGOS[Number(clave.split("-")[1]) - 1];
+
+function Contenido({ datos }) {
   const { actual, anterior } = datos;
-  const delta = cambio(actual.total, anterior.total);
+  const unidad = datos.unidad === "dia" ? "día" : "mes";
   const vistas = datos.embudo.find((e) => e.clave === "vista_producto")?.cantidad || 0;
   const compras = datos.embudo.find((e) => e.clave === "compra_completada")?.cantidad || 0;
   const completos = datos.meses.filter((m) => !m.en_curso);
   const enCurso = datos.meses.find((m) => m.en_curso);
   const ultimo = completos[completos.length - 1];
   const penultimo = completos[completos.length - 2];
-  const cambioMes = ultimo && penultimo ? cambio(ultimo.total, penultimo.total) : null;
-  const mesNombre = (clave) => MESES_LARGOS[Number(clave.split("-")[1]) - 1];
 
   return (
     <>
-      <section aria-label="Resumen del periodo" className="mt-7 grid grid-cols-2 border-b border-plum/12 sm:grid-cols-4" style={{ borderTop: "2px solid rgb(var(--c-plum))" }}>
-        <Cifra titulo="Ventas" valor={soles(actual.total)} nota={<Delta valor={delta} texto={`vs. ${solesCorto(anterior.total)}`} />} />
-        <Cifra titulo="Pedidos pagados" valor={actual.pedidos} nota={<Delta valor={cambio(actual.pedidos, anterior.pedidos)} texto={`vs. ${anterior.pedidos}`} />} />
-        <Cifra titulo="Ticket promedio" valor={soles(actual.ticket_promedio)} nota="por pedido" />
-        <Cifra titulo="Conversión" valor={vistas ? `${((compras / vistas) * 100).toFixed(1)}%` : "—"} nota="de quien ve un producto, compra" />
-      </section>
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <Cifra icono={IconReport} titulo="Ventas" valor={solesCorto(actual.total)} variacion={porcentaje(actual.total, anterior.total)} nota={`antes ${solesCorto(anterior.total)}`} />
+        <Cifra icono={IconBag} titulo="Pedidos pagados" valor={actual.pedidos} variacion={porcentaje(actual.pedidos, anterior.pedidos)} nota={`antes ${anterior.pedidos}`} />
+        <Cifra icono={IconTag} titulo="Ticket promedio" valor={solesCorto(actual.ticket_promedio)} variacion={porcentaje(actual.ticket_promedio, anterior.ticket_promedio)} nota={`antes ${solesCorto(anterior.ticket_promedio)}`} />
+        <Cifra icono={IconUsers} titulo="Conversión" valor={vistas ? `${((compras / vistas) * 100).toFixed(1)}%` : "—"} nota="de quien ve un producto, compra" />
+      </div>
 
-      <Pregunta id="cuanto" titulo="¿Cuánto vendí?" bajada={ultimo && penultimo ? `Ventas confirmadas por mes. ${mesNombre(ultimo.clave)[0].toUpperCase()}${mesNombre(ultimo.clave).slice(1)} cerró en ${soles(ultimo.total)}.` : "Ventas confirmadas por mes."}>
-        {completos.length > 1 ? (
-          <GraficoLinea puntos={completos} cambio={cambioMes} textoCambio={penultimo ? `frente a ${mesNombre(penultimo.clave)}` : ""} modo="meses" alto={250} />
-        ) : <Vacio />}
-        {enCurso && <p className="mt-3 text-sm text-plum-soft">{mesNombre(enCurso.clave)[0].toUpperCase() + mesNombre(enCurso.clave).slice(1)} (en curso) va en <b className="text-plum">{soles(enCurso.total)}</b>.</p>}
-        <div className="mt-10">
-          <p className="ceja">En el periodo · {periodo.label.toLowerCase()}</p>
-          <div className="mt-3">
-            {actual.total ? (
-              <GraficoLinea puntos={datos.serie} cambio={delta} textoCambio={`vs. ${periodo.comparado}`} modo={datos.unidad === "dia" ? "dias" : "meses"} alto={190} etiquetaFinal={solesCorto(actual.total)} />
-            ) : <Vacio />}
-          </div>
-        </div>
-      </Pregunta>
+      <div className={DOS_TERCIOS}>
+        <Tarjeta titulo={`Ventas por ${unidad}`}>
+          <GraficoBarras puntos={datos.serie} unidad={unidad} alto="h-[230px] xl:h-[314px]" />
+        </Tarjeta>
+        <ComoTePagan datos={datos} />
+      </div>
 
-      <Pregunta id="que" titulo="¿Qué se vende?">
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-2">
-          <div>
-            <p className="ceja border-b border-plum pb-2.5">Por categoría</p>
-            <div className="mt-3.5 grid gap-3 text-sm">
-              {datos.categorias.map((c) => (
-                <div key={c.nombre}>
-                  <div className="flex justify-between gap-3 text-plum"><span className="font-semibold">{c.nombre}</span><span className="font-mono tabular-nums">{soles(c.total)} · {pct(c.total, actual.total)}%</span></div>
-                  <div className="mt-1.5 h-2.5 bg-plum/8"><div className="h-full bg-plum" style={{ width: `${pct(c.total, actual.total)}%` }} /></div>
-                </div>
-              ))}
-              {!datos.categorias.length && <Vacio />}
-            </div>
-          </div>
-          <div>
-            <p className="ceja border-b border-plum pb-2.5">Los 5 que más venden</p>
-            <ol className="m-0 list-none p-0">
-              {datos.productos.map((p, i) => (
-                <li key={p.id} className="flex items-center gap-3 border-b border-plum/12 py-2.5 text-sm text-plum">
-                  <span className="titulo-revista w-5 text-xl">{i + 1}</span>
-                  <span className="h-12 w-10 shrink-0 overflow-hidden bg-plum/5">
-                    {p.imagen_url && <ImagenOptimizada src={p.imagen_url} alt="" className="h-full w-full object-cover" />}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate font-semibold">{p.nombre}</span>
-                  <span className="text-plum-soft">{p.unidades} u.</span>
-                  <span className="w-24 text-right font-mono tabular-nums">{soles(p.total)}</span>
-                </li>
-              ))}
-              {!datos.productos.length && <li><Vacio /></li>}
-            </ol>
-          </div>
+      <div className={DOS_TERCIOS}>
+        <Tarjeta titulo="Tendencia de los últimos meses" nota="Solo meses completos, sin importar el periodo elegido.">
+          {completos.length > 1 ? (
+            <GraficoLinea puntos={completos} cambio={porcentaje(ultimo.total, penultimo.total)} textoCambio={`frente a ${mesNombre(penultimo.clave)}`} alto={230} />
+          ) : <SinVentas />}
+          {enCurso && <p className="mt-4 text-sm text-plum-soft">{mayuscula(mesNombre(enCurso.clave))} (en curso) va en <b className="text-plum">{soles(enCurso.total)}</b>.</p>}
+        </Tarjeta>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)]">
+          <Tarjeta titulo="Qué tan rápido atiendes">
+            <Filas filas={[["Del pedido al pago, en línea", horas(datos.tiempos.pago_horas)], ["Del pedido a la entrega", horas(datos.tiempos.entrega_horas)]]} />
+          </Tarjeta>
+          <Tarjeta titulo="Visitas a la tienda">
+            <Filas filas={[["Personas", datos.visitas.visitantes.toLocaleString("es-PE")], ["Páginas vistas", datos.visitas.vistas.toLocaleString("es-PE")]]} />
+          </Tarjeta>
         </div>
-      </Pregunta>
+      </div>
 
-      <Pregunta id="donde" titulo="¿De dónde vienen?" bajada={`${datos.visitas.visitantes.toLocaleString("es-PE")} personas visitaron la tienda (${datos.visitas.vistas.toLocaleString("es-PE")} páginas vistas).`}>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-3">
-          <Reparto titulo="Canal" grupos={datos.por_origen} total={actual.total} />
-          <Reparto titulo="Cómo te pagan" grupos={datos.por_metodo} total={actual.total} />
-          <Reparto titulo="Entrega (en línea)" grupos={datos.por_entrega} total={datos.por_entrega.reduce((s, g) => s + g.total, 0)} />
-        </div>
-        {datos.distritos.length > 0 && (
-          <div className="mt-10">
-            <p className="ceja border-b border-plum pb-2.5">Distritos con más delivery</p>
-            <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-3 text-sm sm:grid-cols-2">
-              {datos.distritos.map((d) => (
-                <div key={d.nombre}>
-                  <div className="flex justify-between text-plum"><span className="font-semibold">{d.nombre} · {d.pedidos}</span><span className="font-mono tabular-nums">{soles(d.total)}</span></div>
-                  <div className="mt-1 h-2 bg-plum" style={{ width: `${pct(d.total, datos.distritos[0].total)}%` }} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </Pregunta>
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <MasVendidos productos={datos.productos} />
+        <PorCategoria categorias={datos.categorias} />
+        <Entregas datos={datos} />
+      </div>
 
-      <Pregunta id="pierden" titulo="¿Dónde se pierden?" bajada={vistas ? `De cada 100 personas que ven un producto, ${Math.max(1, Math.round((compras / vistas) * 100))} terminan comprando.` : "Todavía no hay visitas registradas en este periodo."}>
-        <Embudo pasos={datos.embudo} />
-        <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-2">
-          <div>
-            <p className="ceja border-b border-plum pb-2.5">Pedidos cancelados</p>
-            {datos.cancelaciones.length ? (
-              <ul className="m-0 list-none p-0 text-sm">
-                {datos.cancelaciones.map((c) => (
-                  <li key={c.motivo} className="flex justify-between border-b border-plum/12 py-2.5 text-plum"><span>{c.motivo}</span><b>{c.cantidad}</b></li>
-                ))}
-              </ul>
-            ) : <p className="mt-3 text-sm text-plum-soft">Ningún pedido cancelado en este periodo.</p>}
-          </div>
-          <div>
-            <p className="ceja border-b border-plum pb-2.5">Carritos sin comprar (ahora)</p>
-            <p className="mt-3 text-sm text-plum">
-              <b className="text-2xl font-extrabold">{datos.carritos_abandonados.total}</b> productos esperan en carritos de clientes con cuenta;{" "}
-              <b>{datos.carritos_abandonados.mas_de_48h}</b> llevan más de 48 horas.
-            </p>
-          </div>
+      <div className={DOS_TERCIOS}>
+        <Tarjeta
+          titulo="De la visita a la compra"
+          nota={vistas ? `De cada 100 veces que se ve un producto, ${((compras / vistas) * 100).toLocaleString("es-PE", { maximumFractionDigits: 1 })} terminan en compra.` : undefined}
+        >
+          <Embudo pasos={datos.embudo} />
+        </Tarjeta>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)]">
+          <Tarjeta titulo="Pedidos cancelados">
+            {datos.cancelaciones.length
+              ? <Filas filas={datos.cancelaciones.map((c) => [c.motivo, c.cantidad])} />
+              : <p className="text-sm text-plum-soft">Ninguno en este periodo.</p>}
+          </Tarjeta>
+          <Tarjeta titulo="Carritos sin comprar" nota="Ahora mismo, de clientes con cuenta.">
+            <Filas filas={[["Productos esperando", datos.carritos_abandonados.total], ["Hace más de 48 horas", datos.carritos_abandonados.mas_de_48h]]} />
+          </Tarjeta>
         </div>
-      </Pregunta>
-
-      <Pregunta id="tiempos" titulo="¿Qué tan rápido atiendes?">
-        <div className="grid grid-cols-2 border-y border-plum/12">
-          <Cifra titulo="Del pedido al pago" valor={horas(datos.tiempos.pago_horas)} nota="compras en línea" />
-          <Cifra titulo="Del pedido a la entrega" valor={horas(datos.tiempos.entrega_horas)} nota="pedidos entregados" />
-        </div>
-      </Pregunta>
+      </div>
     </>
   );
 }
@@ -264,85 +222,63 @@ function horas(h) {
   return `${(h / 24).toLocaleString("es-PE", { maximumFractionDigits: 1 })} días`;
 }
 
-function Pregunta({ id, titulo, bajada, children }) {
+function Filas({ filas }) {
   return (
-    <section aria-labelledby={`p-${id}`} className="mt-14">
-      <h2 id={`p-${id}`} className="titulo-revista text-3xl text-plum">{titulo}</h2>
-      {bajada && <p className="mt-1.5 text-sm text-plum-soft">{bajada}</p>}
-      <div className="mt-5 border-t border-plum pt-5">{children}</div>
-    </section>
+    <ul className="-my-2.5 divide-y divide-plum/10">
+      {filas.map(([nombre, valor]) => (
+        <li key={nombre} className="flex items-center justify-between gap-4 py-2.5 text-sm text-plum"><span>{nombre}</span><b className="shrink-0 text-base tabular-nums">{valor}</b></li>
+      ))}
+    </ul>
   );
 }
 
-function Cifra({ titulo, valor, nota }) {
+function Entregas({ datos: { por_entrega: entregas, distritos } }) {
+  const total = entregas.reduce((s, g) => s + g.total, 0);
   return (
-    <div className="border-plum/12 px-0 py-5 pr-4 [&:not(:last-child)]:border-r sm:px-5 sm:first:pl-0">
-      <p className="ceja">{titulo}</p>
-      <p className="mt-2 text-2xl font-extrabold tracking-tight text-plum sm:text-[1.75rem]">{valor}</p>
-      <div className="mt-1 text-[13px] text-plum-soft">{nota}</div>
-    </div>
-  );
-}
-
-function Delta({ valor, texto }) {
-  if (valor == null) return <span>{texto}</span>;
-  return <span className={`font-semibold ${valor >= 0 ? "text-exito" : "text-peligro"}`}>{valor >= 0 ? "▲" : "▼"} {Math.abs(Math.round(valor))}% <span className="font-normal text-plum-soft">{texto}</span></span>;
-}
-
-const COLORES = ["bg-plum", "bg-berry", "bg-[#d9b48c]", "bg-plum/40"];
-
-function Reparto({ titulo, grupos, total }) {
-  return (
-    <div>
-      <p className="ceja border-b border-plum pb-2.5">{titulo}</p>
-      {total ? (
+    <Tarjeta titulo="Entregas de compras en línea">
+      {!total ? <SinVentas /> : (
         <>
-          <div className="mt-3.5 flex h-3 overflow-hidden" role="img" aria-label={grupos.map((g) => `${g.label} ${pct(g.total, total)}%`).join(", ")}>
-            {grupos.map((g, i) => <span key={g.clave} className={COLORES[i % COLORES.length]} style={{ width: `${pct(g.total, total)}%` }} />)}
-          </div>
-          <div className="mt-3 grid gap-1.5 text-sm text-plum">
-            {grupos.map((g, i) => (
-              <div key={g.clave} className="flex justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5"><span className={`h-2.5 w-2.5 ${COLORES[i % COLORES.length]}`} aria-hidden="true" />{g.label} · {g.pedidos}</span>
-                <b className="font-mono tabular-nums">{soles(g.total)}</b>
-              </div>
-            ))}
-          </div>
+          <ListaBarras filas={entregas.map((g) => ({ nombre: g.label, dato: `${g.pedidos} ${g.pedidos === 1 ? "pedido" : "pedidos"}`, fuerte: `${pct(g.total, total)}%`, parte: g.total / total }))} />
+          {distritos.length > 0 && (
+            <>
+              <h3 className="mb-4 mt-6 text-sm font-bold text-plum">Distritos con más delivery</h3>
+              <Filas filas={distritos.slice(0, 5).map((d) => [`${d.nombre} (${d.pedidos})`, solesCorto(d.total)])} />
+            </>
+          )}
         </>
-      ) : <Vacio />}
-    </div>
+      )}
+    </Tarjeta>
   );
 }
+
+// Cada paso es una parte del primero; el último (la compra) va en el tono intenso.
+const PERDIDOS = ["se fueron sin agregar nada", "dejaron el carrito", "no terminaron de pagar"];
 
 function Embudo({ pasos }) {
   const base = pasos[0]?.cantidad || 0;
-  if (!base) return <Vacio />;
+  if (!base) return <p className="text-sm text-plum-soft">Todavía no hay visitas registradas en este periodo.</p>;
   return (
-    <div className="grid gap-1">
+    <ol className="grid gap-5">
       {pasos.map((p, i) => {
         const siguiente = pasos[i + 1];
         const perdidos = siguiente ? p.cantidad - siguiente.cantidad : 0;
+        const ultimo = i === pasos.length - 1;
         return (
-          <React.Fragment key={p.clave}>
-            <div className="grid grid-cols-[9rem_1fr_6.5rem] items-center gap-4 text-sm sm:grid-cols-[12rem_1fr_7rem]">
-              <span className="font-semibold text-plum">{p.paso}</span>
-              <div className={`h-7 ${i === pasos.length - 1 ? "bg-berry" : "bg-plum/85"}`} style={{ width: `${Math.max(1, (p.cantidad / base) * 100)}%` }} />
-              <span className={`text-right font-mono tabular-nums ${i === pasos.length - 1 ? "font-semibold text-berry" : "text-plum"}`}>
-                {p.cantidad.toLocaleString("es-PE")}{i > 0 && ` · ${((p.cantidad / base) * 100).toFixed(i === pasos.length - 1 ? 1 : 0)}%`}
+          <li key={p.clave}>
+            <div className="flex justify-between gap-3 text-sm text-plum">
+              <span className="font-semibold">{p.paso}</span>
+              <span className="shrink-0 tabular-nums">
+                <b>{p.cantidad.toLocaleString("es-PE")}</b>
+                {i > 0 && <span className="ml-1.5 text-plum-soft">{((p.cantidad / base) * 100).toFixed(ultimo ? 1 : 0)}%</span>}
               </span>
             </div>
-            {siguiente && perdidos > 0 && (
-              <p className="m-0 pl-[10rem] text-xs text-peligro sm:pl-[13rem]">
-                {perdidos.toLocaleString("es-PE")} {["se fueron sin agregar nada", "dejaron el carrito", "no terminaron de pagar"][i]} ({pct(perdidos, p.cantidad)}%)
-              </p>
-            )}
-          </React.Fragment>
+            <div aria-hidden="true" className="mt-1.5 h-6 overflow-hidden rounded-[6px] bg-plum/[0.05]">
+              <div className="h-full rounded-[6px] bg-[var(--viz-1)]" style={{ width: `${Math.max(1, (p.cantidad / base) * 100)}%`, opacity: ultimo ? 1 : 0.45 }} />
+            </div>
+            {perdidos > 0 && <p className="mt-1.5 text-xs text-plum-soft">{perdidos.toLocaleString("es-PE")} {PERDIDOS[i]} ({pct(perdidos, p.cantidad)}%)</p>}
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
-}
-
-function Vacio() {
-  return <p className="py-6 text-center text-sm text-plum-soft">Sin datos en este periodo.</p>;
 }

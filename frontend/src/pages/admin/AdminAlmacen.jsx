@@ -19,9 +19,8 @@ export default function AdminAlmacen() {
   return (
     <div>
       <div className="mb-5">
-        <p className="ceja">Inventario</p>
-        <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Almacén</h1>
-        <p className="mt-2 text-sm text-plum-soft">Cuánto tienes, qué se movió y qué hay que reponer.</p>
+        <h1 className="text-2xl font-extrabold text-plum">Almacén</h1>
+        <p className="mt-0.5 text-sm text-plum-soft">Cuánto tienes, qué se movió y qué hay que reponer.</p>
       </div>
 
       <div role="tablist" aria-label="Secciones del almacén" className="mb-6 flex flex-wrap gap-2">

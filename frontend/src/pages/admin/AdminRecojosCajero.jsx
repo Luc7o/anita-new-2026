@@ -88,8 +88,7 @@ export default function AdminRecojosCajero() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="ceja">Ventas</p>
-          <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Recojos en tienda</h1>
+          <h1 className="text-2xl font-extrabold text-plum">Recojos en tienda</h1>
           <p className="mt-1 text-sm text-plum-soft">
             Solo compras web listas para recoger. Pide el código de 6 dígitos antes de entregar.
           </p>

@@ -148,9 +148,8 @@ export default function AdminCategorias() {
     <div>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="ceja">Catálogo</p>
-          <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Categorías</h1>
-          <p className="mt-2 text-sm text-plum-soft">Administra las categorías y subcategorías de productos.</p>
+          <h1 className="text-2xl font-extrabold text-plum">Categorías</h1>
+          <p className="mt-0.5 text-sm text-plum-soft">Administra las categorías y subcategorías de productos.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -309,7 +308,7 @@ export default function AdminCategorias() {
             onSubmit={guardar}
             className="animate-scale-in glass-strong relative w-full max-w-md rounded-2xl p-6 shadow-glass-lg sm:p-8"
           >
-            <h2 id="categoria-form-titulo" className="titulo-revista mb-4 text-2xl text-plum">
+            <h2 id="categoria-form-titulo" className="mb-4 text-lg font-bold text-plum">
               {editandoId ? "Editar categoría" : "Nueva categoría"}
             </h2>
 
