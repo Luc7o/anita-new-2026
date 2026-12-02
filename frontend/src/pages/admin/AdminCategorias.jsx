@@ -7,6 +7,7 @@ import { api } from "../../api/client.js";
 import { IconEdit, IconTrash, IconTag } from "../../components/Icons.jsx";
 import BarraFiltros, { SelectFiltro } from "../../components/admin/BarraFiltros.jsx";
 import { useFocusTrap } from "../../hooks/useFocusTrap.js";
+import { useSinGuardar } from "../../hooks/useSinGuardar.js";
 import Paginador from "../../components/Paginador.jsx";
 import ImagenOptimizada from "../../components/ImagenOptimizada.jsx";
 
@@ -30,7 +31,10 @@ export default function AdminCategorias() {
   const [orden, setOrden] = useState("productos_desc");
   const [pagina, setPagina] = useState(1);
 
-  const refDialogo = useFocusTrap(mostrarForm, () => setMostrarForm(false));
+  const cambios = useSinGuardar();
+  useEffect(() => { if (mostrarForm) cambios.limpiar(); }, [mostrarForm, cambios.limpiar]);
+  const cerrarForm = async () => { if (await cambios.puedeSalir()) setMostrarForm(false); };
+  const refDialogo = useFocusTrap(mostrarForm, cerrarForm);
 
   const cargar = () => api.adminCategorias().then(setCategorias);
 
@@ -296,7 +300,7 @@ export default function AdminCategorias() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <button
             className="absolute inset-0 animate-fade-in bg-plum/30 backdrop-blur-xs"
-            onClick={() => setMostrarForm(false)}
+            onClick={cerrarForm}
             aria-label="Cerrar"
           />
           <form
@@ -306,6 +310,7 @@ export default function AdminCategorias() {
             aria-labelledby="categoria-form-titulo"
             tabIndex={-1}
             onSubmit={guardar}
+            onInput={cambios.tocar}
             className="animate-scale-in glass-strong relative w-full max-w-md rounded-2xl p-6 shadow-glass-lg sm:p-8"
           >
             <h2 id="categoria-form-titulo" className="mb-4 text-lg font-bold text-plum">
@@ -391,7 +396,7 @@ export default function AdminCategorias() {
               </button>
               <button
                 type="button"
-                onClick={() => setMostrarForm(false)}
+                onClick={cerrarForm}
                 className="rounded-[10px] bg-white px-5 py-2.5 text-sm font-semibold text-plum"
               >
                 Cancelar

@@ -940,13 +940,13 @@ html.admin-mode main :is(button, a).bg-berry.text-white {
 html.admin-mode main :is(button, a).bg-berry.text-white:hover:not(:disabled) { background-color: rgb(var(--c-plum) / 0.85); }
 /* Botones secundarios y de contorno: también en píldora. */
 html.admin-mode main :is(button, a):is([class*="rounded-[10px]"], .rounded-xl, .rounded-md, .rounded-lg):not(:has(img)) { border-radius: 9999px; }
-html.admin-mode main :is(.btn, .btn-primary, .btn-secondary) {
+html.admin-mode :is(main, [role="dialog"]) :is(.btn, .btn-primary, .btn-secondary) {
   border-radius: 9999px;
   text-transform: none;
   letter-spacing: 0;
   font-weight: 600;
 }
-html.admin-mode main .btn-secondary { box-shadow: inset 0 0 0 1px rgb(var(--c-plum) / 0.25); }
+html.admin-mode :is(main, [role="dialog"]) .btn-secondary { box-shadow: inset 0 0 0 1px rgb(var(--c-plum) / 0.25); }
 /* Etiquetas de estado: todas en píldora. */
 html.admin-mode main span.rounded-md { border-radius: 9999px; }
 /* Campos de formulario: mismas esquinas suaves que los íconos de las tarjetas. */

@@ -1,3 +1,4 @@
+import { soles } from "../../formato.js";
 import { rutaAdmin } from "../../lib/appMode.js";
 import { useConfirm } from "../../components/ConfirmDialog.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
@@ -150,7 +151,7 @@ export default function AdminProveedorDetalle() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm text-plum-soft">
-                      {pp.precio_compra != null ? `Costo: S/ ${pp.precio_compra.toFixed(2)}` : "Sin costo registrado"}
+                      {pp.precio_compra != null ? `Costo: ${soles(pp.precio_compra)}` : "Sin costo registrado"}
                     </span>
                     {puedeGestionar && (
                       <button

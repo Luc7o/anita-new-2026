@@ -2,7 +2,7 @@ import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext.jsx";
 import { rutaAdmin } from "./lib/appMode.js";
-import {
+import { PUEDE_GESTIONAR_STOCK, PUEDE_GESTIONAR_PRODUCTOS,
   CAJERO, PUEDE_VER_PRODUCTOS, PUEDE_GESTIONAR_CATEGORIAS, PUEDE_VER_PROMOCIONES, PUEDE_VER_PEDIDOS,
   PUEDE_REGISTRAR_VENTA, PUEDE_VER_PROVEEDORES, PUEDE_VER_RECLAMACIONES, PUEDE_GESTIONAR_USUARIOS,
   PUEDE_VER_CONFIGURACION, PUEDE_VER_RECOJOS, PUEDE_VER_REPORTES, PUEDE_VER_COMPRAS, PUEDE_REGISTRAR_COMPRAS, PUEDE_VER_ALMACEN,
@@ -15,6 +15,7 @@ const AdminInicio = lazy(() => import("./pages/admin/AdminInicio.jsx"));
 const AdminNegocio = lazy(() => import("./pages/admin/AdminNegocio.jsx"));
 const AdminSistema = lazy(() => import("./pages/admin/AdminSistema.jsx"));
 const AdminProductos = lazy(() => import("./pages/admin/AdminProductos.jsx"));
+const AdminProductoEditar = lazy(() => import("./pages/admin/AdminProductoEditar.jsx"));
 const AdminCategorias = lazy(() => import("./pages/admin/AdminCategorias.jsx"));
 const AdminPromociones = lazy(() => import("./pages/admin/AdminPromociones.jsx"));
 const AdminPedidos = lazy(() => import("./pages/admin/AdminPedidos.jsx"));
@@ -63,6 +64,8 @@ export default function AdminApp() {
       >
         <Route index element={<Inicio />} />
         <Route path="productos" element={<Solo roles={PUEDE_VER_PRODUCTOS}><AdminProductos /></Solo>} />
+        <Route path="productos/nuevo" element={<Solo roles={PUEDE_GESTIONAR_PRODUCTOS}><AdminProductoEditar /></Solo>} />
+        <Route path="productos/:id" element={<Solo roles={PUEDE_GESTIONAR_STOCK}><AdminProductoEditar /></Solo>} />
         <Route path="categorias" element={<Solo roles={PUEDE_GESTIONAR_CATEGORIAS}><AdminCategorias /></Solo>} />
         <Route path="promociones" element={<Solo roles={PUEDE_VER_PROMOCIONES}><AdminPromociones /></Solo>} />
         <Route path="pedidos" element={<Solo roles={PUEDE_VER_PEDIDOS}><AdminPedidos /></Solo>} />

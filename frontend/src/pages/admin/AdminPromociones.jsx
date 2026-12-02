@@ -7,6 +7,7 @@ import { api } from "../../api/client.js";
 import { hoyISO, soles } from "../../formato.js";
 import ImagenOptimizada from "../../components/ImagenOptimizada.jsx";
 import ErrorCarga from "../../components/ErrorCarga.jsx";
+import { useBloquearSalida, useSinGuardar } from "../../hooks/useSinGuardar.js";
 import { CAJA, ENLACE, Tarjeta } from "../../components/admin/Tarjetas.jsx";
 import { IconArrowLeft, IconChevronLeft, IconChevronRight, IconClose, IconSearch, IconUpload } from "../../components/Icons.jsx";
 import { TIENDA_URL } from "../../lib/appMode.js";
@@ -88,6 +89,8 @@ export default function AdminPromociones() {
   const [cargandoLista, setCargandoLista] = useState(true);
   const [errorLista, setErrorLista] = useState(false);
   const [formAbierto, setFormAbierto] = useState(false);
+  const cambios = useSinGuardar();
+  useBloquearSalida(cambios);
   const [form, setForm] = useState(VACIO);
   const [editandoId, setEditandoId] = useState(null);
   const [error, setError] = useState("");
@@ -180,7 +183,11 @@ export default function AdminPromociones() {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
+  // Cerrar a mano: pregunta si hay cambios. «cancelar» solo limpia (también se usa tras guardar).
+  const cerrarForm = async () => { if (await cambios.puedeSalir()) cancelar(); };
+
   const cancelar = () => {
+    cambios.limpiar();
     setFormAbierto(false);
     setEditandoId(null);
     setForm(VACIO);
@@ -329,8 +336,8 @@ export default function AdminPromociones() {
 
   if (formAbierto) {
     return (
-      <form onSubmit={guardar} noValidate>
-        <button type="button" onClick={cancelar} className={`${ENLACE} inline-flex items-center gap-1.5`}><IconArrowLeft size={14} /> Volver a promociones</button>
+      <form onSubmit={guardar} onInput={cambios.tocar} noValidate>
+        <button type="button" onClick={cerrarForm} className={`${ENLACE} inline-flex items-center gap-1.5`}><IconArrowLeft size={14} /> Volver a promociones</button>
         <h1 className="mt-3 text-2xl font-extrabold text-plum">{editandoId ? "Editar promoción" : "Nueva promoción"}</h1>
 
         <div className="mt-5">
@@ -403,7 +410,7 @@ export default function AdminPromociones() {
                     <span className={etiquetaCampo}>Producto</span>
                     <div className="mt-1.5 flex h-11 items-center justify-between gap-3 rounded-[10px] bg-plum/[0.05] pl-3.5 pr-1 text-sm font-semibold text-plum">
                       <span className="truncate">{productoElegido.nombre}</span>
-                      <button type="button" onClick={() => setProductoElegido(null)} aria-label="Quitar producto" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-plum-soft hover:text-plum"><IconClose size={14} /></button>
+                      <button type="button" onClick={() => { cambios.tocar(); setProductoElegido(null); }} aria-label="Quitar producto" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-plum-soft hover:text-plum"><IconClose size={14} /></button>
                     </div>
                   </div>
                 ) : (
@@ -462,7 +469,7 @@ export default function AdminPromociones() {
 
         <div className={`${CAJA} sticky bottom-4 z-20 mt-4 flex flex-wrap items-center justify-end gap-3 p-4 !shadow-lg`}>
           {error && <p role="alert" className="min-w-0 flex-[1_1_16rem] text-sm font-semibold text-peligro">{error}</p>}
-          <button type="button" onClick={cancelar} className={`${BTN} min-h-11`}>Cancelar</button>
+          <button type="button" onClick={cerrarForm} className={`${BTN} min-h-11`}>Cancelar</button>
           <button type="submit" disabled={guardando || subiendoImagen} className={BTN_N}>
             {guardando ? <><Spinner />Guardando...</> : editandoId ? "Guardar cambios" : "Crear promoción"}
           </button>

@@ -201,7 +201,7 @@ export default function AdminPedidos() {
                     <p className="line-clamp-2 text-sm text-plum-soft wrap-anywhere" title={p.cliente}>{p.cliente}</p>
                   </div>
                   <span className="shrink-0 text-sm font-semibold text-berry-dark">
-                    S/ {p.total.toFixed(2)}
+                    {soles(p.total)}
                   </span>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">

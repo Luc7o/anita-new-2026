@@ -25,6 +25,7 @@ test("la dirección acepta solo . * ° # además de letras y números (igual que
 // ------------------------------------------------------------------------ formato
 test("soles siempre muestra dos decimales y trata lo vacío como 0", () => {
   assert.equal(soles(12.5), "S/ 12.50");
+  assert.equal(soles(25014.5), "S/ 25,014.50");
   assert.equal(soles("7"), "S/ 7.00");
   assert.equal(soles(null), "S/ 0.00");
   assert.equal(soles(undefined), "S/ 0.00");

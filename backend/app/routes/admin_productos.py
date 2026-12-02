@@ -260,7 +260,7 @@ def listar():
 
     return jsonify({
         "productos": [
-            {**p.to_dict(resumen=True), "sku": p.sku, "variantes": p.variantes_lista}
+            {**p.to_dict(resumen=True), "sku": p.sku, "variantes": p.variantes_lista, "estado_stock": p.estado_stock}
             for p in paginado.items
         ],
         "total": paginado.total,
