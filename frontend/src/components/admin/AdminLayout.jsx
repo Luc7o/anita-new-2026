@@ -1,5 +1,5 @@
 import { rutaAdmin, TIENDA_URL } from "../../lib/appMode.js";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { Dialog } from "@base-ui/react/dialog";
@@ -168,10 +168,13 @@ export default function AdminLayout() {
           {seccion && seccion.paginas.length > 1 && (
             <PestanasSeccion seccion={seccion} paginaActiva={pagina?.to} reducir={reducir} />
           )}
-          {/* key: al cambiar de página el contenido se vuelve a montar y entra con un fundido corto */}
-          <div key={location.pathname + location.search} className="adm-page">
-            <Outlet />
-          </div>
+          {/* Suspense aquí dentro: mientras baja el código de una página, el menú y las pestañas
+              siguen en su sitio. key: al cambiar de página el contenido entra con un fundido corto. */}
+          <Suspense fallback={null}>
+            <div key={location.pathname + location.search} className="adm-page">
+              <Outlet />
+            </div>
+          </Suspense>
         </main>
       </div>
 

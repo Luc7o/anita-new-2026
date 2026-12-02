@@ -1,4 +1,3 @@
-import CargandoPagina from "../CargandoPagina.jsx";
 import React from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -8,9 +7,8 @@ import { TIENDA_URL } from "../../lib/appMode.js";
 export default function RutaAdmin({ children }) {
   const { usuario, cargando, logout } = useAuth();
 
-  if (cargando) {
-    return <CargandoPagina />;
-  }
+  // Mientras se comprueba la sesión no se dibuja nada (sin pantalla de carga).
+  if (cargando) return null;
   if (!usuario) {
     return <Navigate to="/login" replace />;
   }
