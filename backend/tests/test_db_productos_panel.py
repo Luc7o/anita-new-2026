@@ -32,3 +32,13 @@ def test_almacen_ordena_por_urgencia(fabrica, cliente):
     estados = [p["estado"] for p in r.get_json()["productos"]]
     assert estados == sorted(estados, key=["agotado", "bajo", "ok"].index)
     assert set(estados) == {"agotado", "bajo", "ok"}
+
+
+def test_almacen_filtra_por_proveedor(fabrica, cliente):
+    suyo, _ajeno = fabrica.producto(precio=80, stock=3), fabrica.producto(precio=80, stock=3)
+    cab = fabrica.cabeceras(fabrica.usuario("superadmin"))
+    proveedor = cliente.post("/api/admin/proveedores", json={"nombre": "Textiles Prueba"}, headers=cab).get_json()
+    cliente.post(f"/api/admin/proveedores/{proveedor['id']}/productos", json={"producto_id": suyo.id, "precio_compra": 30}, headers=cab)
+    r = cliente.get(f"/api/admin/almacen/stock?proveedor_id={proveedor['id']}", headers=cab)
+    assert [p["producto_id"] for p in r.get_json()["productos"]] == [suyo.id]
+    assert r.get_json()["productos"][0]["precio"] == 80

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { fechaLarga } from "@/lib/fecha";
 import { URL_API } from "@/lib/sitio";
 import { Foto } from "@/componentes/Foto";
 
@@ -28,7 +29,7 @@ function TarjetaResena({ r }: { r: Resena }) {
           <span className="truncate">{r.producto.nombre}</span>
         </Link>
         <time className="flex-none text-xs text-plum-soft/70" dateTime={r.fecha_creacion}>
-          {new Date(r.fecha_creacion).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })}
+          {fechaLarga(r.fecha_creacion)}
         </time>
       </div>
     </article>
