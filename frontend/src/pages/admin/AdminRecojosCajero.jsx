@@ -5,6 +5,7 @@ import { useConfirm } from "../../components/ConfirmDialog.jsx";
 import { SkeletonFilasAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import { InsigniaEstadoPedido, InsigniaEntregaPedido } from "../../components/admin/InsigniasPedido.jsx";
 import Paginador from "../../components/Paginador.jsx";
+import { fechaServidor } from "../../formato.js";
 
 const POR_PAGINA = 20;
 
@@ -134,7 +135,7 @@ export default function AdminRecojosCajero() {
                     <h2 className="font-semibold text-plum">{pedido.numero_pedido}</h2>
                     <p className="mt-1 text-sm text-plum-soft">{pedido.envio_nombre || "Cliente sin nombre"}</p>
                     <p className="text-xs text-plum-soft">
-                      Pedido del {new Date(pedido.fecha_creacion).toLocaleDateString("es-PE")}
+                      Pedido del {fechaServidor(pedido.fecha_creacion).toLocaleDateString("es-PE")}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">

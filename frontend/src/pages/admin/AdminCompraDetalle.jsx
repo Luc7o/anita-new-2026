@@ -5,19 +5,12 @@ import { rutaAdmin } from "../../lib/appMode.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { PUEDE_ANULAR_COMPRAS } from "../../roles.js";
-import { soles } from "../../formato.js";
+import { fechaHora, soles } from "../../formato.js";
 import { useFocusTrap } from "../../hooks/useFocusTrap.js";
 import Spinner from "../../components/Spinner.jsx";
 import { SkeletonDetalleAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import { IconArrowLeft } from "../../components/Icons.jsx";
 import { fechaCorta, ETIQUETA_DOCUMENTO, InsigniaEstadoCompra } from "./AdminCompras.jsx";
-
-const fechaHora = (iso) => {
-  if (!iso) return "—";
-  // El servidor guarda la hora en UTC sin zona: se le agrega para mostrarla en la hora local.
-  const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
-  return d.toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" });
-};
 
 export default function AdminCompraDetalle() {
   const { id } = useParams();

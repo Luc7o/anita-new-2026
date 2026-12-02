@@ -223,11 +223,32 @@ def listar():
 @requiere_roles(*PUEDE_VER_PEDIDOS)
 def detalle(pedido_id):
     pedido = Pedido.query.get_or_404(pedido_id)
-    data = pedido.to_dict()
+    detalles = pedido.detalles.order_by(DetallePedido.id).all()
+    data = pedido.to_dict(con_detalles=False)
+    data["detalles"] = [d.to_dict() for d in detalles]
     data["cliente"] = pedido.cliente.nombre_completo if pedido.cliente else None
     data["cliente_email"] = pedido.cliente.email if pedido.cliente else None
     data["cliente_telefono"] = pedido.cliente.telefono if pedido.cliente else None
+    for linea, d in zip(data["detalles"], detalles):
+        linea["producto_imagen"] = _imagen_de_linea(d)
+    data["historial"] = [
+        {"estado": h.estado_nuevo, "fecha": h.fecha_creacion.isoformat(), "por": nombre}
+        for h, nombre in db.session.query(HistorialEstadoPedido, Usuario.nombre)
+        .outerjoin(Usuario, Usuario.id == HistorialEstadoPedido.cambiado_por)
+        .filter(HistorialEstadoPedido.pedido_id == pedido.id)
+        .order_by(HistorialEstadoPedido.id)
+    ]
     return jsonify(data)
+
+
+def _imagen_de_linea(detalle):
+    """La foto del color comprado (para no empacar otro); si no hay, la principal."""
+    producto = detalle.producto
+    if not producto:
+        return ""
+    color = (detalle.color or "").lower()
+    del_color = next((i.url for i in producto.imagenes if color and (i.color or "").lower() == color), None)
+    return del_color or producto.imagen_principal
 
 
 @bp.put("/<int:pedido_id>/estado")
@@ -413,7 +434,7 @@ def revisar_pago(pedido_id):
 
     # Si se verifica el pago y el pedido seguía "pendiente", lo pasamos a "confirmado"
     if nuevo_estado_pago == "verificado" and pedido.estado == "pendiente":
-        pedido.estado = "confirmado"
+        cambiar_estado_pedido(pedido, "confirmado", cambiado_por=g.usuario.id)
 
     # REGLA: un pago rechazado implica que el pedido se cancela y el stock que
     # se había descontado en el checkout se devuelve. Sin esto, el stock queda

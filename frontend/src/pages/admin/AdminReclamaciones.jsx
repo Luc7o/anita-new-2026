@@ -1,4 +1,4 @@
-import { soles } from "../../formato.js";
+import { fechaServidor, soles } from "../../formato.js";
 import Spinner from "../../components/Spinner.jsx";
 import { SkeletonFilasAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import React, { useEffect, useState } from "react";
@@ -18,7 +18,7 @@ const FILTROS = [
 ];
 
 function fechaCorta(iso) {
-  return iso ? new Date(iso).toLocaleDateString("es-PE") : "-";
+  return iso ? fechaServidor(iso).toLocaleDateString("es-PE") : "-";
 }
 
 // Días corridos que faltan para la fecha límite (el plazo legal es de 15 días

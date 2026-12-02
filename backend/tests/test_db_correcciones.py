@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import create_engine, text
 
 from app.extensions import db
-from app.models import Pedido, Usuario
+from app.models import ImagenProducto, Pedido, Usuario
 from app.utils.culqi import INCIERTO
 from tests.conftest import CHECKOUT_RECOJO, stock_de
 
@@ -107,6 +107,20 @@ def test_un_pago_en_revision_se_confirma_o_se_rechaza_desde_el_panel(fabrica, cl
     assert (confirmado.estado, confirmado.estado_pago, confirmado.culqi_cargo_id) == ("confirmado", "verificado", "chr_visto")
     assert db.session.get(Pedido, rechazado_id).estado == "cancelado"
     assert stock_de(p2) == 5
+
+
+def test_el_detalle_del_panel_trae_fotos_e_historial(fabrica, cliente):
+    u, ventas = fabrica.usuario(), fabrica.usuario("ventas")
+    pedido_id, p = _pedido(fabrica, cliente, u, entrega="delivery")
+    db.session.add(ImagenProducto(producto_id=p.id, url="https://fotos.test/1.jpg", orden=0))
+    db.session.commit()
+    _pagar(cliente, fabrica, u, pedido_id, (INCIERTO, None, None))
+    _revisar(cliente, fabrica, ventas, pedido_id, "verificado")
+    cliente.put(f"/api/admin/pedidos/{pedido_id}/estado", json={"estado": "preparando"}, headers=fabrica.cabeceras(ventas))
+    d = cliente.get(f"/api/admin/pedidos/{pedido_id}", headers=fabrica.cabeceras(ventas)).get_json()
+    assert d["detalles"][0]["producto_imagen"] == "https://fotos.test/1.jpg"
+    assert [h["estado"] for h in d["historial"]] == ["confirmado", "preparando"]
+    assert d["historial"][1]["por"]
 
 
 def test_cancelar_un_pedido_pagado_lo_deja_para_reembolsar(fabrica, cliente):
