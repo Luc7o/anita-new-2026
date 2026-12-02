@@ -3,7 +3,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import joinedload, selectinload
 
 from app.extensions import db
-from app.models import Producto, Categoria
+from app.models import Producto, Categoria, ProveedorProducto
 from app.roles import PUEDE_VER_ALMACEN, PUEDE_AJUSTAR_STOCK
 from app.utils.almacen import ErrorAlmacen, registrar_ajuste, aplicar_inventario_fisico
 from app.utils.decorators import requiere_roles
@@ -23,6 +23,7 @@ def _fila_producto(p):
         "categoria": p.categoria.nombre if p.categoria else None,
         "imagen_url": p.imagen_principal,
         "activo": bool(p.activo),
+        "precio": p.precio_final,
         "stock_total": p.stock_total,
         "stock_minimo": p.stock_minimo if p.stock_minimo is not None else 3,
         "estado": p.estado_stock,
@@ -40,7 +41,8 @@ def stock():
     """
     Stock actual por producto (con el desglose por talla y color), con su stock
     mínimo y su estado. Filtros: q (nombre o SKU), estado (agotado, bajo, ok),
-    categoria_id, activo (true o false, por defecto solo activos), pagina, por_pagina.
+    categoria_id, proveedor_id (lo que suministra), activo (true, false o todos; por defecto solo
+    activos), pagina, por_pagina.
     orden=urgencia pone primero lo agotado y luego lo que está por acabarse (si no, por nombre).
     Además devuelve el resumen de cuántos hay en cada estado (con el filtro de q y categoría).
     """
@@ -61,6 +63,12 @@ def stock():
     categoria_id = request.args.get("categoria_id", type=int)
     if categoria_id:
         query = query.filter(Producto.categoria_id == categoria_id)
+
+    proveedor_id = request.args.get("proveedor_id", type=int)
+    if proveedor_id:
+        query = query.filter(Producto.id.in_(
+            db.session.query(ProveedorProducto.producto_id).filter_by(proveedor_id=proveedor_id, activo=True)
+        ))
 
     estado = request.args.get("estado")
     if estado and estado not in ("agotado", "bajo", "ok"):

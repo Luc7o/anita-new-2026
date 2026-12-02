@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { pedir } from "@/lib/api";
+import { fechaLarga } from "@/lib/fecha";
 import { soles } from "@/lib/precio";
 
 type PedidoResumen = { id: number; numero_pedido: string; fecha_creacion: string; estado_label: string; total: number };
@@ -70,7 +71,7 @@ export function ListaPedidos() {
             <div className="min-w-0">
               <p className="font-semibold text-plum group-hover:underline group-hover:underline-offset-4">{p.numero_pedido}</p>
               <p className="text-sm text-plum-soft">
-                {new Date(p.fecha_creacion).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })}
+                {fechaLarga(p.fecha_creacion)}
                 <span className="sm:hidden"> · {p.estado_label}</span>
               </p>
             </div>
