@@ -273,8 +273,9 @@ export default function AdminProductos() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-plum">Productos</h1>
-          <p className="text-sm text-plum-soft">Catálogo de la tienda: precios, stock y estado de cada producto.</p>
+          <p className="ceja">Catálogo</p>
+          <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Productos</h1>
+          <p className="mt-2 text-sm text-plum-soft">Catálogo de la tienda: precios, stock y estado de cada producto.</p>
         </div>
         {puedeGestionar && (
           <button
@@ -469,7 +470,7 @@ export default function AdminProductos() {
             onSubmit={guardar}
             className="animate-scale-in glass-strong relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 shadow-glass-lg sm:p-8"
           >
-            <h2 id="producto-form-titulo" className="mb-4 text-xl font-semibold text-plum">
+            <h2 id="producto-form-titulo" className="titulo-revista mb-4 text-2xl text-plum">
               {editandoId ? "Editar producto" : "Nuevo producto"}
             </h2>
 

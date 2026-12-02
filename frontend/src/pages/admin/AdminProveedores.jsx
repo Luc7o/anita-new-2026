@@ -180,8 +180,9 @@ export default function AdminProveedores() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-plum">Proveedores</h1>
-          <p className="text-sm text-plum-soft">Quién te surte y qué productos te vende cada uno.</p>
+          <p className="ceja">Inventario</p>
+          <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Proveedores</h1>
+          <p className="mt-2 text-sm text-plum-soft">Quién te surte y qué productos te vende cada uno.</p>
         </div>
         {puedeGestionar && (
           <button
@@ -316,7 +317,7 @@ export default function AdminProveedores() {
             onSubmit={guardar}
             className="animate-scale-in glass-strong relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-glass-lg sm:p-8"
           >
-            <h2 id="proveedor-form-titulo" className="mb-4 text-xl font-semibold text-plum">
+            <h2 id="proveedor-form-titulo" className="titulo-revista mb-4 text-2xl text-plum">
               {editandoId ? "Editar proveedor" : "Nuevo proveedor"}
             </h2>
 

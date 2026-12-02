@@ -166,8 +166,9 @@ export default function AdminCompraNueva() {
         <IconArrowLeft size={14} /> Volver a compras
       </Link>
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-plum">Nueva compra</h1>
-        <p className="text-sm text-plum-soft">Al guardarla, el stock de cada producto sube de inmediato.</p>
+        <p className="ceja">Inventario · Compras</p>
+        <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Nueva compra</h1>
+        <p className="mt-2 text-sm text-plum-soft">Al guardarla, el stock de cada producto sube de inmediato.</p>
       </div>
 
       <section className="glass mb-5 rounded-2xl p-5">
@@ -205,7 +206,7 @@ export default function AdminCompraNueva() {
       </section>
 
       <section className="glass mb-5 rounded-2xl p-5">
-        <h2 className="mb-3 text-base font-semibold text-plum">Productos que llegaron</h2>
+        <h2 className="mb-3 ceja !text-plum">Productos que llegaron</h2>
         <div className="relative">
           <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-plum-soft" />
           <input

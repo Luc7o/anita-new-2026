@@ -31,7 +31,7 @@ function TarjetaReporte({ titulo, descripcion, onGenerar, boton, children }) {
 
   return (
     <form onSubmit={enviar} className="glass flex flex-col rounded-2xl p-6">
-      <h2 className="text-lg font-bold text-plum">{titulo}</h2>
+      <h2 className="titulo-revista text-2xl text-plum">{titulo}</h2>
       <p className="mt-1 text-sm text-plum-soft">{descripcion}</p>
       <div className="mt-4 flex-1 space-y-3">{children}</div>
       <button
@@ -75,8 +75,9 @@ export default function AdminReportes() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-plum">Reportes</h1>
-      <p className="text-sm text-plum-soft">Descarga resúmenes en PDF de tus ventas, tu inventario, tus costos y tus clientes.</p>
+      <p className="ceja">Negocio</p>
+      <h1 className="titulo-revista mt-2 text-4xl sm:text-5xl text-plum">Reportes</h1>
+      <p className="mt-2 text-sm text-plum-soft">Descarga resúmenes en PDF de tus ventas, tu inventario, tus costos y tus clientes.</p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <TarjetaReporte

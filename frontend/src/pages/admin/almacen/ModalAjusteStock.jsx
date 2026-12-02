@@ -67,7 +67,7 @@ export default function ModalAjusteStock({ producto, variante, onCerrar, onHecho
         onSubmit={guardar}
         className="animate-scale-in glass-strong relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl p-6 shadow-glass-lg sm:p-8"
       >
-        <h2 id="ajuste-titulo" className="text-xl font-semibold text-plum">Merma o ajuste de stock</h2>
+        <h2 id="ajuste-titulo" className="titulo-revista text-2xl text-plum">Merma o ajuste de stock</h2>
         <p className="mb-4 text-sm text-plum-soft">
           {producto.nombre}
           {variante ? ` · ${textoVariante(variante)}` : ""} — hay <span className="font-semibold text-plum">{actual}</span> en stock
