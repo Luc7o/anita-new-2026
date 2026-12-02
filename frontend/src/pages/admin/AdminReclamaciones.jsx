@@ -1,3 +1,4 @@
+import { soles } from "../../formato.js";
 import Spinner from "../../components/Spinner.jsx";
 import { SkeletonFilasAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import React, { useEffect, useState } from "react";
@@ -106,7 +107,7 @@ function DetalleReclamo({ reclamo, puedeResponder, onCerrar, onRespondido }) {
         )}
         <Dato etiqueta="Bien contratado">{reclamo.bien_tipo === "servicio" ? "Servicio" : "Producto"}</Dato>
         <Dato etiqueta="Monto reclamado">
-          {reclamo.monto_reclamado != null ? `S/ ${reclamo.monto_reclamado.toFixed(2)}` : ""}
+          {reclamo.monto_reclamado != null ? soles(reclamo.monto_reclamado) : ""}
         </Dato>
         <div className="sm:col-span-2">
           <Dato etiqueta="Descripción">

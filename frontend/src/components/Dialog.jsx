@@ -17,8 +17,11 @@ export default function Dialog({ children, className = "", containerClassName = 
   useEffect(() => {
     const previouslyFocused = document.activeElement;
     const dialog = dialogRef.current;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Se bloquea <html>, que es quien se desplaza: con el <body> bloqueado, el menú lateral
+    // (sticky) perdía su sitio si la página estaba bajada.
+    const raiz = document.documentElement;
+    const previousOverflow = raiz.style.overflowY;
+    raiz.style.overflowY = "hidden";
 
     const focusInitial = () => {
       const focusable = dialog?.querySelectorAll(SELECTOR_FOCUSEABLE);
@@ -55,7 +58,7 @@ export default function Dialog({ children, className = "", containerClassName = 
     return () => {
       window.cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      raiz.style.overflowY = previousOverflow;
       if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
     };
   }, []);

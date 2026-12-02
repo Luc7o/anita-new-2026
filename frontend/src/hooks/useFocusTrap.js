@@ -19,6 +19,8 @@ const SELECTOR_ENFOCABLE =
 export function useFocusTrap(abierto, cerrar) {
   const refContenedor = useRef(null);
   const refElementoPrevio = useRef(null);
+  const refCerrar = useRef(cerrar);
+  refCerrar.current = cerrar; // siempre el último: puede depender de si hay cambios sin guardar
 
   useEffect(() => {
     if (!abierto) return;
@@ -38,9 +40,12 @@ export function useFocusTrap(abierto, cerrar) {
     (primerElemento || contenedor).focus();
 
     const alPresionarTecla = (e) => {
+      // Hay otro diálogo encima (una confirmación): las teclas son suyas.
+      const dialogoActivo = document.activeElement?.closest?.('[role="dialog"]');
+      if (dialogoActivo && dialogoActivo !== contenedor && !contenedor.contains(dialogoActivo)) return;
       if (e.key === "Escape") {
         e.stopPropagation();
-        cerrar();
+        refCerrar.current();
         return;
       }
       if (e.key !== "Tab") return;
