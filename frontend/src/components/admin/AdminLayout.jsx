@@ -3,127 +3,70 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { Dialog } from "@base-ui/react/dialog";
+import { LayoutGroup, motion } from "motion/react";
 import BarraLateral, { IconoPanel } from "./BarraLateral.jsx";
+import BuscadorPanel from "./BuscadorPanel.jsx";
+import { seccionesDelRol, ubicar } from "./secciones.js";
 import { useAuth } from "../../context/AuthContext.jsx";
-import Logo from "../Logo.jsx";
-import {
-  IconDashboard, IconBag, IconTag, IconPackage, IconStore, IconTruck, IconUsers, IconSettings,
-  IconCart, IconGift, IconBook, IconSun, IconMoon, IconReport, IconWarehouse, IconReceipt,
-} from "../Icons.jsx";
+import { IconSearch } from "../Icons.jsx";
 import useTemaAdmin from "../../hooks/useTemaAdmin.js";
 import useReducirMovimiento from "../../hooks/useReducirMovimiento.js";
-import {
-  PUEDE_VER_PRODUCTOS, PUEDE_GESTIONAR_CATEGORIAS, PUEDE_VER_PEDIDOS, PUEDE_REGISTRAR_VENTA, PUEDE_VER_INICIO, PUEDE_VER_PROVEEDORES,
-  PUEDE_GESTIONAR_USUARIOS, PUEDE_VER_CONFIGURACION, PUEDE_VER_PROMOCIONES, PUEDE_VER_RECLAMACIONES, PUEDE_VER_COMPRAS, PUEDE_VER_ALMACEN,
-  CAJERO, PUEDE_VER_RECOJOS, PUEDE_VER_REPORTES,
-} from "../../roles.js";
+import { PUEDE_REGISTRAR_VENTA, PUEDE_VER_PEDIDOS, PUEDE_VER_PRODUCTOS } from "../../roles.js";
 
-// El menú va agrupado por sección (antes eran 14 opciones seguidas): cada grupo muestra su
-// título solo si el rol ve al menos una de sus opciones. «padre»: la opción va dentro del
-// submenú de esa otra (si el rol la ve); «etiquetaHijo»: cómo se llama el padre dentro de él.
-const TODOS_LOS_ITEMS = [
-  { to: rutaAdmin(), label: "Dashboard", Icon: IconDashboard, exact: true, roles: PUEDE_VER_INICIO, grupo: "General" },
-  { to: rutaAdmin("/pedidos"), label: "Pedidos", etiquetaHijo: "Todos los pedidos", Icon: IconPackage, exact: true, roles: PUEDE_VER_PEDIDOS, grupo: "Ventas" },
-  { to: rutaAdmin("/pedidos/nueva-venta"), label: "Nueva venta", Icon: IconCart, roles: PUEDE_REGISTRAR_VENTA, padre: rutaAdmin("/pedidos"), grupo: "Ventas" },
-  { to: rutaAdmin("/pedidos/recojos"), label: "Recojos en tienda", Icon: IconStore, roles: PUEDE_VER_RECOJOS, padre: rutaAdmin("/pedidos"), grupo: "Ventas" },
-  { to: rutaAdmin("/reclamaciones"), label: "Reclamaciones", Icon: IconBook, roles: PUEDE_VER_RECLAMACIONES, grupo: "Ventas" },
-  { to: rutaAdmin("/productos"), label: "Productos", Icon: IconBag, roles: PUEDE_VER_PRODUCTOS, grupo: "Catálogo" },
-  { to: rutaAdmin("/categorias"), label: "Categorías", Icon: IconTag, roles: PUEDE_GESTIONAR_CATEGORIAS, grupo: "Catálogo" },
-  { to: rutaAdmin("/promociones"), label: "Promociones", Icon: IconGift, roles: PUEDE_VER_PROMOCIONES, grupo: "Catálogo" },
-  { to: rutaAdmin("/almacen"), label: "Almacén", Icon: IconWarehouse, roles: PUEDE_VER_ALMACEN, grupo: "Inventario" },
-  { to: rutaAdmin("/compras"), label: "Compras", Icon: IconReceipt, roles: PUEDE_VER_COMPRAS, grupo: "Inventario" },
-  { to: rutaAdmin("/proveedores"), label: "Proveedores", Icon: IconTruck, roles: PUEDE_VER_PROVEEDORES, grupo: "Inventario" },
-  { to: rutaAdmin("/reportes"), label: "Reportes", Icon: IconReport, roles: PUEDE_VER_REPORTES, grupo: "Sistema" },
-  { to: rutaAdmin("/usuarios"), label: "Usuarios y roles", Icon: IconUsers, roles: PUEDE_GESTIONAR_USUARIOS, grupo: "Sistema" },
-  { to: rutaAdmin("/configuracion"), label: "Configuración", Icon: IconSettings, roles: PUEDE_VER_CONFIGURACION, grupo: "Sistema" },
-];
-
-// Qué opción del menú corresponde a la ruta actual: la de ruta más larga que coincida
-// (así "/pedidos/nueva-venta" marca "Nueva venta" y "/pedidos/123" marca "Pedidos").
-// Devuelve -1 si ninguna coincide.
-function indiceActivo(items, ruta) {
-  const raiz = rutaAdmin();
-  let mejor = -1;
-  let largo = -1;
-  items.forEach((it, i) => {
-    const coincide =
-      it.to === raiz ? ruta === it.to || ruta === `${it.to}/` : ruta === it.to || ruta.startsWith(`${it.to}/`);
-    if (coincide && it.to.length > largo) {
-      mejor = i;
-      largo = it.to.length;
-    }
-  });
-  return mejor;
-}
-
-function TiendaLink() {
-  const clases =
-    "ml-2 flex items-center gap-2 rounded-[10px] border border-white/25 px-3 py-2 text-sm font-medium text-white hover:bg-white/10";
-  const contenido = (
-    <>
-      <IconStore size={16} />
-      <span className="hidden sm:inline">Ver tienda</span>
-    </>
-  );
-  return (
-    <a href={TIENDA_URL} target="_blank" rel="noopener noreferrer" className={clases} title="Abrir la tienda">
-      {contenido}
-    </a>
-  );
-}
+// Estructura del panel: barra lateral con las 6 secciones (Inicio, Ventas, Catálogo, Inventario,
+// Negocio, Ajustes) y, arriba del contenido, las pestañas de la sección cuando tiene más de una
+// página. En computadora no hay barra superior; en celular y tablet hay una barra mínima con el
+// botón del menú (que abre la barra lateral como hoja) y el buscador.
+// Atajos: Ctrl/⌘ + K abre el buscador; Ctrl/⌘ + B colapsa la barra lateral.
 
 export default function AdminLayout() {
   const { usuario, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { tema, alternar } = useTemaAdmin();
+  const reducir = useReducirMovimiento();
+  const rol = usuario?.rol;
+
+  const secciones = useMemo(() => seccionesDelRol(rol), [rol]);
+  const { seccion, pagina } = ubicar(secciones, location.pathname);
 
   // Cambiar de cuenta = cerrar la sesión actual y quedar en el login para entrar con otra.
   const cambiarDeCuenta = () => {
     logout();
     navigate("/login", { replace: true });
   };
-  const items = TODOS_LOS_ITEMS.filter((item) => !item.roles || item.roles.includes(usuario?.rol));
-  const activo = indiceActivo(items, location.pathname);
-  const reducir = useReducirMovimiento();
-  const fecha = useMemo(
-    () => new Date().toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }),
-    [],
-  );
 
-  // Barra lateral colapsada (solo iconos) en computadora: se recuerda entre visitas y se
-  // alterna con el botón de la cabecera o con Ctrl/⌘ + B. En celular y tablet es una hoja.
   const [colapsada, setColapsada] = useState(() => localStorage.getItem("admin-menu-colapsado") === "1");
   const [menuMovil, setMenuMovil] = useState(false);
-  const alternarMenu = useCallback(() => {
-    if (window.matchMedia("(min-width: 1024px)").matches) {
-      setColapsada((c) => {
-        localStorage.setItem("admin-menu-colapsado", c ? "0" : "1");
-        return !c;
-      });
-    } else {
-      setMenuMovil((m) => !m);
-    }
+  const [buscador, setBuscador] = useState(false);
+  const alternarColapso = useCallback(() => {
+    setColapsada((c) => {
+      localStorage.setItem("admin-menu-colapsado", c ? "0" : "1");
+      return !c;
+    });
   }, []);
+
   useEffect(() => {
     const atajo = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b" && !e.target.closest?.("input, textarea, [contenteditable]")) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const tecla = e.key.toLowerCase();
+      if (tecla === "k") {
         e.preventDefault();
-        alternarMenu();
+        setBuscador(true);
+      } else if (tecla === "b" && !e.target.closest?.("input, textarea, [contenteditable]")) {
+        e.preventDefault();
+        if (window.matchMedia("(min-width: 1024px)").matches) alternarColapso();
+        else setMenuMovil((m) => !m);
       }
     };
     window.addEventListener("keydown", atajo);
     return () => window.removeEventListener("keydown", atajo);
-  }, [alternarMenu]);
+  }, [alternarColapso]);
   useEffect(() => setMenuMovil(false), [location.pathname]);
 
-  // Antes cada clic del menú esperaba 150 ms para una animación de salida: en una herramienta
-  // de trabajo eso solo retrasa. Ahora se navega al instante y la sección nueva entra con un
-  // fundido corto (ver .adm-page en admin-motion.css).
-
-  // Modo oscuro: un círculo oscuro nace en el botón de la luna y crece hasta cubrir la pantalla.
-  // Al volver a modo claro solo hay un fundido suave. Si el navegador no soporta View Transitions
-  // (o la persona pidió menos movimiento), el cambio es directo.
+  // Modo oscuro: un círculo oscuro nace donde se hizo clic y crece hasta cubrir la pantalla.
+  // Al volver a modo claro solo hay un fundido suave. Sin View Transitions (o con menos
+  // movimiento), el cambio es directo.
   const cambiarTema = (e) => {
     const html = document.documentElement;
     if (!document.startViewTransition || reducir) {
@@ -152,111 +95,129 @@ export default function AdminLayout() {
     transicion.finished.catch(() => {}).then(() => html.classList.remove("adm-circulo"));
   };
 
+  const propsBarra = {
+    secciones,
+    seccionActiva: seccion?.id,
+    usuario,
+    reducir,
+    puedeVender: PUEDE_REGISTRAR_VENTA.includes(rol),
+    onBuscar: () => setBuscador(true),
+    tema,
+    onCambiarTema: cambiarTema,
+    tiendaUrl: TIENDA_URL,
+    onCambiarCuenta: cambiarDeCuenta,
+    onLogout: logout,
+  };
+
   return (
-    <div className="admin-ui admin-pagina flex min-h-screen flex-col">
-      {/* Cabecera oscura fija (estructura de Malhu). Su alto total (contenido + borde) es
-          --admin-header-h, que usan la barra lateral y las pestañas para pegarse justo debajo. */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-chrome">
-        <div className="flex h-[calc(var(--admin-header-h)-1px)] items-center gap-3 px-4">
+    <div className="admin-ui admin-pagina flex min-h-screen">
+      {/* Barra lateral (computadora): todo el alto de la pantalla. */}
+      <aside
+        className={`sticky top-0 hidden h-dvh shrink-0 overflow-hidden bg-carbon text-white transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:block ${
+          colapsada ? "w-[4.5rem]" : "w-62"
+        }`}
+      >
+        <BarraLateral {...propsBarra} colapsada={colapsada} onAlternarColapso={alternarColapso} />
+      </aside>
+
+      {/* Celular y tablet: la misma barra como hoja que entra por la izquierda. */}
+      <Dialog.Root open={menuMovil} onOpenChange={setMenuMovil}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="hoja-menu-fondo fixed inset-0 z-50 bg-black/45 lg:hidden" />
+          <Dialog.Popup className="hoja-menu fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col bg-carbon text-white shadow-2xl outline-none lg:hidden">
+            <div className="flex h-[calc(var(--admin-header-h)-1px)] min-h-15 shrink-0 items-center justify-between border-b border-white/10 pl-5 pr-3">
+              <Dialog.Title className="whitespace-nowrap text-[15px] font-bold tracking-[0.18em]">
+                ANITA <span className="text-[#e9a6dd]">NEW</span> STYLE
+              </Dialog.Title>
+              <Dialog.Close aria-label="Cerrar menú" className="grid h-11 w-11 place-items-center rounded-[10px] text-white/70 hover:bg-white/10 hover:text-white">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </Dialog.Close>
+            </div>
+            <div className="min-h-0 flex-1">
+              <BarraLateral {...propsBarra} movil alNavegar={() => setMenuMovil(false)} />
+            </div>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Barra superior mínima (celular y tablet). */}
+        <header className="sticky top-0 z-40 flex h-[calc(var(--admin-header-h)-1px)] items-center gap-2 border-b border-white/10 bg-chrome px-2 lg:hidden">
           <button
             type="button"
-            onClick={alternarMenu}
-            aria-label="Mostrar u ocultar el menú (Ctrl + B)"
-            title="Menú (Ctrl + B)"
-            className="-ml-1.5 grid h-11 w-11 place-items-center rounded-[10px] text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            onClick={() => setMenuMovil(true)}
+            aria-label="Abrir el menú"
+            className="grid h-11 w-11 place-items-center rounded-[10px] text-white/75 hover:bg-white/10 hover:text-white"
           >
             <IconoPanel size={19} />
           </button>
-          <Link to={rutaAdmin()} aria-label="Panel de administración">
-            <Logo tone="light" />
+          <Link to={rutaAdmin()} className="whitespace-nowrap text-sm font-bold tracking-[0.18em] text-white">
+            ANITA <span className="text-[#e9a6dd]">NEW</span> STYLE
           </Link>
-          <span className="rounded-sm bg-white/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white/80">
-            {usuario?.rol === CAJERO ? "Cajero" : "Admin"}
-          </span>
-          <div className="ml-auto flex items-center gap-1">
-            <span className="hidden max-w-48 truncate text-sm font-semibold text-white sm:inline">
-              {usuario?.rol_label}
-            </span>
-            {/* En el subdominio del admin no hay tienda propia: el botón solo
-                aparece si se definió VITE_TIENDA_URL, y abre la tienda aparte. */}
-            <button
-              type="button"
-              onClick={cambiarTema}
-              className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/70 transition-colors hover:bg-white/10 hover:text-white"
-              aria-label={tema === "oscuro" ? "Activar modo claro" : "Activar modo oscuro"}
-              title={tema === "oscuro" ? "Modo claro" : "Modo oscuro"}
-            >
-              {tema === "oscuro" ? <IconSun size={16} /> : <IconMoon size={16} />}
-            </button>
-            {TIENDA_URL && (
-              <TiendaLink />
-            )}
+          <button
+            type="button"
+            onClick={() => setBuscador(true)}
+            aria-label="Buscar"
+            className="ml-auto grid h-11 w-11 place-items-center rounded-[10px] text-white/75 hover:bg-white/10 hover:text-white"
+          >
+            <IconSearch size={18} />
+          </button>
+        </header>
+
+        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
+          {seccion && seccion.paginas.length > 1 && (
+            <PestanasSeccion seccion={seccion} paginaActiva={pagina?.to} reducir={reducir} />
+          )}
+          {/* key: al cambiar de página el contenido se vuelve a montar y entra con un fundido corto */}
+          <div key={location.pathname + location.search} className="adm-page">
+            <Outlet />
           </div>
-        </div>
-      </header>
-
-      <div className="flex flex-1">
-        {/* Barra lateral (computadora): ocupa todo el lado izquierdo, bajo la cabecera. */}
-        <aside
-          className={`sticky top-(--admin-header-h) hidden h-[calc(100dvh-var(--admin-header-h))] shrink-0 overflow-hidden bg-carbon text-white transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:block ${
-            colapsada ? "w-[4.5rem]" : "w-60"
-          }`}
-        >
-          <BarraLateral
-            items={items}
-            activo={activo}
-            usuario={usuario}
-            colapsada={colapsada}
-            reducir={reducir}
-            onCambiarCuenta={cambiarDeCuenta}
-            onLogout={logout}
-          />
-        </aside>
-
-        {/* Celular y tablet: la misma barra como hoja que entra por la izquierda. */}
-        <Dialog.Root open={menuMovil} onOpenChange={setMenuMovil}>
-          <Dialog.Portal>
-            <Dialog.Backdrop className="hoja-menu-fondo fixed inset-0 z-50 bg-black/45 lg:hidden" />
-            <Dialog.Popup className="hoja-menu fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col bg-carbon text-white shadow-2xl outline-none lg:hidden">
-              <div className="flex h-[calc(var(--admin-header-h)-1px)] shrink-0 items-center justify-between border-b border-white/10 px-4">
-                <Dialog.Title className="text-sm font-bold uppercase tracking-[0.12em] text-white/60">Menú</Dialog.Title>
-                <Dialog.Close aria-label="Cerrar menú" className="grid h-11 w-11 place-items-center rounded-[10px] text-white/70 hover:bg-white/10 hover:text-white">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-                </Dialog.Close>
-              </div>
-              <div className="min-h-0 flex-1">
-                <BarraLateral
-                  items={items}
-                  activo={activo}
-                  usuario={usuario}
-                  movil
-                  reducir={reducir}
-                  onCambiarCuenta={cambiarDeCuenta}
-                  onLogout={logout}
-                  alNavegar={() => setMenuMovil(false)}
-                />
-              </div>
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-16 pt-8 sm:px-6 lg:px-8">
-            {/* key: al cambiar de sección el contenido se vuelve a montar y entra en cascada */}
-            <div key={location.pathname} className="adm-page">
-              <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-plum-soft">
-                <span className="glass rounded-full px-3 py-1.5">
-                  <span className="font-semibold text-plum">Anita</span> › {items[activo]?.label ?? "Panel"}
-                </span>
-                <span className="glass flex items-center gap-1.5 rounded-full px-3 py-1.5">
-                  <span className="first-letter:uppercase">{fecha}</span>
-                </span>
-              </div>
-              <Outlet />
-            </div>
-          </main>
-        </div>
+        </main>
       </div>
+
+      <BuscadorPanel
+        abierto={buscador}
+        onCerrar={() => setBuscador(false)}
+        secciones={secciones}
+        puedeVerPedidos={PUEDE_VER_PEDIDOS.includes(rol)}
+        puedeVerProductos={PUEDE_VER_PRODUCTOS.includes(rol)}
+      />
     </div>
+  );
+}
+
+// Pestañas de la sección (p. ej. Ventas: Pedidos · Nueva venta · Recojos · Reclamaciones), con
+// una línea que se desliza bajo la activa. En celular la fila se desplaza de lado.
+function PestanasSeccion({ seccion, paginaActiva, reducir }) {
+  return (
+    <LayoutGroup id="pestanas-seccion">
+      <nav aria-label={`Páginas de ${seccion.label}`} className="-mx-4 mb-6 overflow-x-auto border-b border-plum/12 px-4 sm:mx-0 sm:px-0">
+        <div className="flex gap-6">
+          {seccion.paginas.map((p) => {
+            const activa = p.to === paginaActiva;
+            return (
+              <Link
+                key={p.to}
+                to={p.to}
+                aria-current={activa ? "page" : undefined}
+                className={`relative shrink-0 whitespace-nowrap pb-3 pt-1 text-sm font-semibold transition-colors ${
+                  activa ? "text-plum" : "text-plum-soft hover:text-plum"
+                }`}
+              >
+                {p.label}
+                {activa && (
+                  <motion.span
+                    layoutId="linea-pestana"
+                    transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 42 }}
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-px h-0.5 bg-plum"
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </LayoutGroup>
   );
 }

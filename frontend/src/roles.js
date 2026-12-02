@@ -41,6 +41,10 @@ export const PUEDE_GESTIONAR_REEMBOLSOS = [SUPERADMIN, VENTAS];
 export const PUEDE_REGISTRAR_VENTA = [SUPERADMIN, CAJERO];
 
 export const PUEDE_VER_DASHBOARD = [SUPERADMIN, ADMINISTRATIVO];
+// Cifras de ventas (bloque «Tus ventas» del Inicio): también las ve el rol Ventas.
+export const PUEDE_VER_DASHBOARD_VENTAS = [SUPERADMIN, ADMINISTRATIVO, VENTAS];
+// Estado técnico (pagos con Culqi, rendimiento del servidor): solo el dueño.
+export const PUEDE_VER_SISTEMA = [SUPERADMIN];
 // Pestaña "Dashboard" del menú: todos los roles del panel menos el cajero
 export const PUEDE_VER_INICIO = [SUPERADMIN, ADMINISTRATIVO, VENTAS, ALMACEN];
 

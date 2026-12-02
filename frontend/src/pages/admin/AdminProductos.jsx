@@ -70,7 +70,8 @@ export default function AdminProductos() {
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [subiendoImagen, setSubiendoImagen] = useState(false);
-  const [busqueda, setBusqueda] = useState("");
+  // ?q=… en la dirección (lo usa el buscador Ctrl + K para abrir un producto) llega ya buscado.
+  const [busqueda, setBusqueda] = useState(() => new URLSearchParams(window.location.search).get("q") || "");
   const [filtroCategoria, setFiltroCategoria] = useState("");
   const [filtroEstado, setFiltroEstado] = useState("");
   const [orden, setOrden] = useState("");

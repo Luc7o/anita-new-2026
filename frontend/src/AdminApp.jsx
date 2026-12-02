@@ -6,11 +6,14 @@ import {
   CAJERO, PUEDE_VER_PRODUCTOS, PUEDE_GESTIONAR_CATEGORIAS, PUEDE_VER_PROMOCIONES, PUEDE_VER_PEDIDOS,
   PUEDE_REGISTRAR_VENTA, PUEDE_VER_PROVEEDORES, PUEDE_VER_RECLAMACIONES, PUEDE_GESTIONAR_USUARIOS,
   PUEDE_VER_CONFIGURACION, PUEDE_VER_RECOJOS, PUEDE_VER_REPORTES, PUEDE_VER_COMPRAS, PUEDE_REGISTRAR_COMPRAS, PUEDE_VER_ALMACEN,
+  PUEDE_VER_DASHBOARD, PUEDE_VER_SISTEMA,
 } from "./roles.js";
 import { lazyConReintento as lazy } from "./utils/lazyConReintento.js";
 import RutaAdmin from "./components/admin/RutaAdmin.jsx";
 import AdminLayout from "./components/admin/AdminLayout.jsx";
-const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard.jsx"));
+const AdminInicio = lazy(() => import("./pages/admin/AdminInicio.jsx"));
+const AdminNegocio = lazy(() => import("./pages/admin/AdminNegocio.jsx"));
+const AdminSistema = lazy(() => import("./pages/admin/AdminSistema.jsx"));
 const AdminProductos = lazy(() => import("./pages/admin/AdminProductos.jsx"));
 const AdminCategorias = lazy(() => import("./pages/admin/AdminCategorias.jsx"));
 const AdminPromociones = lazy(() => import("./pages/admin/AdminPromociones.jsx"));
@@ -29,12 +32,12 @@ const AdminUsuarios = lazy(() => import("./pages/admin/AdminUsuarios.jsx"));
 const AdminConfiguracion = lazy(() => import("./pages/admin/AdminConfiguracion.jsx"));
 const AdminReclamaciones = lazy(() => import("./pages/admin/AdminReclamaciones.jsx"));
 
-// Pantalla de inicio del panel: el cajero no tiene dashboard, así que al entrar
-// (o al abrir "/") va directo a Nueva venta. Los demás roles ven el dashboard.
+// Pantalla de inicio del panel: el cajero no tiene Inicio, así que al abrir "/" va directo a
+// Nueva venta. Los demás roles ven su bandeja de pendientes (y sus ventas, si les corresponden).
 function Inicio() {
   const { usuario } = useAuth();
   if (usuario?.rol === CAJERO) return <Navigate to={rutaAdmin("/pedidos/nueva-venta")} replace />;
-  return <AdminDashboard />;
+  return <AdminInicio />;
 }
 
 // Si alguien escribe a mano la dirección de una sección que su rol no usa, vuelve
@@ -66,7 +69,9 @@ export default function AdminApp() {
         <Route path="pedidos/nueva-venta" element={<Solo roles={PUEDE_REGISTRAR_VENTA}><AdminVentaPresencial /></Solo>} />
         <Route path="pedidos/recojos" element={<Solo roles={PUEDE_VER_RECOJOS}><AdminRecojosCajero /></Solo>} />
         <Route path="pedidos/:id" element={<Solo roles={PUEDE_VER_PEDIDOS}><AdminPedidoDetalle /></Solo>} />
+        <Route path="negocio" element={<Solo roles={PUEDE_VER_DASHBOARD}><AdminNegocio /></Solo>} />
         <Route path="reportes" element={<Solo roles={PUEDE_VER_REPORTES}><AdminReportes /></Solo>} />
+        <Route path="sistema" element={<Solo roles={PUEDE_VER_SISTEMA}><AdminSistema /></Solo>} />
         <Route path="proveedores" element={<Solo roles={PUEDE_VER_PROVEEDORES}><AdminProveedores /></Solo>} />
         <Route path="proveedores/:id" element={<Solo roles={PUEDE_VER_PROVEEDORES}><AdminProveedorDetalle /></Solo>} />
         <Route path="almacen" element={<Solo roles={PUEDE_VER_ALMACEN}><AdminAlmacen /></Solo>} />
