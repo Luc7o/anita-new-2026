@@ -31,5 +31,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Solo en desarrollo: las fotos de prueba y de los banners viven en la tienda local.
+    proxy: { "/fotos-prueba": "http://localhost:3000", "/portada": "http://localhost:3000" },
   },
 });
