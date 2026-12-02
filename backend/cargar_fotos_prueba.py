@@ -29,6 +29,13 @@ Para una base LOCAL (entorno de diseño, sin Vercel Blob): las fotos se guardan 
 carpeta servida por la tienda y en la base queda su ruta, p. ej. /fotos-prueba/xxx.webp:
     python cargar_fotos_prueba.py --guardar-en ../web/public/fotos-prueba --url-base /fotos-prueba
 
+Fotos REALES en vez de dibujos: con --reales, los productos que figuran (por SKU) en
+fotos_prueba_reales.json usan esas fotos de Pixabay (licencia de contenido de Pixabay:
+uso libre, también comercial, sin citar al autor). Se bajan por su id con
+PIXABAY_API_KEY del .env, se recortan a 4:5 y siguen el mismo camino que las dibujadas.
+Si falta la clave o una foto ya no existe, ese producto se dibuja como antes:
+    python cargar_fotos_prueba.py --reales --reemplazar-prueba --guardar-en ../web/public/fotos-prueba
+
 Requiere BLOB_READ_WRITE_TOKEN en el entorno (el mismo que usa el backend),
 salvo con --vista-previa o --simular.
 """
@@ -376,6 +383,78 @@ def plan_de_fotos(producto):
     return plan
 
 
+# ---------- fotos reales con licencia libre ----------
+
+ARCHIVO_REALES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fotos_prueba_reales.json")
+
+
+def cargar_lista_reales():
+    """{sku: [{"pixabay_id", "color", "autor", "pagina"}]} o {} si no existe."""
+    import json
+
+    if not os.path.exists(ARCHIVO_REALES):
+        return {}
+    with open(ARCHIVO_REALES, encoding="utf-8") as f:
+        return {sku: fotos for sku, fotos in json.load(f).items() if not sku.startswith("_")}
+
+
+def _bajar(url):
+    import urllib.request
+
+    import time
+
+    pedido = urllib.request.Request(url, headers={"User-Agent": "anita-fotos-prueba/1.0"})
+    for intento in range(1, 4):  # la red a veces corta: se reintenta antes de rendirse
+        try:
+            with urllib.request.urlopen(pedido, timeout=60) as r:
+                return r.read()
+        except OSError:
+            if intento == 3:
+                raise
+            time.sleep(3 * intento)
+
+
+def descargar_real(pixabay_id):
+    """Baja una foto de Pixabay por su id y la recorta al centro a 4:5 (la proporción de la tienda).
+    Los enlaces de descarga de Pixabay vencen: por eso se guarda el id y se pide uno nuevo cada vez."""
+    import json
+    import urllib.parse
+
+    clave = os.getenv("PIXABAY_API_KEY")
+    if not clave:
+        raise RuntimeError("falta PIXABAY_API_KEY en el .env")
+    datos = json.loads(_bajar("https://pixabay.com/api/?" + urllib.parse.urlencode({"key": clave, "id": pixabay_id})))
+    if not datos.get("hits"):
+        raise RuntimeError(f"Pixabay ya no tiene la foto {pixabay_id}")
+    imagen = Image.open(BytesIO(_bajar(datos["hits"][0]["largeImageURL"])))
+    imagen.load()
+    if imagen.mode in ("RGBA", "LA", "P"):  # recortes con fondo transparente: van sobre blanco
+        imagen = imagen.convert("RGBA")
+        fondo = Image.new("RGB", imagen.size, (255, 255, 255))
+        fondo.paste(imagen, mask=imagen.split()[3])
+        imagen = fondo
+    imagen = imagen.convert("RGB")
+    w, h = imagen.size
+    if w / h > 4 / 5:
+        nuevo = int(h * 4 / 5)
+        imagen = imagen.crop(((w - nuevo) // 2, 0, (w - nuevo) // 2 + nuevo, h))
+    else:
+        nuevo = int(w * 5 / 4)
+        imagen = imagen.crop((0, (h - nuevo) // 2, w, (h - nuevo) // 2 + nuevo))
+    salida = BytesIO()
+    imagen.save(salida, format="JPEG", quality=92)
+    return salida.getvalue()
+
+
+def plan_real(producto, reales):
+    """Lista de (pixabay_id, color) si el producto tiene fotos reales en la lista, o None."""
+    fotos = reales.get(producto.sku or "")
+    if not fotos:
+        return None
+    colores = {v.color_obj.nombre for v in producto.variantes if v.color_obj}
+    return [(f["pixabay_id"], f.get("color") if f.get("color") in colores else None) for f in fotos]
+
+
 def _es_de_prueba(url):
     return f"/{CARPETA_BLOB}/" in (url or "") or "/fotos-prueba/" in (url or "")
 
@@ -407,6 +486,7 @@ def main():
     p.add_argument("--reemplazar-prueba", action="store_true", help="rehace también los productos que solo tienen fotos de prueba")
     p.add_argument("--producto", type=int, help="solo este id de producto")
     p.add_argument("--guardar-en", metavar="CARPETA", help="base local: guarda las fotos en esta carpeta en vez de subirlas a Blob")
+    p.add_argument("--reales", action="store_true", help="usa las fotos reales libres de fotos_prueba_reales.json (si un producto no está, se dibuja)")
     p.add_argument("--url-base", default="/fotos-prueba", help="con --guardar-en: ruta pública de esa carpeta (por defecto /fotos-prueba)")
     args = p.parse_args()
 
@@ -452,15 +532,23 @@ def main():
 
         # Se arma todo lo necesario y se SUELTA la conexión antes de subir: las subidas
         # tardan y Neon corta las conexiones que quedan abiertas sin usarse.
-        trabajos = [(p.id, p.nombre, tipo_de(p), plan_de_fotos(p)) for p in pendientes]
+        reales = cargar_lista_reales() if args.reales else {}
+        trabajos = [(p.id, p.nombre, tipo_de(p), plan_de_fotos(p), plan_real(p, reales)) for p in pendientes]
         db.session.commit()
         db.session.remove()
 
         hechos = 0
-        for producto_id, nombre, tipo, plan in trabajos:
+        for producto_id, nombre, tipo, plan, real in trabajos:
             nuevas = []
-            for vista, color, rgb in plan:
-                nuevas.append((publicar(dibujar_foto(tipo, rgb, vista, producto_id)), color))
+            if real:
+                try:
+                    nuevas = [(publicar(descargar_real(url)), color) for url, color in real]
+                except Exception as e:  # sin internet o enlace caído: se dibuja como antes
+                    print(f"  (no se pudo bajar una foto real de #{producto_id}: {e}; se dibuja)")
+                    nuevas = []
+            if not nuevas:
+                for vista, color, rgb in plan:
+                    nuevas.append((publicar(dibujar_foto(tipo, rgb, vista, producto_id)), color))
             # Recién con todo subido se tocan las filas (conexión nueva, transacción
             # corta): si falla una subida, el producto queda como estaba.
             for intento in (1, 2):

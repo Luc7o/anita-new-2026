@@ -1,0 +1,367 @@
+{
+  "_nota": "Fotos de PRUEBA de Pixabay (licencia de contenido de Pixabay: uso libre y comercial, sin atribución). cargar_fotos_prueba.py --reales las baja por su id con PIXABAY_API_KEY.",
+  "ANS-R001": [
+    {
+      "pixabay_id": 2003896,
+      "color": "Vino",
+      "autor": "Laurentnormand",
+      "pagina": "https://pixabay.com/photos/bag-leather-skin-2003896/"
+    },
+    {
+      "pixabay_id": 883110,
+      "color": "Vino",
+      "autor": "jumpinjake",
+      "pagina": "https://pixabay.com/photos/handbag-purse-fashion-bag-female-883110/"
+    },
+    {
+      "pixabay_id": 2571416,
+      "color": "Negro",
+      "autor": "StockSnap",
+      "pagina": "https://pixabay.com/photos/accessories-purse-bag-watch-gadget-2571416/"
+    },
+    {
+      "pixabay_id": 1478814,
+      "color": "Beige",
+      "autor": "freephotocc",
+      "pagina": "https://pixabay.com/photos/handbag-fashion-female-purse-1478814/"
+    }
+  ],
+  "ANS-R002": [
+    {
+      "pixabay_id": 3110698,
+      "color": "Rosa",
+      "autor": "Alexas_Fotos",
+      "pagina": "https://pixabay.com/photos/slippers-children-fun-cute-meadow-3110698/"
+    },
+    {
+      "pixabay_id": 2593283,
+      "color": "Rosa",
+      "autor": "Alexas_Fotos",
+      "pagina": "https://pixabay.com/photos/slippers-children-fun-cute-meadow-2593283/"
+    },
+    {
+      "pixabay_id": 1173898,
+      "color": null,
+      "autor": "TanteTati",
+      "pagina": "https://pixabay.com/photos/slippers-bear-face-push-slipper-1173898/"
+    },
+    {
+      "pixabay_id": 1979674,
+      "color": null,
+      "autor": "JillWellington",
+      "pagina": "https://pixabay.com/photos/christmas-wallpaper-relaxing-1979674/"
+    }
+  ],
+  "ANS-R003": [
+    {
+      "pixabay_id": 2717331,
+      "color": "Marrón",
+      "autor": "kazuwacky",
+      "pagina": "https://pixabay.com/photos/bag-leather-satchel-style-vintage-2717331/"
+    },
+    {
+      "pixabay_id": 1482613,
+      "color": "Marrón",
+      "autor": "congerdesign",
+      "pagina": "https://pixabay.com/photos/backpack-leather-brown-closure-1482613/"
+    },
+    {
+      "pixabay_id": 1482611,
+      "color": "Marrón",
+      "autor": "congerdesign",
+      "pagina": "https://pixabay.com/photos/backpack-leather-brown-closure-1482611/"
+    },
+    {
+      "pixabay_id": 1583461,
+      "color": "Marrón",
+      "autor": "congerdesign",
+      "pagina": "https://pixabay.com/photos/guitar-backpack-leisure-time-1583461/"
+    }
+  ],
+  "ANS-R004": [
+    {
+      "pixabay_id": 4016645,
+      "color": "Crema",
+      "autor": "webandi",
+      "pagina": "https://pixabay.com/photos/shoe-sandal-pumps-fashion-female-4016645/"
+    },
+    {
+      "pixabay_id": 6701631,
+      "color": "Plateado",
+      "autor": "cosmistic",
+      "pagina": "https://pixabay.com/photos/shoes-footwear-fashion-high-heels-6701631/"
+    },
+    {
+      "pixabay_id": 3184583,
+      "color": "Dorado",
+      "autor": "8180766",
+      "pagina": "https://pixabay.com/photos/gold-luxury-fashion-shining-3184583/"
+    },
+    {
+      "pixabay_id": 2939981,
+      "color": "Blanco",
+      "autor": "freestocks-photos",
+      "pagina": "https://pixabay.com/photos/fashion-accessory-beige-bridal-2939981/"
+    }
+  ],
+  "ANS-R005": [
+    {
+      "pixabay_id": 3193458,
+      "color": "Rosa",
+      "autor": "pietroclaudiano",
+      "pagina": "https://pixabay.com/photos/baggage-bag-woman-fashion-leather-3193458/"
+    },
+    {
+      "pixabay_id": 3339466,
+      "color": "Rosa",
+      "autor": "YamaBSM",
+      "pagina": "https://pixabay.com/photos/yorkshire-terrier-dog-beauty-pink-3339466/"
+    },
+    {
+      "pixabay_id": 3040210,
+      "color": "Rosa",
+      "autor": "Engin_Akyurt",
+      "pagina": "https://pixabay.com/photos/red-skin-tissue-pattern-bag-3040210/"
+    },
+    {
+      "pixabay_id": 5671676,
+      "color": null,
+      "autor": "16970000",
+      "pagina": "https://pixabay.com/photos/handbag-leather-toy-purse-5671676/"
+    }
+  ],
+  "ANS-R006": [
+    {
+      "pixabay_id": 2356179,
+      "color": "Rojo",
+      "autor": "Marlon_Delibasic",
+      "pagina": "https://pixabay.com/photos/handbag-fashion-fashionable-woman-2356179/"
+    },
+    {
+      "pixabay_id": 2842438,
+      "color": "Rojo",
+      "autor": "kizu666",
+      "pagina": "https://pixabay.com/photos/red-bag-handbag-2842438/"
+    },
+    {
+      "pixabay_id": 8775414,
+      "color": "Rojo",
+      "autor": "muneebmalhotra",
+      "pagina": "https://pixabay.com/photos/dhanno-bag-photography-fashion-8775414/"
+    },
+    {
+      "pixabay_id": 1175166,
+      "color": null,
+      "autor": "skivebysonali",
+      "pagina": "https://pixabay.com/photos/leather-lifestyle-handbag-brand-1175166/"
+    }
+  ],
+  "ANS-T001": [
+    {
+      "pixabay_id": 5095711,
+      "color": "Vino",
+      "autor": "Engin_Akyurt",
+      "pagina": "https://pixabay.com/photos/bag-skin-model-fabric-design-5095711/"
+    },
+    {
+      "pixabay_id": 4977021,
+      "color": "Negro",
+      "autor": "emkal",
+      "pagina": "https://pixabay.com/photos/wallet-leather-mens-wallet-4977021/"
+    },
+    {
+      "pixabay_id": 256314,
+      "color": "Negro",
+      "autor": "jarmoluk",
+      "pagina": "https://pixabay.com/photos/money-cards-business-credit-card-256314/"
+    },
+    {
+      "pixabay_id": 908569,
+      "color": null,
+      "autor": "stevepb",
+      "pagina": "https://pixabay.com/photos/wallet-credit-cards-cash-money-908569/"
+    }
+  ],
+  "ANS-T002": [
+    {
+      "pixabay_id": 210449,
+      "color": "Negro",
+      "autor": "FULVIO_TOGNON",
+      "pagina": "https://pixabay.com/photos/buckle-waistbelt-belt-clothing-210449/"
+    },
+    {
+      "pixabay_id": 1286399,
+      "color": "Negro",
+      "autor": "Couleur",
+      "pagina": "https://pixabay.com/photos/belt-belt-buckle-denim-denim-jeans-1286399/"
+    },
+    {
+      "pixabay_id": 5615377,
+      "color": "Negro",
+      "autor": "pasja1000",
+      "pagina": "https://pixabay.com/photos/denim-jeans-belt-buckle-clothes-5615377/"
+    },
+    {
+      "pixabay_id": 5538613,
+      "color": "Negro",
+      "autor": "gmsjs90",
+      "pagina": "https://pixabay.com/photos/belt-leather-belt-men-accessories-5538613/"
+    }
+  ],
+  "ANS-T003": [
+    {
+      "pixabay_id": 6615585,
+      "color": "Blanco",
+      "autor": "Jupilu",
+      "pagina": "https://pixabay.com/photos/shoes-girl-baby-fashion-6615585/"
+    },
+    {
+      "pixabay_id": 8046169,
+      "color": "Blanco",
+      "autor": "Engin_Akyurt",
+      "pagina": "https://pixabay.com/photos/denim-blue-skirt-shorts-summer-8046169/"
+    },
+    {
+      "pixabay_id": 8379770,
+      "color": "Blanco",
+      "autor": "RonaldPlett",
+      "pagina": "https://pixabay.com/photos/jack-russell-puppy-mammal-dog-8379770/"
+    },
+    {
+      "pixabay_id": 7336903,
+      "color": "Negro",
+      "autor": "Benedikts_Snapshots",
+      "pagina": "https://pixabay.com/photos/converse-shoes-forest-path-fashion-7336903/"
+    }
+  ],
+  "ANS-T004": [
+    {
+      "pixabay_id": 2609573,
+      "color": "Negro",
+      "autor": "StockSnap",
+      "pagina": "https://pixabay.com/photos/woman-girl-lady-people-fashion-2609573/"
+    },
+    {
+      "pixabay_id": 5515135,
+      "color": "Negro",
+      "autor": "gershoots",
+      "pagina": "https://pixabay.com/photos/fashion-boots-shoes-footwear-5515135/"
+    },
+    {
+      "pixabay_id": 2179062,
+      "color": "Negro",
+      "autor": "Pexels",
+      "pagina": "https://pixabay.com/photos/woman-boots-legs-shoes-footwear-2179062/"
+    },
+    {
+      "pixabay_id": 285331,
+      "color": "Negro",
+      "autor": "smilenesita",
+      "pagina": "https://pixabay.com/photos/shoes-woman-clothing-women-fashion-285331/"
+    }
+  ],
+  "ANS-T005": [
+    {
+      "pixabay_id": 357897,
+      "color": "Camel",
+      "autor": "Hans",
+      "pagina": "https://pixabay.com/photos/shoes-leather-shoes-womens-shoes-357897/"
+    },
+    {
+      "pixabay_id": 3710178,
+      "color": "Camel",
+      "autor": "just__me",
+      "pagina": "https://pixabay.com/photos/sandals-drink-shoes-woman-colors-3710178/"
+    },
+    {
+      "pixabay_id": 1229264,
+      "color": "Negro",
+      "autor": "VariousPhotography",
+      "pagina": "https://pixabay.com/photos/holiday-shoes-travel-fashion-1229264/"
+    },
+    {
+      "pixabay_id": 3046073,
+      "color": "Camel",
+      "autor": "stevepb",
+      "pagina": "https://pixabay.com/photos/beach-thongs-flip-flops-footwear-3046073/"
+    }
+  ],
+  "ANS-T006": [
+    {
+      "pixabay_id": 5541102,
+      "color": "Azul",
+      "autor": "vimbroisi",
+      "pagina": "https://pixabay.com/photos/school-supplies-stationery-backpack-5541102/"
+    },
+    {
+      "pixabay_id": 5541099,
+      "color": "Azul",
+      "autor": "vimbroisi",
+      "pagina": "https://pixabay.com/photos/school-supplies-stationery-backpack-5541099/"
+    },
+    {
+      "pixabay_id": 1634755,
+      "color": null,
+      "autor": "ambermb",
+      "pagina": "https://pixabay.com/photos/school-backpack-childhood-education-1634755/"
+    },
+    {
+      "pixabay_id": 1822565,
+      "color": null,
+      "autor": "sasint",
+      "pagina": "https://pixabay.com/photos/boy-outdoor-human-backpack-1822565/"
+    }
+  ],
+  "ANS-T007": [
+    {
+      "pixabay_id": 4364558,
+      "color": "Beige",
+      "autor": "BRRT",
+      "pagina": "https://pixabay.com/photos/bag-cotton-cotton-bag-textile-wall-4364558/"
+    },
+    {
+      "pixabay_id": 10581077,
+      "color": "Beige",
+      "autor": "VIMAG",
+      "pagina": "https://pixabay.com/photos/tote-bag-bag-canvas-christmas-10581077/"
+    },
+    {
+      "pixabay_id": 10572341,
+      "color": "Beige",
+      "autor": "VIMAG",
+      "pagina": "https://pixabay.com/photos/christmas-flat-lay-mockup-10572341/"
+    },
+    {
+      "pixabay_id": 2566031,
+      "color": "Negro",
+      "autor": "StockSnap",
+      "pagina": "https://pixabay.com/photos/black-bag-mobile-phone-earphones-2566031/"
+    }
+  ],
+  "ANS-T008": [
+    {
+      "pixabay_id": 2661412,
+      "color": "Rojo",
+      "autor": "jaroslaw-igras",
+      "pagina": "https://pixabay.com/photos/bag-clutch-bag-shopping-handbag-2661412/"
+    },
+    {
+      "pixabay_id": 7306759,
+      "color": "Negro",
+      "autor": "Surprising_Media",
+      "pagina": "https://pixabay.com/photos/woman-casual-jeans-t-shirts-7306759/"
+    },
+    {
+      "pixabay_id": 7448570,
+      "color": "Negro",
+      "autor": "Surprising_Media",
+      "pagina": "https://pixabay.com/photos/woman-street-fashion-sidewalk-7448570/"
+    },
+    {
+      "pixabay_id": 8775427,
+      "color": "Rosa palo",
+      "autor": "muneebmalhotra",
+      "pagina": "https://pixabay.com/photos/dhanno-bag-photography-fashion-8775427/"
+    }
+  ]
+}
