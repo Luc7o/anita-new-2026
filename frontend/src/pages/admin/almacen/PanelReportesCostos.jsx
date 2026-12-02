@@ -36,8 +36,8 @@ export default function PanelReportesCostos() {
     "inline-flex items-center rounded-[10px] bg-white px-4 py-2 text-sm font-semibold text-berry ring-1 ring-berry/40 transition hover:bg-berry/10 disabled:opacity-60";
 
   return (
-    <section aria-label="Reportes de costos" className="glass mb-4 rounded-2xl p-4">
-      <p className="mb-3 text-sm font-semibold text-plum">Reportes de costos (PDF)</p>
+    <section aria-label="Reportes de costos" className="glass mt-4 rounded-2xl p-5">
+      <h2 className="mb-4 text-base font-bold text-plum">Reportes de costos en PDF</h2>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <button type="button" onClick={() => generar("valorizacion")} disabled={Boolean(generando)} className={boton}>
           {generando === "valorizacion" && <Spinner />}

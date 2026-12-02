@@ -41,6 +41,7 @@ def stock():
     Stock actual por producto (con el desglose por talla y color), con su stock
     mínimo y su estado. Filtros: q (nombre o SKU), estado (agotado, bajo, ok),
     categoria_id, activo (true o false, por defecto solo activos), pagina, por_pagina.
+    orden=urgencia pone primero lo agotado y luego lo que está por acabarse (si no, por nombre).
     Además devuelve el resumen de cuántos hay en cada estado (con el filtro de q y categoría).
     """
     query = Producto.query.options(
@@ -71,6 +72,9 @@ def stock():
     resumen = {"agotado": 0, "bajo": 0, "ok": 0}
     for p in productos:
         resumen[p.estado_stock] += 1
+    if request.args.get("orden") == "urgencia":
+        prioridad = {"agotado": 0, "bajo": 1, "ok": 2}
+        productos.sort(key=lambda p: prioridad[p.estado_stock])  # estable: dentro de cada grupo, por nombre
     if estado:
         productos = [p for p in productos if p.estado_stock == estado]
 

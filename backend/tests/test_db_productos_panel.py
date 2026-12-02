@@ -20,3 +20,15 @@ def test_el_detalle_trae_la_descripcion_para_no_perderla_al_editar(fabrica, clie
     r = cliente.put(f"/api/admin/productos/{p.id}", json={"descripcion": "Cuero legítimo"}, headers=cab)
     assert r.status_code == 200, r.get_json()
     assert cliente.get(f"/api/admin/productos/{p.id}", headers=cab).get_json()["descripcion"] == "Cuero legítimo"
+
+
+def test_almacen_ordena_por_urgencia(fabrica, cliente):
+    """Con orden=urgencia: agotados, luego por acabarse y al final el resto."""
+    for stock in (9, 0, 2):
+        fabrica.producto(precio=80, stock=stock)
+    cab = fabrica.cabeceras(fabrica.usuario("superadmin"))
+    r = cliente.get("/api/admin/almacen/stock?orden=urgencia&por_pagina=100", headers=cab)
+    assert r.status_code == 200, r.get_json()
+    estados = [p["estado"] for p in r.get_json()["productos"]]
+    assert estados == sorted(estados, key=["agotado", "bajo", "ok"].index)
+    assert set(estados) == {"agotado", "bajo", "ok"}

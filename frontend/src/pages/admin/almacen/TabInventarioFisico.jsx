@@ -8,11 +8,27 @@ import Paginador from "../../../components/Paginador.jsx";
 import Spinner from "../../../components/Spinner.jsx";
 import { SkeletonFilasAdmin } from "../../../components/admin/EsqueletosAdmin.jsx";
 import BarraFiltros from "../../../components/admin/BarraFiltros.jsx";
-import { textoVariante } from "./TabStock.jsx";
+import { textoVariante } from "../../../utils/tallas.js";
+import ErrorCarga from "../../../components/ErrorCarga.jsx";
+import ImagenOptimizada from "../../../components/ImagenOptimizada.jsx";
+import { CAJA } from "../../../components/admin/Tarjetas.jsx";
+import { IconPackage } from "../../../components/Icons.jsx";
 
 const POR_PAGINA = 10;
 
 const claveLinea = (productoId, varianteId) => `${productoId}-${varianteId || 0}`;
+
+// El conteo a medias se guarda en este navegador: contar una bodega toma rato y se puede cerrar la
+// página, quedarse sin batería o ir a otra sección sin perder lo avanzado.
+const claveGuardada = (usuarioId) => `anita-conteo-${usuarioId || "x"}`;
+function leerGuardado(usuarioId) {
+  try {
+    const g = JSON.parse(localStorage.getItem(claveGuardada(usuarioId)));
+    return g?.conteo && Object.keys(g.conteo).length ? g : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Inventario físico: cuentas lo que hay en la bodega y el sistema ajusta las diferencias.
@@ -33,8 +49,26 @@ export default function TabInventarioFisico() {
   const pedido = useRef(0);
 
   // clave -> { producto_id, variante_id, nombre, esperado, contado (texto) }
-  const [conteo, setConteo] = useState({});
-  const [nota, setNota] = useState("");
+  const [retomado, setRetomado] = useState(() => leerGuardado(usuario?.id)); // conteo de otra visita
+  const [conteo, setConteo] = useState(retomado?.conteo || {});
+  const [nota, setNota] = useState(retomado?.nota || "");
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    try {
+      const clave = claveGuardada(usuario?.id);
+      if (Object.keys(conteo).length) localStorage.setItem(clave, JSON.stringify({ conteo, nota, fecha: new Date().toISOString() }));
+      else localStorage.removeItem(clave);
+    } catch { /* sin almacenamiento: el conteo sigue en memoria */ }
+  }, [conteo, nota, usuario?.id]);
+
+  const borrarConteo = async () => {
+    const ok = await confirmar({ title: "¿Borrar lo que contaste?", message: `Se perderán ${lineas.length} ${lineas.length === 1 ? "cantidad anotada" : "cantidades anotadas"}. El stock no cambia.`, tone: "danger", confirmText: "Borrar conteo" });
+    if (!ok) return;
+    setConteo({});
+    setNota("");
+    setRetomado(null);
+  };
   const [aplicando, setAplicando] = useState(false);
 
   useEffect(() => {
@@ -50,15 +84,18 @@ export default function TabInventarioFisico() {
     api
       .adminAlmacenStock(params)
       .then((r) => {
-        if (numero === pedido.current) setDatos(r);
+        if (numero === pedido.current) {
+          setDatos(r);
+          setError(false);
+        }
       })
-      .catch((err) => {
-        if (numero === pedido.current) toast.error(err.message || "No se pudo cargar el stock");
+      .catch(() => {
+        if (numero === pedido.current) setError(true);
       })
       .finally(() => {
         if (numero === pedido.current) setCargando(false);
       });
-  }, [pagina, busquedaAplicada, recarga]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pagina, busquedaAplicada, recarga]);
 
   const contar = (linea, valor) => {
     const key = claveLinea(linea.producto_id, linea.variante_id);
@@ -81,8 +118,8 @@ export default function TabInventarioFisico() {
     if (invalidas.length > 0) return toast.error("Hay cantidades contadas que no son válidas (deben ser enteros de 0 o más).");
     if (conDiferencia.length === 0) return toast.info("Todo lo que contaste coincide con el sistema. No hay nada que ajustar.");
     const ok = await confirmar({
-      title: `¿Aplicar el conteo? Se ajustará el stock de ${conDiferencia.length} línea${conDiferencia.length === 1 ? "" : "s"}.`,
-      message: "Cada ajuste queda en el kardex con tu nombre. Esto no se deshace con un clic.",
+      title: `¿Corregir el stock de ${conDiferencia.length} ${conDiferencia.length === 1 ? "cantidad" : "cantidades"}?`,
+      message: "Cada corrección queda en el historial con tu nombre. Si te equivocas, tendrás que ajustarla a mano.",
       confirmText: "Aplicar conteo",
     });
     if (!ok) return;
@@ -97,9 +134,10 @@ export default function TabInventarioFisico() {
           contado: Number(l.contado),
         })),
       });
-      toast.success(`Conteo aplicado: ${r.ajustados} línea${r.ajustados === 1 ? "" : "s"} ajustada${r.ajustados === 1 ? "" : "s"}.`);
+      toast.success(`Conteo aplicado: ${r.ajustados} ${r.ajustados === 1 ? "cantidad corregida" : "cantidades corregidas"}`);
       setConteo({});
       setNota("");
+      setRetomado(null);
       setRecarga((n) => n + 1);
     } catch (err) {
       toast.error(err.message || "No se pudo aplicar el conteo");
@@ -126,110 +164,96 @@ export default function TabInventarioFisico() {
     const n = Number(valor);
     const diferencia = valor !== "" && Number.isInteger(n) && n >= 0 ? n - esperado : null;
 
+    const tono = diferencia == null ? "border-plum/15" : diferencia === 0 ? "border-exito/50 bg-exito/[0.06]" : "border-aviso/60 bg-aviso/[0.08]";
     return (
-      <div key={key} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 ring-1 ring-plum/10">
-        <span className="text-sm text-plum">{variante ? textoVariante(variante) || "Única" : "Unidades"}</span>
-        <div className="flex items-center gap-3 text-sm">
-          <span className="text-plum-soft">
-            Sistema: <span className="font-semibold text-plum">{esperado}</span>
+      <label key={key} className={`flex w-full items-center gap-3 rounded-[10px] border px-3 py-2 transition-colors sm:w-60 ${tono}`}>
+        <span className="min-w-0 flex-1 text-sm">
+          <span className="block truncate font-semibold text-plum">{variante ? textoVariante(variante) || "Única" : "Unidades"}</span>
+          <span className="text-xs text-plum-soft" aria-live="polite">
+            Sistema: {esperado}
+            {diferencia != null && diferencia !== 0 && <b className={diferencia < 0 ? "text-peligro" : "text-exito"}> ({diferencia > 0 ? "sobran" : "faltan"} {Math.abs(diferencia)})</b>}
           </span>
-          <label className="flex items-center gap-2 text-plum-soft">
-            Contado
-            <input
-              type="number"
-              inputMode="numeric"
-              min="0"
-              step="1"
-              value={valor}
-              onChange={(e) => contar(linea, e.target.value)}
-              aria-label={`Cantidad contada de ${linea.nombre}`}
-              className="w-20 rounded-md bg-white px-2 py-1 text-sm text-plum ring-1 ring-plum/20 focus:outline-hidden focus:ring-2 focus:ring-berry"
-            />
-          </label>
-          <span
-            className={`w-14 text-right font-semibold ${diferencia === null || diferencia === 0 ? "text-plum-soft" : diferencia < 0 ? "text-peligro" : "text-berry-dark"}`}
-            aria-live="polite"
-          >
-            {diferencia === null ? "" : diferencia > 0 ? `+${diferencia}` : diferencia}
-          </span>
-        </div>
-      </div>
+        </span>
+        <input
+          type="number"
+          inputMode="numeric"
+          min="0"
+          step="1"
+          placeholder="–"
+          value={valor}
+          onChange={(e) => contar(linea, e.target.value)}
+          aria-label={`Cantidad contada de ${linea.nombre}`}
+          className="h-11 w-16 shrink-0 rounded-[10px] border border-plum/20 bg-[var(--admin-surface)] text-center text-base font-bold tabular-nums text-plum focus:border-plum focus:outline-hidden"
+        />
+      </label>
     );
   };
 
   return (
-    <div className="pb-24">
-      <p className="mb-4 rounded-xl bg-white/60 p-4 text-sm text-plum-soft">
-        Cuenta lo que hay en la bodega y escríbelo en <span className="font-semibold text-plum">Contado</span>. Lo que no cuentes
-        no se toca. Al final aplicas el conteo y el sistema ajusta solo las diferencias. Si se vendió algo mientras contabas,
-        esa venta se respeta.
+    <div>
+      <p className="max-w-3xl text-sm text-plum-soft">
+        Cuenta lo que hay y anótalo. Lo que dejes vacío no cambia. Al terminar, aplica el conteo y se corrigen solo las diferencias; si se vendió algo mientras contabas, esa venta se respeta.
       </p>
+      {retomado && lineas.length > 0 && (
+        <p className="mt-4 rounded-[10px] bg-info/10 px-4 py-3 text-sm text-info">
+          Retomaste el conteo que dejaste el {new Date(retomado.fecha).toLocaleString("es-PE", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })}
+        </p>
+      )}
 
       <BarraFiltros
         busqueda={busqueda}
-        onBusqueda={(v) => {
-          setBusqueda(v);
-          setPagina(1);
-        }}
+        onBusqueda={(v) => { setBusqueda(v); setPagina(1); }}
         placeholder="Buscar por nombre o SKU"
         hayFiltros={Boolean(busqueda)}
-        onLimpiar={() => {
-          setBusqueda("");
-          setBusquedaAplicada("");
-          setPagina(1);
-        }}
+        onLimpiar={() => { setBusqueda(""); setBusquedaAplicada(""); setPagina(1); }}
       />
 
-      <Paginador pagina={pagina} porPagina={POR_PAGINA} total={datos.total} onCambiar={setPagina} className="mb-2" />
-
-      <ul className="space-y-3">
-        {datos.productos.map((p) => (
-          <li key={p.producto_id} className="glass rounded-2xl p-4">
-            <p className="font-medium text-plum">{p.nombre}</p>
-            <p className="mb-2 text-xs text-plum-soft">{p.sku}</p>
-            <div className="space-y-2">
-              {p.variantes.length > 0 ? p.variantes.map((v) => filaLinea(p, v)) : filaLinea(p, null)}
-            </div>
-          </li>
-        ))}
-      </ul>
-      {cargando && <SkeletonFilasAdmin etiqueta="Cargando stock" />}
-      {!cargando && datos.productos.length === 0 && (
-        <p className="glass rounded-2xl p-6 text-center text-plum-soft">No hay productos con esa búsqueda.</p>
+      {error ? (
+        <ErrorCarga titulo="No se pudieron cargar los productos" onReintentar={() => setRecarga((n) => n + 1)} />
+      ) : cargando && datos.productos.length === 0 ? (
+        <div className={CAJA}><SkeletonFilasAdmin etiqueta="Cargando productos" /></div>
+      ) : datos.productos.length === 0 ? (
+        <p className={`${CAJA} px-5 py-12 text-center text-sm text-plum-soft`}>No hay productos con esa búsqueda.</p>
+      ) : (
+        <>
+          <Paginador pagina={pagina} porPagina={POR_PAGINA} total={datos.total} onCambiar={setPagina} className="mb-2" />
+          <ul className={`${CAJA} divide-y divide-plum/10 transition-opacity ${cargando ? "opacity-50" : ""}`}>
+            {datos.productos.map((p) => (
+              <li key={p.producto_id} className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 px-4 py-4 sm:px-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
+                <div className="flex min-w-0 items-center gap-4 self-start">
+                  {p.imagen_url
+                    ? <ImagenOptimizada src={p.imagen_url} variante="thumb" alt="" className="h-14 w-14 shrink-0 rounded-[10px] object-cover" />
+                    : <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-[10px] bg-plum/[0.05] text-plum-soft"><IconPackage size={20} /></span>}
+                  <div className="min-w-0">
+                    <p className="line-clamp-2 font-semibold text-plum">{p.nombre}</p>
+                    <p className="font-mono text-xs text-plum-soft">{p.sku}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">{p.variantes.length > 0 ? p.variantes.map((v) => filaLinea(p, v)) : filaLinea(p, null)}</div>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-plum/10 bg-white/95 px-4 py-3 backdrop-blur-sm lg:left-60">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-plum-soft" aria-live="polite">
-            <span className="font-semibold text-plum">{lineas.length}</span> contadas ·{" "}
-            <span className="font-semibold text-plum">{conDiferencia.length}</span> con diferencia
-            {invalidas.length > 0 && <span className="text-peligro"> · {invalidas.length} no válidas</span>}
-          </p>
-          <div className="flex items-center gap-3">
-            <input
-              value={nota}
-              maxLength={150}
-              onChange={(e) => setNota(e.target.value)}
-              aria-label="Nota del conteo (opcional)"
-              placeholder="Nota (opcional)"
-              className="w-40 rounded-[10px] bg-white px-3 py-2 text-sm text-plum ring-1 ring-plum/20 focus:outline-hidden focus:ring-2 focus:ring-berry sm:w-56"
-            />
-            {lineas.length > 0 && (
-              <button type="button" onClick={() => setConteo({})} className="text-sm text-plum-soft hover:text-berry">
-                Borrar conteo
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={aplicar}
-              disabled={aplicando || lineas.length === 0}
-              className="inline-flex items-center rounded-[10px] bg-berry px-5 py-2 text-sm font-semibold text-white transition hover:bg-berry-dark disabled:opacity-50"
-            >
-              {aplicando && <Spinner />}
-              Aplicar conteo
-            </button>
-          </div>
-        </div>
+      <div className={`${CAJA} sticky bottom-4 z-20 mt-4 flex flex-wrap items-center gap-3 p-4 !shadow-lg`}>
+        <p className="min-w-0 flex-[1_1_12rem] text-sm text-plum-soft" aria-live="polite">
+          {lineas.length === 0 ? "Todavía no anotaste nada." : (
+            <>
+              <b className="text-plum">{lineas.length}</b> {lineas.length === 1 ? "anotada" : "anotadas"}, <b className="text-plum">{conDiferencia.length}</b> con diferencia
+              {invalidas.length > 0 && <b className="text-peligro">, {invalidas.length} por corregir</b>}
+            </>
+          )}
+        </p>
+        {lineas.length > 0 && (
+          <>
+            <input value={nota} maxLength={150} onChange={(e) => setNota(e.target.value)} aria-label="Nota del conteo (opcional)" placeholder="Nota (opcional)" className="h-11 min-w-0 flex-[1_1_9rem] rounded-full border border-plum/15 bg-transparent px-4 text-sm text-plum placeholder:text-plum-soft focus:border-plum focus:outline-hidden sm:flex-none" />
+            <button type="button" onClick={borrarConteo} className="min-h-11 px-2 text-sm font-semibold text-plum-soft hover:text-peligro">Borrar</button>
+          </>
+        )}
+        <button type="button" onClick={aplicar} disabled={aplicando || lineas.length === 0} className="min-h-11 rounded-full bg-plum px-6 text-sm font-semibold text-ivory transition-colors hover:bg-plum/85 disabled:opacity-40">
+          {aplicando ? <><Spinner />Aplicando...</> : "Aplicar conteo"}
+        </button>
       </div>
     </div>
   );
