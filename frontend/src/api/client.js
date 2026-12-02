@@ -489,13 +489,14 @@ export const api = {
     request(`/admin/pedidos/${id}/estado`, { method: "PUT", body: codigo ? { estado, codigo } : { estado }, auth: true }),
   adminRevisarPago: (id, estado_pago) =>
     request(`/admin/pedidos/${id}/pago`, { method: "PUT", body: { estado_pago }, auth: true }),
-  adminEstadisticas: () => request("/admin/pedidos/resumen/estadisticas", { auth: true }),
   adminKpisAvanzados: () => request("/admin/pedidos/resumen/kpis-avanzados", { auth: true }),
-  adminVentasPeriodo: ({ desde, hasta } = {}) => {
+  // Inicio: pendientes con su detalle, para resolverlos ahí mismo (cada rol recibe lo suyo).
+  adminBandeja: () => request("/admin/dashboard/bandeja", { auth: true }),
+  // Negocio: todo lo de un periodo (por defecto, los últimos 30 días) y su comparación.
+  adminNegocio: ({ desde, hasta } = {}) => {
     const query = new URLSearchParams({ ...(desde && { desde }), ...(hasta && { hasta }) }).toString();
-    return request(`/admin/pedidos/resumen/ventas-periodo${query ? `?${query}` : ""}`, { auth: true });
+    return request(`/admin/negocio/resumen${query ? `?${query}` : ""}`, { auth: true });
   },
-  adminAtencion: () => request("/admin/dashboard/atencion", { auth: true }),
   adminBoletaPedido: (id, numeroPedido) =>
     descargarPdf(`/admin/pedidos/${id}/boleta`, `boleta-${numeroPedido}.pdf`),
   adminVentaPresencial: (payload) =>

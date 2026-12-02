@@ -11,50 +11,18 @@
 @keyframes adm-in {
   from { opacity: 0; transform: translateY(10px); }
 }
-@keyframes adm-in-right {
-  from { opacity: 0; transform: translateX(10px); }
-}
 @keyframes adm-fade {
   from { opacity: 0; }
 }
-@keyframes adm-dash {
-  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
-}
-@keyframes adm-pop {
-  from { opacity: 0; transform: scale(0.6); }
-}
-@keyframes adm-bar {
-  from { transform: scaleY(0); }
-}
-@keyframes adm-hbar {
-  from { transform: scaleX(0); }
-}
-@keyframes adm-pulse {
-  0% { box-shadow: 0 0 0 0 currentColor; }
-  70%, 100% { box-shadow: 0 0 0 8px transparent; }
-}
 
 /* --- Tarjetas y bloques: entran con un fundido corto ------------------ */
-html.admin-mode main :is(.space-y-6, .space-y-8, .adm-stagger) > *,
-html.admin-mode main .grid > .adm-kpi {
+html.admin-mode main :is(.space-y-6, .space-y-8) > * {
   animation: adm-in 0.35s cubic-bezier(0.25, 1, 0.5, 1) backwards;
   animation-delay: calc(var(--i, 0) * 40ms);
 }
-html.admin-mode main :is(.space-y-6, .space-y-8, .adm-stagger) > :nth-child(2),
-html.admin-mode main .grid > .adm-kpi:nth-child(2) { --i: 1; }
-html.admin-mode main :is(.space-y-6, .space-y-8, .adm-stagger) > :nth-child(3),
-html.admin-mode main .grid > .adm-kpi:nth-child(3) { --i: 2; }
-html.admin-mode main :is(.space-y-6, .space-y-8, .adm-stagger) > :nth-child(n + 4),
-html.admin-mode main .grid > .adm-kpi:nth-child(n + 4) { --i: 3; }
-
-/* Tarjetas de indicadores: solo un borde más marcado al pasar el mouse. */
-html.admin-mode .adm-kpi {
-  transition: border-color 0.2s;
-}
-html.admin-mode .adm-kpi:hover {
-  border-color: rgb(var(--c-plum) / 0.25);
-}
+html.admin-mode main :is(.space-y-6, .space-y-8) > :nth-child(2) { --i: 1; }
+html.admin-mode main :is(.space-y-6, .space-y-8) > :nth-child(3) { --i: 2; }
+html.admin-mode main :is(.space-y-6, .space-y-8) > :nth-child(n + 4) { --i: 3; }
 
 /* --- Filas de tablas: sin cascada; al pasar el mouse, un tinte de fondo
        (theme.css) en vez de una franja lateral. -------------------------- */
@@ -63,47 +31,8 @@ html.admin-mode main table tbody tr {
 }
 
 /* --- Títulos de cada pantalla ---------------------------------------- */
-html.admin-mode main h1:not(.adm-titulo) {
+html.admin-mode main h1 {
   animation: adm-fade 0.3s ease-out backwards;
-}
-html.admin-mode h1.adm-titulo {
-  font-family: "Bodoni Moda", "Didot", Georgia, serif;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-html.admin-mode h1.adm-titulo em { font-style: italic; font-weight: 500; color: inherit; }
-html.admin-dark h1.adm-titulo em { color: inherit; }
-.adm-w {
-  display: inline-block;
-  animation: adm-fade 0.4s ease-out backwards;
-}
-
-/* --- Gráficos: se dibujan una sola vez al entrar --------------------- */
-.adm-draw { animation: adm-dash 1.1s 0.2s ease-out backwards; }
-.adm-area { animation: adm-fade 0.8s 0.6s ease-out backwards; }
-.adm-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: adm-pop 0.3s ease-out backwards;
-  animation-delay: var(--d, 0s);
-}
-.adm-bar {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: adm-bar 0.6s cubic-bezier(0.25, 1, 0.5, 1) backwards;
-  animation-delay: var(--d, 0s);
-}
-.adm-hbar {
-  transform-origin: left center;
-  animation: adm-hbar 0.7s cubic-bezier(0.25, 1, 0.5, 1) backwards;
-  animation-delay: var(--d, 0s);
-}
-/* Solo para avisos que de verdad piden atención (p. ej. un pago en revisión). */
-.adm-pulse { animation: adm-pulse 1.6s infinite; }
-.adm-in-right {
-  animation: adm-in-right 0.35s cubic-bezier(0.25, 1, 0.5, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 60ms);
 }
 
 /* --- Cambio de sección: la nueva entra con un fundido corto ---------- */
@@ -154,9 +83,6 @@ html.admin-dark .glass,
 html.admin-dark .glass-strong {
   border-color: rgb(255 255 255 / 0.1);
 }
-html.admin-dark .adm-kpi:hover {
-  border-color: rgb(233 166 221 / 0.35);
-}
 
 /* ---------- Barra lateral (BarraLateral.jsx) ---------- */
 /* Colapsada: el nombre de cada opción aparece a la derecha (Tooltip de Base UI, en un portal
@@ -177,3 +103,11 @@ html.admin-dark .adm-kpi:hover {
 .hoja-menu-fondo { transition: opacity 0.32s ease; }
 .hoja-menu-fondo[data-starting-style],
 .hoja-menu-fondo[data-ending-style] { opacity: 0; }
+
+/* Buscador Ctrl + K (BuscadorPanel.jsx): la ventana ya marca dónde se escribe, así que el campo
+   no lleva el anillo de foco general; la ventana baja un poco y aparece con un fundido. */
+.campo-buscador:focus, .campo-buscador:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
+.buscador { transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+.buscador[data-starting-style], .buscador[data-ending-style] { opacity: 0; transform: translateY(-8px) scale(0.98); }
+.buscador-fondo { transition: opacity 0.18s ease; }
+.buscador-fondo[data-starting-style], .buscador-fondo[data-ending-style] { opacity: 0; }

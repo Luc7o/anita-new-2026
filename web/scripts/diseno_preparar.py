@@ -7,6 +7,8 @@ cuentas para entrar:
 
     cliente@diseno.test / Diseno-2026!   (cliente)
     admin@diseno.test   / Diseno-2026!   (superadmin, para el panel)
+    ventas@diseno.test, almacen@diseno.test, cajero@diseno.test / Diseno-2026!
+                                         (personal: el panel como lo ve cada rol)
 
 Solo toca la base local (entorno.py rechaza cualquier otra). Se puede correr de nuevo:
 lo que ya existe se salta.
@@ -90,6 +92,10 @@ def main():
     correr("seed_productos_reales.py")
     correr("crear_admin.py", "admin@diseno.test", CLAVE, "Admin", "Diseño", "superadmin")
     correr("crear_admin.py", "cliente@diseno.test", CLAVE, "Ana", "Diseño", "cliente")
+    # Personal de la tienda, uno por rol, para ver el panel como lo ve cada uno.
+    correr("crear_admin.py", "ventas@diseno.test", CLAVE, "Vera", "Ventas", "ventas")
+    correr("crear_admin.py", "almacen@diseno.test", CLAVE, "Álvaro", "Almacén", "almacen")
+    correr("crear_admin.py", "cajero@diseno.test", CLAVE, "Carla", "Caja", "cajero")
     correr("cargar_fotos_prueba.py", "--reales", "--guardar-en", os.path.join(WEB, "public", "fotos-prueba"), "--url-base", "/fotos-prueba")
     print("\n== promociones de ejemplo (carrusel)")
     promociones_de_ejemplo()

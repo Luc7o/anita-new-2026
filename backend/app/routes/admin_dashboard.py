@@ -11,8 +11,9 @@ y es el servidor quien decide qué entra en la respuesta.
 from datetime import datetime, timedelta
 
 from flask import Blueprint, g, jsonify
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import joinedload, selectinload
 
+from app.extensions import db
 from app.models import Pedido, Producto, Reclamacion
 from app.roles import (
     ROLES_ADMIN,
@@ -21,6 +22,8 @@ from app.roles import (
     PUEDE_VER_PRODUCTOS,
     PUEDE_VER_RECLAMACIONES,
     PUEDE_VER_ALMACEN,
+    PUEDE_VER_DASHBOARD_VENTAS,
+    SUPERADMIN,
 )
 from app.utils.decorators import requiere_roles
 
@@ -103,3 +106,101 @@ def atencion():
     # Lo urgente primero; dentro de cada grupo se respeta el orden de arriba.
     items.sort(key=lambda i: not i["urgente"])
     return jsonify({"items": items})
+
+
+# ---------------------------------------------------------------------------
+# Bandeja de pendientes (Inicio del panel)
+# ---------------------------------------------------------------------------
+# Como /atencion, pero con el DETALLE de cada pendiente para resolverlo desde el
+# Inicio sin entrar a otra pantalla: qué pedido reembolsar, qué pago confirmar,
+# qué recojo entregar, qué reclamo responder, qué producto se agotó. Cada rol
+# recibe solo sus áreas (mismos permisos que las pantallas de cada cosa).
+
+LIMITE_LISTA = 8
+VENTA_CONFIRMADA = db.or_(
+    Pedido.estado_pago == "verificado",
+    db.and_(Pedido.estado_pago == "no_aplica", Pedido.estado == "entregado"),
+)
+
+
+def _resumen_pedido(p):
+    return {
+        "id": p.id,
+        "numero_pedido": p.numero_pedido,
+        "cliente": p.cliente.nombre_completo if p.cliente else (p.envio_nombre or None),
+        "total": float(p.total or 0),
+        "metodo_pago": p.metodo_pago,
+        "tipo_entrega": p.tipo_entrega,
+        "fecha_creacion": p.fecha_creacion.isoformat(),
+    }
+
+
+@bp.get("/bandeja")
+@requiere_roles(*[r for r in ROLES_ADMIN if r != CAJERO])
+def bandeja():
+    rol = g.usuario.rol
+    ahora = datetime.utcnow()
+    hoy_lima = (ahora - timedelta(hours=5)).date()
+    data = {"rol": rol}
+
+    if rol in PUEDE_VER_PEDIDOS:
+        q = Pedido.query.options(joinedload(Pedido.cliente))
+        if rol == "ventas":  # Ventas gestiona solo los pedidos online de delivery
+            q = q.filter(Pedido.origen == "online", Pedido.tipo_entrega == "delivery")
+        reembolsos = q.filter(Pedido.estado_pago.in_(("reembolso_pendiente", "reembolsando"))).order_by(Pedido.fecha_creacion).all()
+        revision = q.filter(Pedido.estado_pago == "en_revision").order_by(Pedido.fecha_creacion).all()
+        por_preparar = q.filter(Pedido.estado.in_(("confirmado", "preparando")))
+        data["reembolsos"] = [
+            {**_resumen_pedido(p), "reembolsando": p.estado_pago == "reembolsando"} for p in reembolsos[:LIMITE_LISTA]
+        ]
+        data["reembolsos_total"] = len(reembolsos)
+        data["pagos_revision"] = [_resumen_pedido(p) for p in revision[:LIMITE_LISTA]]
+        data["pagos_revision_total"] = len(revision)
+        filas = por_preparar.with_entities(Pedido.tipo_entrega, Pedido.fecha_creacion).all()
+        data["por_preparar"] = {
+            "total": len(filas),
+            "delivery": sum(1 for t, _ in filas if t == "delivery"),
+            "recojo": sum(1 for t, _ in filas if t == "recojo"),
+            "mas_antiguo": min(f for _, f in filas).isoformat() if filas else None,
+        }
+        data["pendientes_pago"] = q.filter(Pedido.estado == "pendiente").count()
+
+    if rol == SUPERADMIN:  # recojos listos: los entregan caja y superadmin (la caja no usa el Inicio)
+        recojos = (
+            Pedido.query.options(joinedload(Pedido.cliente))
+            .filter(Pedido.origen == "online", Pedido.tipo_entrega == "recojo", Pedido.estado == "listo_recojo")
+            .order_by(Pedido.fecha_creacion).all()
+        )
+        data["recojos"] = [_resumen_pedido(p) for p in recojos[:LIMITE_LISTA]]
+        data["recojos_total"] = len(recojos)
+
+    if rol in PUEDE_VER_RECLAMACIONES:
+        reclamos = Reclamacion.query.filter_by(estado="pendiente").order_by(Reclamacion.fecha_limite).all()
+        data["reclamos"] = [{
+            "id": r.id,
+            "codigo": r.codigo,
+            "tipo": r.tipo,
+            "bien": r.bien_descripcion,
+            "detalle": (r.detalle or "")[:160],
+            "pedido_consumidor": (r.pedido_consumidor or "")[:120],
+            "fecha_limite": r.fecha_limite.isoformat(),
+            "dias_restantes": (r.fecha_limite - hoy_lima).days,
+        } for r in reclamos[:LIMITE_LISTA]]
+        data["reclamos_total"] = len(reclamos)
+
+    if rol in PUEDE_VER_PRODUCTOS:
+        activos = Producto.query.filter_by(activo=True).options(selectinload(Producto.variantes)).all()
+        resumen = lambda p: {"id": p.id, "nombre": p.nombre, "sku": p.sku, "stock": p.stock_total, "minimo": p.stock_minimo}
+        data["agotados"] = [resumen(p) for p in activos if p.estado_stock == "agotado"][:LIMITE_LISTA]
+        data["poco_stock"] = sorted(
+            (resumen(p) for p in activos if p.estado_stock == "bajo"), key=lambda x: x["stock"]
+        )[:LIMITE_LISTA]
+
+    if rol in PUEDE_VER_DASHBOARD_VENTAS:
+        inicio_hoy = datetime(hoy_lima.year, hoy_lima.month, hoy_lima.day) + timedelta(hours=5)
+        fila = db.session.query(db.func.coalesce(db.func.sum(Pedido.total), 0), db.func.count(Pedido.id)).filter(
+            VENTA_CONFIRMADA, Pedido.fecha_creacion >= inicio_hoy
+        ).one()
+        data["hoy"] = {"ventas": float(fila[0] or 0), "pedidos": int(fila[1] or 0)}
+
+    return jsonify(data)

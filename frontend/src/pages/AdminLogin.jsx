@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { ROLES_ADMIN } from "../roles.js";
 import Logo from "../components/Logo.jsx";
+import { destinoAlEntrar } from "../components/admin/secciones.js";
 import Spinner from "../components/Spinner.jsx";
 import PasoDosFactores from "../components/PasoDosFactores.jsx";
 import { IconEye, IconEyeOff } from "../components/Icons.jsx";
@@ -20,7 +21,7 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  if (usuario && ROLES_ADMIN.includes(usuario.rol)) return <Navigate to="/" replace />;
+  if (usuario && ROLES_ADMIN.includes(usuario.rol)) return <Navigate to={destinoAlEntrar(usuario.rol)} replace />;
 
   const enviar = async (e) => {
     e.preventDefault();
@@ -37,7 +38,7 @@ export default function AdminLogin() {
         return;
       }
       toast.success("Sesión iniciada");
-      navigate("/", { replace: true });
+      navigate(destinoAlEntrar(u.rol), { replace: true }); // cada rol entra directo a donde trabaja
     } catch (err) {
       setError(err.message || "No se pudo iniciar sesión");
     } finally {
@@ -54,7 +55,7 @@ export default function AdminLogin() {
       return;
     }
     toast.success("Sesión iniciada");
-    navigate("/", { replace: true });
+    navigate(destinoAlEntrar(u.rol), { replace: true });
   };
 
   return (

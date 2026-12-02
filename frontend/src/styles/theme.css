@@ -173,7 +173,11 @@
   --admin-pg: #ffffff;
   --admin-surface: #ffffff;
   --admin-surface-2: #f6f3ee;
-  --admin-header-h: 69px;    /* cabecera del panel: botón de 44px + 12px arriba y abajo + 1px de borde */
+  --admin-header-h: 61px;    /* barra superior del panel en celular y tablet (botón de 44px + 8px arriba y abajo + 1px de borde) */
+}
+/* En computadora no hay barra superior: la marca, el buscador y la cuenta viven en la barra lateral. */
+@media (min-width: 1024px) {
+  :root { --admin-header-h: 0px; }
 }
 
 /* Admin en modo oscuro: carbón neutro, con el magenta del logo como acento.
@@ -258,6 +262,21 @@ body {
 .admin-ui .font-display {
   font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.01em;
+}
+
+/* Inicio y Negocio del panel usan el lenguaje de la tienda: títulos grandes en Bodoni (las
+   cifras siguen en Manrope), etiquetas en mayúsculas pequeñas y reglas finas. */
+.admin-ui .titulo-revista {
+  font-family: "Bodoni Moda", "Didot", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+.admin-ui .titulo-revista em { font-style: italic; font-weight: 500; }
+.ceja {
+  font: 600 11px/1.2 "Manrope", ui-sans-serif, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--c-plum-soft));
 }
 
 ::selection {
