@@ -4,6 +4,7 @@ import { api } from "../../api/client.js";
 import { soles } from "../../formato.js";
 import { rutaAdmin, TIENDA_URL } from "../../lib/appMode.js";
 import { PUEDE_GESTIONAR_PRODUCTOS } from "../../roles.js";
+import { ordenarTallas } from "../../utils/tallas.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { useConfirm } from "../../components/ConfirmDialog.jsx";
@@ -30,12 +31,6 @@ const COLORES = [{ nombre: "Comunes", valores: ["Negro", "Blanco", "Beige", "Mar
 const VACIO = { nombre: "", descripcion: "", precio: "", precio_oferta: "", stock: "", sku: "", categoria_id: "", genero: "", destacado: false, es_nuevo: true, activo: true };
 
 const clave = (talla, color) => `${talla || ""}||${color || ""}`;
-// De menor a mayor: números por su valor y letras por su orden de talla (no alfabético).
-const LETRAS = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
-function ordenar(lista) {
-  const peso = (t) => (Number.isNaN(Number(t)) ? LETRAS.indexOf(t.toUpperCase()) : Number(t));
-  return lista.some((t) => peso(t) < 0) ? lista : [...lista].sort((a, b) => peso(a) - peso(b));
-}
 // Si ya hay tallas de un tipo (calzado o ropa), solo se sugieren las de ese tipo.
 const sugerir = (lista) => {
   const delTipo = TALLAS.filter((g) => g.valores.some((v) => lista.includes(v)));
@@ -92,7 +87,7 @@ export default function AdminProductoEditar() {
           destacado: p.destacado, es_nuevo: p.es_nuevo, activo: p.activo,
         });
         setImagenes((p.imagenes || []).map((img) => ({ url: img.url, color: img.color || "" })));
-        setTallas(ordenar(p.tallas || []));
+        setTallas(ordenarTallas(p.tallas || []));
         setColores(p.colores || []);
         setStocks(combos);
         setOriginal({ simple: p.stock, combos, usaVariantes: p.usa_variantes });
@@ -299,7 +294,7 @@ export default function AdminProductoEditar() {
 
           <Tarjeta titulo="Tallas, colores y stock" accion={<span className="shrink-0 text-sm text-plum-soft"><b className="text-base text-plum">{total}</b> {total === 1 ? "unidad" : "unidades"}</span>}>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
-              <EtiquetasInput id="prod-tallas" titulo="Tallas" ejemplo="Escribe una y pulsa Enter" valores={tallas} alAgregar={(n) => { cambios.tocar(); setTallas((l) => ordenar([...l, ...n])); }} alQuitar={(v) => quitar("talla", v)} sugerencias={sugerir(tallas)} />
+              <EtiquetasInput id="prod-tallas" titulo="Tallas" ejemplo="Escribe una y pulsa Enter" valores={tallas} alAgregar={(n) => { cambios.tocar(); setTallas((l) => ordenarTallas([...l, ...n])); }} alQuitar={(v) => quitar("talla", v)} sugerencias={sugerir(tallas)} />
               <EtiquetasInput id="prod-colores" titulo="Colores" ejemplo="Escribe uno y pulsa Enter" valores={colores} alAgregar={(n) => { cambios.tocar(); setColores((l) => [...l, ...n]); }} alQuitar={(v) => quitar("color", v)} sugerencias={COLORES} />
             </div>
             <div className="mt-6 border-t border-plum/10 pt-5">

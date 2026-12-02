@@ -5,9 +5,9 @@ import TabMovimientos from "./almacen/TabMovimientos.jsx";
 import TabInventarioFisico from "./almacen/TabInventarioFisico.jsx";
 
 const VISTAS = [
-  { id: "stock", etiqueta: "Stock y alertas" },
-  { id: "movimientos", etiqueta: "Movimientos y kardex" },
-  { id: "inventario", etiqueta: "Inventario físico" },
+  { id: "stock", etiqueta: "Stock" },
+  { id: "movimientos", etiqueta: "Historial" },
+  { id: "inventario", etiqueta: "Contar inventario" },
 ];
 
 export default function AdminAlmacen() {
@@ -20,21 +20,20 @@ export default function AdminAlmacen() {
     <div>
       <div className="mb-5">
         <h1 className="text-2xl font-extrabold text-plum">Almacén</h1>
-        <p className="mt-0.5 text-sm text-plum-soft">Cuánto tienes, qué se movió y qué hay que reponer.</p>
+        <p className="mt-0.5 text-sm text-plum-soft">Qué tienes, qué falta reponer y qué se movió.</p>
       </div>
 
-      <div role="tablist" aria-label="Secciones del almacén" className="mb-6 flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Secciones del almacén" className="mb-5 inline-flex max-w-full flex-wrap rounded-[22px] border border-plum/15 bg-[var(--admin-surface)] p-1">
         {VISTAS.map((v) => (
           <button
             key={v.id}
+            type="button"
             role="tab"
             id={`tab-${v.id}`}
             aria-selected={vista === v.id}
             aria-controls={`panel-${v.id}`}
             onClick={() => irA(v.id)}
-            className={`rounded-[10px] px-4 py-2 text-sm font-semibold transition ${
-              vista === v.id ? "bg-berry text-white" : "bg-white text-plum ring-1 ring-plum/20 hover:ring-plum/40"
-            }`}
+            className={`min-h-9 rounded-full px-5 text-sm font-semibold transition-colors ${vista === v.id ? "bg-plum text-ivory" : "text-plum-soft hover:text-plum"}`}
           >
             {v.etiqueta}
           </button>

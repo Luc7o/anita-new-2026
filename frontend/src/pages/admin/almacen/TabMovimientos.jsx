@@ -11,12 +11,13 @@ import { SkeletonFilasAdmin } from "../../../components/admin/EsqueletosAdmin.js
 import { SelectFiltro, CampoFecha } from "../../../components/admin/BarraFiltros.jsx";
 import Spinner from "../../../components/Spinner.jsx";
 import { IconSearch, IconClose } from "../../../components/Icons.jsx";
-import { textoVariante } from "./TabStock.jsx";
+import { textoVariante } from "../../../utils/tallas.js";
+import ErrorCarga from "../../../components/ErrorCarga.jsx";
 
 const POR_PAGINA = 20;
 
 const campo =
-  "w-full rounded-[10px] bg-white px-3 py-2 text-sm text-plum ring-1 ring-plum/20 hover:ring-plum/40 focus:outline-hidden focus:ring-2 focus:ring-berry";
+  "h-11 w-full rounded-full border border-plum/15 bg-[var(--admin-surface)] px-4 text-sm font-semibold text-plum hover:border-plum focus:border-plum focus:outline-hidden";
 
 // El servidor manda la hora en UTC sin zona: se le agrega para mostrarla en hora local.
 const fechaHora = (iso) => {
@@ -44,6 +45,8 @@ export default function TabMovimientos() {
   const [tipos, setTipos] = useState([]);
   const [datos, setDatos] = useState({ movimientos: [], total: 0 });
   const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(false);
+  const [intento, setIntento] = useState(0);
   const pedido = useRef(0);
 
   // Buscador de producto
@@ -108,15 +111,16 @@ export default function TabMovimientos() {
       .then((r) => {
         if (numero !== pedido.current) return;
         setDatos(r);
+        setError(false);
         if (r.tipos) setTipos(r.tipos);
       })
-      .catch((err) => {
-        if (numero === pedido.current) toast.error(err.message || "No se pudieron cargar los movimientos");
+      .catch(() => {
+        if (numero === pedido.current) setError(true);
       })
       .finally(() => {
         if (numero === pedido.current) setCargando(false);
       });
-  }, [pagina, producto, varianteId, tipo, desde, hasta, orden]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pagina, producto, varianteId, tipo, desde, hasta, orden, intento]);
 
   const reiniciar = (setter) => (v) => {
     setter(v);
@@ -166,7 +170,7 @@ export default function TabMovimientos() {
         {producto ? (
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-full bg-berry/10 px-4 py-1.5 text-sm font-semibold text-berry-dark">
-              Kardex de {producto.nombre}
+              Historial de {producto.nombre}
               <button type="button" onClick={quitarProducto} aria-label="Quitar el producto elegido" className="hover:text-berry">
                 <IconClose size={14} />
               </button>
@@ -191,14 +195,14 @@ export default function TabMovimientos() {
           </div>
         ) : (
           <div className="relative max-w-xl">
-            <IconSearch size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-plum-soft" />
+            <IconSearch size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-plum-soft" />
             <input
               type="search"
-              aria-label="Buscar un producto para ver su kardex"
+              aria-label="Buscar un producto para ver su historial"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Busca un producto para ver su kardex (nombre o SKU)"
-              className={`${campo} pl-9`}
+              placeholder="Busca un producto para ver solo su historial"
+              className={`${campo} pl-11`}
             />
             {busqueda.trim().length >= 2 && (
               <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-xl bg-white shadow-glass-lg ring-1 ring-plum/10" aria-live="polite">
@@ -232,6 +236,8 @@ export default function TabMovimientos() {
         </SelectFiltro>
       </div>
 
+      {error && <ErrorCarga titulo="No se pudo cargar el historial" onReintentar={() => setIntento((n) => n + 1)} />}
+      <div className={error ? "hidden" : ""}>
       <Paginador pagina={pagina} porPagina={POR_PAGINA} total={datos.total} onCambiar={setPagina} className="mb-2" />
 
       <div className="glass hidden overflow-x-auto rounded-2xl md:block">
@@ -264,8 +270,8 @@ export default function TabMovimientos() {
                   <td className="px-4 py-3 text-plum-soft">{[m.talla, m.color].filter(Boolean).join(" · ") || "—"}</td>
                 )}
                 <td className="px-4 py-3 text-plum">{m.tipo_label}</td>
-                <td className="px-4 py-3 text-right font-medium text-plum">{m.cantidad > 0 ? `+${m.cantidad}` : ""}</td>
-                <td className="px-4 py-3 text-right font-medium text-peligro">{m.cantidad < 0 ? m.cantidad : ""}</td>
+                <td className="px-4 py-3 text-right font-semibold text-exito">{m.cantidad > 0 ? `+${m.cantidad}` : ""}</td>
+                <td className="px-4 py-3 text-right font-semibold text-peligro">{m.cantidad < 0 ? m.cantidad : ""}</td>
                 <td className="px-4 py-3 text-right text-plum">{m.stock_despues ?? "—"}</td>
                 <td className="px-4 py-3 text-right text-plum-soft">{m.costo_unitario != null ? soles(m.costo_unitario) : "—"}</td>
                 <td className="px-4 py-3 text-plum-soft">{m.usuario_nombre || "—"}</td>
@@ -289,7 +295,7 @@ export default function TabMovimientos() {
                 <p className="font-medium text-plum">{m.producto_nombre || "—"}</p>
                 <p className="text-xs text-plum-soft">{[m.talla, m.color].filter(Boolean).join(" · ")}</p>
               </div>
-              <span className={`text-lg font-semibold ${m.cantidad < 0 ? "text-peligro" : "text-plum"}`}>
+              <span className={`text-lg font-semibold ${m.cantidad < 0 ? "text-peligro" : "text-exito"}`}>
                 {m.cantidad > 0 ? `+${m.cantidad}` : m.cantidad}
               </span>
             </div>
@@ -304,6 +310,7 @@ export default function TabMovimientos() {
         {!cargando && datos.movimientos.length === 0 && (
           <p className="glass rounded-2xl p-6 text-center text-plum-soft">No hay movimientos con esos filtros.</p>
         )}
+      </div>
       </div>
     </div>
   );

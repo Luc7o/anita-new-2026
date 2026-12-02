@@ -429,7 +429,7 @@ function Pendiente({ item, grupo, rol, alTerminar }) {
               Ocultar de la tienda
             </button>
           )}
-          {PUEDE_REGISTRAR_COMPRAS.includes(rol) && <Link to={rutaAdmin("/compras/nueva")} className={BTN_N}>Registrar compra</Link>}
+          {PUEDE_REGISTRAR_COMPRAS.includes(rol) && <Link to={`${rutaAdmin("/compras/nueva")}?q=${encodeURIComponent(pr.sku || pr.nombre)}`} className={BTN_N}>Registrar compra</Link>}
         </Fila>
       );
     }

@@ -26,7 +26,8 @@ export default function AdminCompraNueva() {
   const [fecha, setFecha] = useState(hoyISO());
   const [notas, setNotas] = useState("");
 
-  const [busqueda, setBusqueda] = useState("");
+  // ?q=… (desde «Reponer» o «Registrar compra») llega con el producto ya buscado.
+  const [busqueda, setBusqueda] = useState(() => new URLSearchParams(window.location.search).get("q") || "");
   const [resultados, setResultados] = useState([]);
   const [buscando, setBuscando] = useState(false);
   const pedido = useRef(0);
