@@ -964,3 +964,9 @@ html.admin-mode main :is(button, a).bg-berry.text-white:hover:not(:disabled) { b
 html.admin-mode main :is(button, a):is([class*="rounded-[10px]"], .rounded-xl, .rounded-md, .rounded-lg):not(:has(img)) { border-radius: 9999px; }
 /* Campos de formulario: esquinas rectas, como en la tienda. */
 html.admin-mode main :is(input, select, textarea)[class*="rounded-"]:not([type="checkbox"], [type="radio"], .rounded-full) { border-radius: 2px; }
+
+/* Inicio: tablero de tarjetas sobre un fondo gris muy claro. Colores de los gráficos validados
+   para daltonismo y contraste en claro y en oscuro (van siempre con su nombre al lado). */
+.inicio-panel { --viz-1: #a53694; --viz-2: #c98500; --viz-3: #2a78d6; --viz-otro: #8a858c; }
+html.admin-dark .inicio-panel { --viz-1: #c65ab5; --viz-2: #c98500; --viz-3: #3987e5; }
+html.admin-mode:not(.admin-dark) .admin-pagina:has(.inicio-panel) { background: #f4f3f5; }
