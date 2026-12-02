@@ -90,7 +90,7 @@ def main():
     correr("seed_productos_reales.py")
     correr("crear_admin.py", "admin@diseno.test", CLAVE, "Admin", "Diseño", "superadmin")
     correr("crear_admin.py", "cliente@diseno.test", CLAVE, "Ana", "Diseño", "cliente")
-    correr("cargar_fotos_prueba.py", "--guardar-en", os.path.join(WEB, "public", "fotos-prueba"), "--url-base", "/fotos-prueba")
+    correr("cargar_fotos_prueba.py", "--reales", "--guardar-en", os.path.join(WEB, "public", "fotos-prueba"), "--url-base", "/fotos-prueba")
     print("\n== promociones de ejemplo (carrusel)")
     promociones_de_ejemplo()
     print("\nListo. Levanta el entorno con: npm run diseno")
