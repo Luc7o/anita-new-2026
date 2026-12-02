@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { EVENTO_COLOR } from "@/lib/eventos";
+import { EVENTO_ABRIR_CARRITO, EVENTO_COLOR } from "@/lib/eventos";
 import { URL_API } from "@/lib/sitio";
 import { guardarLineas, leerLineas, mismaLinea } from "@/lib/carritoInvitado";
+import { avisar } from "@/componentes/Avisos";
 
 type Variante = { talla: string | null; color: string | null; colorHex: string | null; stock: number };
 
@@ -53,7 +54,15 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
         throw new Error(igual ? `Ya tienes ${igual.cantidad} en tu carrito. ${mia.problema}` : mia.problema);
       }
       guardarLineas(candidatas);
-      window.location.href = irAlCheckout ? "/checkout" : "/carrito";
+      if (irAlCheckout) {
+        window.location.href = "/checkout";
+        return;
+      }
+      // «Agregar al carrito»: se queda en el producto, avisa y abre el panel lateral con el carrito.
+      const detalle = [talla && `Talla ${talla}`, color, cantidad > 1 && `${cantidad} unidades`].filter(Boolean).join(" · ");
+      avisar("success", detalle || "Ya está en tu carrito.", { titulo: "Agregado a tu carrito" });
+      dispatchEvent(new Event(EVENTO_ABRIR_CARRITO));
+      setEnviando(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo agregar al carrito");
       setEnviando(false);

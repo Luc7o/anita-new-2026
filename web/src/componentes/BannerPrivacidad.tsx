@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useConsentimiento, type ResultadoDecision } from "@/lib/consentimiento";
-import { ListaAvisos, useAvisos } from "@/componentes/Avisos";
+import { useAvisos } from "@/componentes/Avisos";
 
 // Aviso de privacidad para las estadísticas de uso.
 // Se muestra hasta que la persona decide y se reabre desde el pie de página o Mi cuenta >
@@ -17,7 +17,7 @@ const ERROR = "No pudimos guardar tu elección. Revisa tu conexión e inténtalo
 
 export function BannerPrivacidad() {
   const { estado, panelAbierto, aceptar, rechazar, abrirPreferencias } = useConsentimiento();
-  const { avisos, avisar } = useAvisos();
+  const { avisar } = useAvisos();
   const [procesando, setProcesando] = useState(false);
   const [error, setError] = useState("");
   // La decisión vive en el navegador: hasta montar no se sabe si hay que preguntar.
@@ -63,7 +63,6 @@ export function BannerPrivacidad() {
         </section>
       )}
       {panelAbierto && <PanelPreferencias avisar={avisar} />}
-      <ListaAvisos avisos={avisos} />
     </>
   );
 }

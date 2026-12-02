@@ -39,7 +39,8 @@ os.environ.update({
     "CORREO_ADJUNTAR_BOLETA": "false",
     "KPI_LATENCIA_SAMPLE_RATE": "0",
     "SEGUNDOS_ENTRE_BARRIDOS_VENCIDOS": "0",
-    # 127.0.0.1 para las pruebas; localhost para el entorno de diseño (npm run diseno).
-    "FRONTEND_ORIGIN": f"http://127.0.0.1:{PUERTO_TIENDA},http://localhost:{PUERTO_TIENDA}",
+    # 127.0.0.1 para las pruebas; localhost para el entorno de diseño (npm run diseno), que
+    # también sirve al panel admin en localhost:5174 (npm run dev en frontend/).
+    "FRONTEND_ORIGIN": f"http://127.0.0.1:{PUERTO_TIENDA},http://localhost:{PUERTO_TIENDA},http://localhost:5174",
     "FRONTEND_TIENDA_URL": f"http://127.0.0.1:{PUERTO_TIENDA}",
 })

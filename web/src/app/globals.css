@@ -155,6 +155,221 @@
 }
 @keyframes exito-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
 
+/* Menús de filtros de la tienda (Desplegable): el panel crece desde su botón, las opciones
+   entran escalonadas y el check de una opción recién marcada se dibuja. Solo la entrada se
+   anima: al cerrar desaparece al instante, que es lo que se espera de un menú. */
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > .menu-filtros { animation: menu-abre 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  details[open] > .menu-filtros > div > * { animation: opcion-entra 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  details[open] > .menu-filtros > div > :nth-child(2) { animation-delay: 25ms; }
+  details[open] > .menu-filtros > div > :nth-child(3) { animation-delay: 50ms; }
+  details[open] > .menu-filtros > div > :nth-child(4) { animation-delay: 75ms; }
+  details[open] > .menu-filtros > div > :nth-child(5) { animation-delay: 100ms; }
+  details[open] > .menu-filtros > div > :nth-child(6) { animation-delay: 125ms; }
+  details[open] > .menu-filtros > div > :nth-child(n + 7) { animation-delay: 150ms; }
+  .check-filtro { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dibujar-check 0.3s ease-out 0.05s forwards; }
+}
+@keyframes menu-abre { from { opacity: 0; transform: translateY(-6px) scale(0.96); } }
+@keyframes opcion-entra { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Panel lateral del carrito (CarritoLateral.tsx). Un <dialog> que ocupa la pantalla: el fondo
+   se oscurece y la hoja entra por la derecha (computadora) o sube desde abajo (celular).
+   data-visible lo pone el componente un cuadro después de abrir, para que haya transición. */
+.panel-carrito {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.panel-carrito::backdrop { background: rgb(28 26 29 / 0); transition: background-color 0.32s ease; }
+.panel-carrito[data-visible="true"]::backdrop { background: rgb(28 26 29 / 0.45); }
+.panel-carrito-hoja {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 88dvh;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: rgb(var(--c-ivory));
+  color: rgb(var(--c-plum));
+  box-shadow: 0 -20px 40px -20px rgb(28 26 29 / 0.4);
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (min-width: 640px) {
+  .panel-carrito-hoja {
+    inset: 0.5rem 0.5rem 0.5rem auto;
+    width: min(26rem, calc(100vw - 1rem));
+    max-height: none;
+    border-radius: 1.5rem;
+    box-shadow: -20px 0 50px -24px rgb(28 26 29 / 0.45);
+    transform: translateX(calc(100% + 1rem));
+  }
+}
+.panel-carrito[data-visible="true"] .panel-carrito-hoja { transform: none; }
+.panel-carrito-hoja[data-arrastrando] { transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .panel-carrito[data-visible="true"] .linea-carrito {
+    animation: opcion-entra 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(80ms + min(var(--i, 0), 6) * 40ms);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-carrito::backdrop, .panel-carrito-hoja { transition: none; }
+}
+
+/* Avisos (Avisos.tsx, toasts de Base UI). Base UI pone las variables --toast-* (índice, alto,
+   desplazamiento, arrastre) y los atributos data-*; aquí se ubican, se apilan y se animan:
+   apilados se ven como cartas una detrás de otra; al pasar el mouse se despliegan. */
+.avisos {
+  position: fixed;
+  z-index: 100;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 1rem;
+  right: 1rem;
+  margin: 0 auto;
+  max-width: 24rem;
+  outline: none;
+}
+@media (min-width: 640px) {
+  .avisos { left: auto; right: 1.5rem; bottom: 1.5rem; width: 24rem; margin: 0; }
+}
+/* Con el carrito lateral abierto: abajo a la izquierda (computadora) o arriba (celular), para no
+   tapar «Ir a pagar». */
+.panel-carrito .avisos { bottom: auto; top: max(1rem, env(safe-area-inset-top)); }
+@media (min-width: 640px) {
+  .panel-carrito .avisos { top: auto; bottom: 1.5rem; right: auto; left: 1.5rem; }
+}
+.aviso {
+  --hueco: 0.75rem;
+  --asomo: 0.6rem;
+  --escala: calc(max(0, 1 - (var(--toast-index) * 0.06)));
+  --encoge: calc(1 - var(--escala));
+  --alto: var(--toast-frontmost-height, var(--toast-height));
+  --desplazado: calc(var(--toast-offset-y) * -1 + (var(--toast-index) * var(--hueco) * -1) + var(--toast-swipe-movement-y));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: calc(1000 - var(--toast-index));
+  height: var(--alto);
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgb(var(--c-plum) / 0.1);
+  background: rgb(var(--c-ivory));
+  box-shadow: 0 18px 40px -16px rgb(28 26 29 / 0.45);
+  user-select: none;
+  transform-origin: bottom center;
+  transform: translateX(var(--toast-swipe-movement-x))
+    translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--asomo)) - (var(--encoge) * var(--alto))))
+    scale(var(--escala));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s, height 0.15s;
+}
+/* Rellena el hueco entre avisos desplegados: el mouse no "cae" entre ellos y no se repliegan. */
+.aviso::after { content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: calc(var(--hueco) + 1px); }
+.aviso[data-expanded] {
+  height: var(--toast-height);
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--desplazado));
+}
+.aviso[data-starting-style] { transform: translateY(150%); }
+.aviso[data-ending-style] { opacity: 0; transform: translateY(150%); }
+.aviso[data-ending-style][data-swipe-direction="right"] { transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--desplazado)); }
+.aviso[data-ending-style][data-swipe-direction="down"] { transform: translateY(calc(var(--toast-swipe-movement-y) + 150%)); }
+.aviso[data-limited] { opacity: 0; }
+.aviso-contenido { height: 100%; transition: opacity 0.25s; }
+.aviso-contenido[data-behind] { opacity: 0; }
+.aviso-contenido[data-expanded] { opacity: 1; }
+/* Barra del tiempo que le queda: se pausa al desplegar la pila (Base UI también pausa el reloj). */
+.aviso-tiempo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  transform-origin: left;
+  background: rgb(var(--c-plum) / 0.3);
+  animation: aviso-tiempo var(--duracion, 4s) linear forwards;
+}
+.aviso[data-type="success"] .aviso-tiempo { background: var(--color-berry); }
+.aviso[data-type="error"] .aviso-tiempo { background: rgb(var(--c-peligro)); }
+.aviso[data-expanded] .aviso-tiempo, .aviso:hover .aviso-tiempo { animation-play-state: paused; }
+@keyframes aviso-tiempo { to { transform: scaleX(0); } }
+.trazo-aviso { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .trazo-aviso { stroke-dashoffset: 1; animation: dibujar-check 0.4s ease-out 0.15s forwards; }
+  .aviso-icono { animation: exito-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso { transition: opacity 0.2s; }
+  .aviso[data-starting-style], .aviso[data-ending-style] { transform: none; }
+}
+
+/* Zoom de la foto del producto (GaleriaProducto.tsx): con mouse, la foto se agranda al doble
+   desde el punto donde está el puntero (--zx/--zy) y lo sigue con un leve retardo. */
+@media (hover: hover) and (pointer: fine) {
+  .galeria-zoom { cursor: zoom-in; }
+  .galeria-zoom .zoom-foto {
+    transform-origin: var(--zx, 50%) var(--zy, 50%);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform-origin 0.12s ease-out;
+    will-change: transform;
+  }
+  .galeria-zoom[data-zoom] .zoom-foto { transform: scale(2); }
+  .galeria-zoom[data-zoom] p { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .galeria-zoom .zoom-foto { transition: none; }
+}
+
+/* Corazón de favoritos (BotonFavorito.tsx): al guardar late y suelta 8 chispas en círculo;
+   al quitar se encoge un instante. */
+@media (prefers-reduced-motion: no-preference) {
+  .corazon[data-latido="guardar"] { animation: corazon-late 0.4s both; }
+  .corazon[data-latido="quitar"] { animation: corazon-encoge 0.4s both; }
+  .chispas > span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin: -2.5px 0 0 -2.5px;
+    border-radius: 999px;
+    background: var(--color-berry);
+    animation: chispa 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .chispas > span:nth-child(even) { width: 4px; height: 4px; background: #e9a6dd; }
+}
+.chispas { display: none; }
+@media (prefers-reduced-motion: no-preference) { .chispas { display: block; } }
+@keyframes corazon-late {
+  0% { transform: scale(1); animation-timing-function: ease-out; }
+  40% { transform: scale(1.3); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  100% { transform: scale(1); }
+}
+@keyframes corazon-encoge {
+  0% { transform: scale(1); animation-timing-function: ease-out; }
+  40% { transform: scale(0.85); animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+  100% { transform: scale(1); }
+}
+@keyframes chispa {
+  0% { opacity: 1; transform: rotate(var(--ang)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--ang)) translateY(-1.35em) scale(0.3); }
+}
+.boton-favorito { font-size: 1.15rem; }
+
+/* Paginación (Paginacion.tsx): el recuadro de la página actual aparece con un leve pop al
+   llegar a una página nueva. */
+@media (prefers-reduced-motion: no-preference) {
+  .paginacion .pagina-actual { animation: pagina-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+}
+@keyframes pagina-pop { from { transform: scale(0.85); opacity: 0.4; } }
+
 /* Barra de precio de la tienda: dos <input type="range"> superpuestos. El riel lo dibuja el
    componente; los inputs son transparentes y solo sus tiradores reciben el puntero. */
 .barra-precio input[type="range"] {

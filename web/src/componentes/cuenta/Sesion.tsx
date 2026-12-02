@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { cerrarSesion, pedir, recuperarSesion } from "@/lib/api";
-import { ListaAvisos, useAvisos, type TipoAviso } from "@/componentes/Avisos";
+import { avisarDespues, useAvisos, type TipoAviso } from "@/componentes/Avisos";
 
 // Sesión para las páginas de la cuenta (perfil, pedidos, configuración…). Sin sesión
 // manda a /ingresar?volver=<esta página>, así al ingresar vuelve aquí.
@@ -37,16 +37,12 @@ export function useSesion() {
 
 /** Deja un aviso para la próxima página (se muestra tras la recarga completa). */
 export function avisoParaDespues(tipo: TipoAviso, texto: string) {
-  try {
-    sessionStorage.setItem("ans_aviso_siguiente", JSON.stringify([{ tipo, texto }]));
-  } catch {
-    // sin sessionStorage no se muestra, no es grave
-  }
+  avisarDespues(tipo, texto);
 }
 
 export function ProveedorSesion({ children, cargando }: { children: React.ReactNode; cargando: React.ReactNode }) {
   const [usuario, setUsuario] = useState<UsuarioCuenta | null>(null);
-  const { avisos, avisar } = useAvisos();
+  const { avisar } = useAvisos();
   const [pregunta, setPregunta] = useState<Confirmacion | null>(null);
   const resolver = useRef<((v: boolean) => void) | null>(null);
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -97,7 +93,6 @@ export function ProveedorSesion({ children, cargando }: { children: React.ReactN
   return (
     <Contexto.Provider value={{ usuario, setUsuario, salir, avisar, confirmar }}>
       {children}
-      <ListaAvisos avisos={avisos} />
       <dialog
         ref={dialogo}
         onCancel={(e) => {

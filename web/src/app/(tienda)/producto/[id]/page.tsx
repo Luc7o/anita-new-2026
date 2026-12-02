@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Comprar } from "@/componentes/Comprar";
+import { BotonFavorito } from "@/componentes/BotonFavorito";
 import { EtiquetaOferta } from "@/componentes/EtiquetaOferta";
 import { TarjetaProducto } from "@/componentes/TarjetaProducto";
 import { GaleriaProducto } from "@/componentes/producto/GaleriaProducto";
@@ -103,7 +104,10 @@ export default async function PaginaProducto({ params }: PageProps<"/producto/[i
           {producto.categoria && (
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-plum-soft">{producto.categoria.nombre}</p>
           )}
-          <h1 className="mt-2 font-display text-4xl font-bold leading-tight">{producto.nombre}</h1>
+          <div className="mt-2 flex items-start justify-between gap-4">
+            <h1 className="font-display text-4xl font-bold leading-tight">{producto.nombre}</h1>
+            <BotonFavorito productoId={producto.id} nombre={producto.nombre} variante="ficha" />
+          </div>
           <div className="mt-4 flex items-center gap-4">
             {producto.tieneOferta ? (
               <>

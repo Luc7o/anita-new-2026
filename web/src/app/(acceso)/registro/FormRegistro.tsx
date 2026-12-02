@@ -6,6 +6,7 @@ import { BotonGoogle, HAY_GOOGLE } from "@/componentes/acceso/BotonGoogle";
 import { CasillaTerminos } from "@/componentes/acceso/CasillaTerminos";
 import { PasoDosFactores } from "@/componentes/acceso/PasoDosFactores";
 import { Girando } from "@/componentes/acceso/Girando";
+import { avisarDespues } from "@/componentes/Avisos";
 import { IconoCorreo } from "@/componentes/Iconos";
 
 // Registro mínimo: solo el correo. La cuenta se crea al instante (nombre y contraseña
@@ -19,7 +20,10 @@ export function FormRegistro() {
   const [aceptaTerminos, setAceptaTerminos] = useState(false);
   const [pase2fa, setPase2fa] = useState<string | null>(null);
 
-  const irAlDestino = () => window.location.assign(destinoTrasIngresar());
+  const irAlDestino = () => {
+    avisarDespues("success", "Ya puedes comprar y seguir tus pedidos.", "Tu cuenta está lista");
+    window.location.assign(destinoTrasIngresar());
+  };
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();

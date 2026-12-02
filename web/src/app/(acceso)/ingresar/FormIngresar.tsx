@@ -5,6 +5,7 @@ import { destinoTrasIngresar, ingresar, verificarSegundoPaso, type ResultadoIngr
 import { BotonGoogle, HAY_GOOGLE } from "@/componentes/acceso/BotonGoogle";
 import { PasoDosFactores } from "@/componentes/acceso/PasoDosFactores";
 import { Girando } from "@/componentes/acceso/Girando";
+import { avisarDespues } from "@/componentes/Avisos";
 import { IconoCandado, IconoCorreo, IconoOjo, IconoOjoTachado } from "@/componentes/Iconos";
 
 const CLAVE_RECORDAR = "ans_recordar_email"; // clave histórica: conserva el correo ya recordado
@@ -47,6 +48,7 @@ export function FormIngresar({ onOlvide }: { onOlvide?: () => void } = {}) {
 
   const terminar = () => {
     guardarRecordado(recordar, email);
+    avisarDespues("success", "Qué bueno verte de nuevo.", "Iniciaste sesión");
     window.location.assign(destinoTrasIngresar());
   };
 
