@@ -2,7 +2,6 @@ import React, { Suspense } from "react";
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { useAuth } from "./context/AuthContext.jsx";
-import CargandoPagina from "./components/CargandoPagina.jsx";
 import AdminApp from "./AdminApp.jsx";
 import AdminLogin from "./pages/AdminLogin.jsx";
 
@@ -28,7 +27,7 @@ export default function AdminRaiz() {
           .
         </div>
       )}
-      <Suspense fallback={<CargandoPagina />}>
+      <Suspense fallback={null}>
         <Routes>
           <Route path="/login" element={<AdminLogin />} />
           <Route path="/*" element={<AdminApp />} />

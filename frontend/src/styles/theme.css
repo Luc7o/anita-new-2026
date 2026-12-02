@@ -435,19 +435,6 @@ textarea:focus-visible {
 }
 
 
-/* Pantalla de carga de páginas (CargandoPagina) */
-@keyframes barra {
-  0% { transform: translateX(-110%); }
-  100% { transform: translateX(300%); }
-}
-@keyframes latido {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.08); }
-}
-.animate-barra { animation: barra 1.2s ease-in-out infinite; }
-.animate-latido { animation: latido 1.4s ease-in-out infinite; }
-
-
 /* Filtro de precio: dos perillas sobre una misma barra */
 .rango-doble { position: relative; height: 28px; }
 .rango-doble__pista {
