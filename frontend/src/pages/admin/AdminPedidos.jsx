@@ -1,7 +1,7 @@
 import { rutaAdmin } from "../../lib/appMode.js";
 import { SkeletonFilasAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import ErrorCarga from "../../components/ErrorCarga.jsx";
-import { soles } from "../../formato.js";
+import { fechaServidor, soles } from "../../formato.js";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client.js";
@@ -158,7 +158,7 @@ export default function AdminPedidos() {
                       <span className="block max-w-56 truncate" title={p.cliente}>{p.cliente}</span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-plum-soft">
-                      {new Date(p.fecha_creacion).toLocaleDateString("es-PE")}
+                      {fechaServidor(p.fecha_creacion).toLocaleDateString("es-PE")}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-plum-soft">{soles(p.total)}</td>
                     <td className="px-4 py-3">
@@ -206,7 +206,7 @@ export default function AdminPedidos() {
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="text-xs text-plum-soft">
-                    {new Date(p.fecha_creacion).toLocaleDateString("es-PE")}
+                    {fechaServidor(p.fecha_creacion).toLocaleDateString("es-PE")}
                   </span>
                   <InsigniaEntregaPedido pedido={p} />
                   <InsigniaEstadoPedido estado={p.estado} label={p.estado_label} />

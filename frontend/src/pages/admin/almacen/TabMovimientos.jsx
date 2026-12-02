@@ -5,7 +5,7 @@ import { rutaAdmin } from "../../../lib/appMode.js";
 import { useAuth } from "../../../context/AuthContext.jsx";
 import { useToast } from "../../../context/ToastContext.jsx";
 import { PUEDE_VER_PEDIDOS, PUEDE_VER_COMPRAS } from "../../../roles.js";
-import { soles } from "../../../formato.js";
+import { fechaHora, soles } from "../../../formato.js";
 import Paginador from "../../../components/Paginador.jsx";
 import { SkeletonFilasAdmin } from "../../../components/admin/EsqueletosAdmin.jsx";
 import { SelectFiltro, CampoFecha } from "../../../components/admin/BarraFiltros.jsx";
@@ -18,13 +18,6 @@ const POR_PAGINA = 20;
 
 const campo =
   "h-11 w-full rounded-full border border-plum/15 bg-[var(--admin-surface)] px-4 text-sm font-semibold text-plum hover:border-plum focus:border-plum focus:outline-hidden";
-
-// El servidor manda la hora en UTC sin zona: se le agrega para mostrarla en hora local.
-const fechaHora = (iso) => {
-  if (!iso) return "—";
-  const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
-  return d.toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" });
-};
 
 export default function TabMovimientos() {
   const toast = useToast();

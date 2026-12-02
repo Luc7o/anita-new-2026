@@ -44,6 +44,14 @@ def test_bandeja_del_superadmin_trae_todas_las_areas(fabrica, cliente):
     assert datos["hoy"]["pedidos"] == 1
 
 
+def test_una_venta_en_tienda_no_cuenta_como_por_preparar(fabrica, cliente):
+    pedido, _ = _pedido_pagado(fabrica, cliente)
+    pedido.origen, pedido.tipo_entrega = "presencial", "recojo"
+    db.session.commit()
+    datos = cliente.get("/api/admin/dashboard/bandeja", headers=fabrica.cabeceras(fabrica.usuario("superadmin"))).get_json()
+    assert datos["por_preparar"]["total"] == 0
+
+
 @pytest.mark.parametrize("rol, tiene, no_tiene", [
     ("almacen", ["por_preparar", "agotados", "poco_stock"], ["hoy", "reclamos", "recojos"]),
     ("ventas", ["por_preparar", "reembolsos", "hoy"], ["reclamos", "recojos"]),

@@ -10,6 +10,7 @@ import GraficoBarras from "../../components/admin/GraficoBarras.jsx";
 import { IconBook, IconClock, IconPackage, IconReceipt, IconStore, IconTruck, IconWarehouse } from "../../components/Icons.jsx";
 import { CAJA, Cifras, ComoTePagan, ENLACE, MasVendidos, PorCategoria, Tarjeta } from "../../components/admin/Tarjetas.jsx";
 import { rutaAdmin } from "../../lib/appMode.js";
+import { fechaServidor, soles } from "../../formato.js";
 import {
   PUEDE_GESTIONAR_PRODUCTOS, PUEDE_GESTIONAR_REEMBOLSOS, PUEDE_REGISTRAR_COMPRAS, PUEDE_VER_ALMACEN,
   PUEDE_VER_DASHBOARD, PUEDE_VER_DASHBOARD_VENTAS,
@@ -20,8 +21,7 @@ import {
 // AHÍ MISMO: reembolsar, confirmar un pago que quedó en revisión, entregar un recojo con su
 // código, ocultar un producto agotado… Cada rol ve solo lo suyo (lo decide el servidor).
 
-const soles = (n) => `S/ ${Number(n || 0).toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const fechaCorta = (iso) => new Date(iso).toLocaleDateString("es-PE", { day: "numeric", month: "short" });
+const fechaCorta = (iso) => fechaServidor(iso).toLocaleDateString("es-PE", { day: "numeric", month: "short" });
 const METODO = { tarjeta: "tarjeta", yape: "Yape", efectivo: "efectivo" };
 
 const PERIODOS = [7, 30, 60];

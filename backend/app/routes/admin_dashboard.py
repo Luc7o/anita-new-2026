@@ -149,7 +149,8 @@ def bandeja():
             q = q.filter(Pedido.origen == "online", Pedido.tipo_entrega == "delivery")
         reembolsos = q.filter(Pedido.estado_pago.in_(("reembolso_pendiente", "reembolsando"))).order_by(Pedido.fecha_creacion).all()
         revision = q.filter(Pedido.estado_pago == "en_revision").order_by(Pedido.fecha_creacion).all()
-        por_preparar = q.filter(Pedido.estado.in_(("confirmado", "preparando")))
+        # Las ventas en tienda quedan "confirmado", pero se entregan en el momento: no hay nada que preparar.
+        por_preparar = q.filter(Pedido.origen == "online", Pedido.estado.in_(("confirmado", "preparando")))
         data["reembolsos"] = [
             {**_resumen_pedido(p), "reembolsando": p.estado_pago == "reembolsando"} for p in reembolsos[:LIMITE_LISTA]
         ]
