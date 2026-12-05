@@ -84,6 +84,7 @@ class DetalleCompra(db.Model):
             "producto_nombre": self.producto.nombre if self.producto else None,
             "sku": self.producto.sku if self.producto else None,
             "variante_id": self.variante_id,
+            "precio_venta": self.producto.precio_final if self.producto else None,
             "talla": self.talla,
             "color": self.color,
             "cantidad": self.cantidad,

@@ -249,6 +249,9 @@ class Producto(db.Model):
                 "sku": self.sku,
                 "imagenes": self.imagenes_lista,
                 "variantes": self.variantes_lista,
+                # Producto simple: el código de su única variante (con tallas/colores, cada
+                # variante trae el suyo).
+                "codigo_barras": self.variante_unica.to_dict()["codigo_barras"] if self.variante_unica else None,
             })
         return data
 

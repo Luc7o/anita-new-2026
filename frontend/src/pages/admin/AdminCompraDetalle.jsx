@@ -10,6 +10,8 @@ import { useFocusTrap } from "../../hooks/useFocusTrap.js";
 import Spinner from "../../components/Spinner.jsx";
 import { SkeletonDetalleAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import { IconArrowLeft } from "../../components/Icons.jsx";
+import EtiquetasCodigo from "../../components/admin/EtiquetasCodigo.jsx";
+import { codigoDeVariante } from "../../utils/codigoBarras.js";
 import { fechaCorta, ETIQUETA_DOCUMENTO, InsigniaEstadoCompra } from "./AdminCompras.jsx";
 
 export default function AdminCompraDetalle() {
@@ -24,6 +26,7 @@ export default function AdminCompraDetalle() {
   const [motivo, setMotivo] = useState("");
   const [errorAnular, setErrorAnular] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [imprimiendo, setImprimiendo] = useState(false);
 
   useEffect(() => {
     api.adminCompra(id).then(setCompra).catch((err) => setErrorCarga(err.message || "No se encontró la compra."));
@@ -84,12 +87,29 @@ export default function AdminCompraDetalle() {
             {compra.proveedor_nombre} · {fechaCorta(compra.fecha_compra)}
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {compra.estado === "recibida" && compra.items.some((it) => it.variante_id) && (
+          <button type="button" onClick={() => setImprimiendo(true)} className="rounded-[10px] px-4 py-2 text-sm font-semibold text-plum ring-1 ring-plum/25 transition hover:ring-plum">
+            Imprimir etiquetas
+          </button>
+        )}
         {puedeAnular && compra.estado === "recibida" && (
           <button onClick={abrirAnular} className="rounded-[10px] px-4 py-2 text-sm font-semibold text-berry ring-1 ring-berry/40 transition hover:bg-berry/10">
             Anular compra
           </button>
         )}
+        </div>
       </div>
+      {imprimiendo && (
+        <EtiquetasCodigo
+          onClose={() => setImprimiendo(false)}
+          etiquetas={[...compra.items.filter((it) => it.variante_id).reduce((m, it) => {
+            const codigo = codigoDeVariante(it.variante_id);
+            const ya = m.get(codigo);
+            return m.set(codigo, ya ? { ...ya, cantidad: ya.cantidad + it.cantidad } : { codigo, nombre: it.producto_nombre, detalle: [it.talla, it.color].filter(Boolean).join(" · "), precio: it.precio_venta, cantidad: it.cantidad });
+          }, new Map()).values()]}
+        />
+      )}
 
       <section className="glass mb-5 grid gap-4 rounded-2xl p-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div>

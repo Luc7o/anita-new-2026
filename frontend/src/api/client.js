@@ -452,6 +452,7 @@ export const api = {
     return request(`/admin/productos${query ? `?${query}` : ""}`, { auth: true });
   },
   adminProducto: (id) => request(`/admin/productos/${id}`, { auth: true }),
+  adminProductoPorCodigo: (codigo) => request(`/admin/productos/codigo/${encodeURIComponent(codigo)}`, { auth: true }),
   adminCrearProducto: (payload) =>
     request("/admin/productos", { method: "POST", body: payload, auth: true }),
   adminActualizarProducto: (id, payload) =>

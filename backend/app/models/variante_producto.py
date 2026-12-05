@@ -1,5 +1,7 @@
 from app.extensions import db
 
+from app.utils.codigo_barras import codigo_de_variante
+
 
 class VarianteProducto(db.Model):
     """
@@ -56,6 +58,7 @@ class VarianteProducto(db.Model):
             "talla": self.talla,
             "color": self.color,
             "stock": self.stock,
+            "codigo_barras": codigo_de_variante(self.id),
         }
 
     def __repr__(self):

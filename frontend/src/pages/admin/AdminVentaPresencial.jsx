@@ -9,6 +9,8 @@ import ImagenOptimizada from "../../components/ImagenOptimizada.jsx";
 import { CAJA } from "../../components/admin/Tarjetas.jsx";
 import { IconCart, IconCheckCircle, IconChevronDown, IconClose, IconPackage, IconSearch, IconTrash } from "../../components/Icons.jsx";
 import { soloDni } from "../../validacion.js";
+import { esCodigoTienda } from "../../utils/codigoBarras.js";
+import EscanerCamara, { hayCamaraEscaner } from "../../components/admin/EscanerCamara.jsx";
 
 const METODOS_PAGO = [
   { valor: "efectivo", label: "Efectivo" },
@@ -20,6 +22,21 @@ const POR_TANDA = 12;
 const centimos = (n) => Math.round(n * 100) / 100;
 // Billetes con los que el cliente podría pagar ese total (los 3 primeros que alcanzan).
 const billetes = (total) => [10, 20, 50, 100, 200].filter((x) => x > total).slice(0, 3);
+
+// Un pitido corto al escanear: el cajero sabe que entró sin mirar la pantalla.
+function pitido(bien = true) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const vol = ctx.createGain();
+    osc.frequency.value = bien ? 1400 : 300;
+    vol.gain.value = 0.08;
+    osc.connect(vol).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + (bien ? 0.08 : 0.25));
+    osc.onended = () => ctx.close();
+  } catch { /* sin audio, no pasa nada */ }
+}
 
 const claveItem = (id, talla, color) => `${id}|${talla || ""}|${color || ""}`;
 
@@ -48,6 +65,8 @@ export default function AdminVentaPresencial() {
   const [categoria, setCategoria] = useState("");
   const [limite, setLimite] = useState(POR_TANDA);
   const [aviso, setAviso] = useState("");
+  const [escaneado, setEscaneado] = useState(""); // lo último que entró escaneando
+  const [camara, setCamara] = useState(false);
 
   // Producto seleccionado, pendiente de elegir talla/color/cantidad
   const [seleccion, setSeleccion] = useState(null);
@@ -100,6 +119,7 @@ export default function AdminVentaPresencial() {
   // porque cambió el stock.
   useEffect(() => {
     if (pedidoConfirmado) return undefined;
+    if (/^\d{8,}$/.test(busqueda.trim())) return undefined; // es un código escaneado: lo resuelve el Enter
     const t = setTimeout(() => buscar(busqueda.trim()), busqueda.trim() ? 250 : 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -203,10 +223,60 @@ export default function AdminVentaPresencial() {
   // - SKU exacto de un producto sin tallas/colores → se agrega directo.
   // - SKU exacto con variantes → se abre para elegir talla/color.
   // - Un solo resultado → igual que si lo tocaras.
+  // Lo que manda el lector de códigos (o la cámara): busca la talla y color exactos y lo agrega.
+  const escanear = async (codigo) => {
+    setAviso("");
+    setEscaneado("");
+    try {
+      const r = await api.adminProductoPorCodigo(codigo);
+      const p = r.producto;
+      const nombre = [p.nombre, r.talla, r.color].filter(Boolean).join(" · ");
+      if (!p.activo) {
+        pitido(false);
+        setAviso(`«${nombre}» no está a la venta (está oculto en la tienda).`);
+      } else if (agregar(p, r.talla || "", r.color || "", 1)) {
+        pitido();
+        setEscaneado(nombre);
+      } else pitido(false);
+    } catch (err) {
+      pitido(false);
+      setAviso(err.status === 404 ? `El código ${codigo} no es de ningún producto de la tienda.` : err.message || "No se pudo leer el código.");
+    }
+  };
+  const escanearRef = useRef(escanear);
+  escanearRef.current = escanear;
+
+  // El lector escribe como un teclado muy rápido y termina con Enter. Si el cursor no está en
+  // ningún campo (por ejemplo, después de tocar un botón), igual se recoge aquí.
+  useEffect(() => {
+    let buffer = "";
+    let ultima = 0;
+    const alTeclear = (e) => {
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+      const ahora = Date.now();
+      if (ahora - ultima > 60) buffer = "";
+      ultima = ahora;
+      if (/^\d$/.test(e.key)) buffer += e.key;
+      else if (e.key === "Enter" && esCodigoTienda(buffer)) {
+        e.preventDefault();
+        escanearRef.current(buffer);
+        buffer = "";
+      }
+    };
+    window.addEventListener("keydown", alTeclear);
+    return () => window.removeEventListener("keydown", alTeclear);
+  }, []);
+
   const alEnviarBusqueda = async (e) => {
     e.preventDefault();
     const q = busqueda.trim();
     if (!q) return;
+    if (/^\d{13}$/.test(q)) {
+      setBusqueda("");
+      escanear(q);
+      return;
+    }
     const lista = (await buscar(q)) || [];
     const exacto = lista.find((p) => (p.sku || "").toLowerCase() === q.toLowerCase());
     const candidato = exacto || (lista.length === 1 ? lista[0] : null);
@@ -346,8 +416,8 @@ export default function AdminVentaPresencial() {
               ref={inputRef}
               value={busqueda}
               onChange={(e) => { setBusqueda(e.target.value); setLimite(POR_TANDA); }}
-              placeholder="Nombre o SKU del producto"
-              aria-label="Buscar producto por nombre o SKU"
+              placeholder="Escanea el código, o busca por nombre o SKU"
+              aria-label="Escanear código de barras, o buscar producto por nombre o SKU"
               autoComplete="off"
               maxLength={80}
               className="h-12 w-full rounded-full border border-plum/15 bg-[var(--admin-surface)] pl-11 pr-12 text-base text-plum placeholder:text-plum-soft focus:border-plum focus:outline-hidden"
@@ -377,6 +447,17 @@ export default function AdminVentaPresencial() {
             </div>
           )}
 
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <span className="inline-flex items-center gap-2 text-plum-soft">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14" /></svg>
+              Con lector de códigos: solo escanea la etiqueta y se agrega.
+            </span>
+            {hayCamaraEscaner() && (
+              <button type="button" onClick={() => setCamara(true)} className="min-h-9 rounded-full border border-plum/25 bg-[var(--admin-surface)] px-4 font-semibold text-plum transition-colors hover:border-plum">Escanear con la cámara</button>
+            )}
+          </div>
+          {escaneado && !aviso && <p role="status" className="mt-3 rounded-[10px] bg-exito/10 px-4 py-2.5 text-sm font-semibold text-exito">Agregado: {escaneado}</p>}
+          {camara && <EscanerCamara onClose={() => { setCamara(false); inputRef.current?.focus(); }} alLeer={(c) => escanearRef.current(c)} />}
           {aviso && !seleccion && <p role="alert" className="mt-3 rounded-[10px] bg-peligro/10 px-4 py-2.5 text-sm font-semibold text-peligro">{aviso}</p>}
 
           {errorLista ? (

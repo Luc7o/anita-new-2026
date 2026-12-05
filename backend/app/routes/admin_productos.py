@@ -10,6 +10,7 @@ from app.roles import PUEDE_VER_PRODUCTOS, PUEDE_GESTIONAR_PRODUCTOS, PUEDE_GEST
 from app.utils.sku import asignar_sku_si_falta
 from app.utils.stock import foto_stock, registrar_cambios_de_stock
 from app.utils.busqueda import contiene
+from app.utils.codigo_barras import variante_id_de_codigo
 
 bp = Blueprint("admin_productos", __name__, url_prefix="/api/admin/productos")
 
@@ -279,6 +280,27 @@ def listar():
         "total": paginado.total,
         "paginas": paginado.pages,
         "pagina_actual": paginado.page,
+    })
+
+
+@bp.get("/codigo/<codigo>")
+@requiere_roles(*PUEDE_VER_PRODUCTOS)
+def por_codigo(codigo):
+    """
+    Producto y variante de un código de barras de la tienda (lo que manda el lector al
+    escanear la etiqueta). Devuelve el producto como la lista del panel, más la talla y el
+    color de esa etiqueta.
+    """
+    variante_id = variante_id_de_codigo(codigo)
+    variante = db.session.get(VarianteProducto, variante_id) if variante_id else None
+    if not variante:
+        return jsonify({"error": "Ese código no es de ningún producto de la tienda"}), 404
+    p = variante.producto
+    return jsonify({
+        "producto": {**p.to_dict(resumen=True), "sku": p.sku, "variantes": p.variantes_lista, "estado_stock": p.estado_stock},
+        "talla": variante.talla,
+        "color": variante.color,
+        "stock": variante.stock,
     })
 
 

@@ -13,6 +13,7 @@ import ErrorCarga from "../../components/ErrorCarga.jsx";
 import ImagenOptimizada from "../../components/ImagenOptimizada.jsx";
 import Spinner from "../../components/Spinner.jsx";
 import EtiquetasInput from "../../components/admin/EtiquetasInput.jsx";
+import EtiquetasCodigo from "../../components/admin/EtiquetasCodigo.jsx";
 import { SkeletonFormularioAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import { CAJA, ENLACE, Tarjeta } from "../../components/admin/Tarjetas.jsx";
 import { IconArrowLeft, IconChevronLeft, IconChevronRight, IconClose, IconUpload } from "../../components/Icons.jsx";
@@ -38,6 +39,10 @@ const sugerir = (lista) => {
 };
 // Producto dado de alta al registrar una compra: sin precio y oculto hasta completarlo.
 const pendienteDe = (p) => !p.activo && !(Number(p.precio) > 0);
+const ordenarPorTalla = (variantes) => {
+  const orden = ordenarTallas([...new Set(variantes.map((v) => v.talla).filter(Boolean))]);
+  return [...variantes].sort((a, b) => orden.indexOf(a.talla) - orden.indexOf(b.talla) || (a.color || "").localeCompare(b.color || ""));
+};
 const entero = (v) => Math.max(0, parseInt(v, 10) || 0);
 // Las combinaciones que debe tener el producto (las mismas que exige el servidor).
 function combinaciones(tallas, colores) {
@@ -75,6 +80,8 @@ export default function AdminProductoEditar() {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
   const [pendiente, setPendiente] = useState(false);
+  const [codigos, setCodigos] = useState([]); // etiquetas con código de barras (las variantes guardadas)
+  const [imprimiendo, setImprimiendo] = useState(false);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -91,6 +98,10 @@ export default function AdminProductoEditar() {
           destacado: p.destacado, es_nuevo: p.es_nuevo, activo: p.activo || pendienteDe(p),
         });
         setPendiente(pendienteDe(p));
+        const precioVenta = p.precio_oferta || p.precio;
+        setCodigos(p.usa_variantes
+          ? ordenarPorTalla(p.variantes || []).map((v) => ({ codigo: v.codigo_barras, nombre: p.nombre, detalle: [v.talla, v.color].filter(Boolean).join(" · "), precio: precioVenta, cantidad: v.stock }))
+          : p.codigo_barras ? [{ codigo: p.codigo_barras, nombre: p.nombre, detalle: "", precio: precioVenta, cantidad: p.stock }] : []);
         setImagenes((p.imagenes || []).map((img) => ({ url: img.url, color: img.color || "" })));
         setTallas(ordenarTallas(p.tallas || []));
         setColores(p.colores || []);
@@ -238,8 +249,13 @@ export default function AdminProductoEditar() {
             {soloStock ? "Con tu rol puedes cambiar el stock, las tallas y los colores." : form.sku ? <>Código <span className="font-mono">{form.sku}</span></> : "El código (SKU) se crea solo al guardar."}
           </p>
         </div>
-        {id && form.activo && !pendiente && TIENDA_URL && <a href={`${TIENDA_URL}/producto/${id}`} target="_blank" rel="noopener noreferrer" className={ENLACE}>Ver en la tienda</a>}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {codigos.length > 0 && <button type="button" onClick={() => setImprimiendo(true)} className={ENLACE}>Imprimir códigos de barras</button>}
+          {id && form.activo && !pendiente && TIENDA_URL && <a href={`${TIENDA_URL}/producto/${id}`} target="_blank" rel="noopener noreferrer" className={ENLACE}>Ver en la tienda</a>}
+        </div>
       </div>
+
+      {imprimiendo && <EtiquetasCodigo etiquetas={codigos} onClose={() => setImprimiendo(false)} />}
 
       {pendiente && !soloStock && (
         <p role="status" className="mt-4 rounded-[12px] bg-berry/10 px-4 py-3 text-sm text-plum">
