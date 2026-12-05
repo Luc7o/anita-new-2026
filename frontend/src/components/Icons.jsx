@@ -357,3 +357,11 @@ export function IconReceipt({ size = 18, className = "" }) {
 export function IconMapPin({ size = 18, className = "", ...resto }) {
   return <MapPin size={size} className={className} {...resto} />;
 }
+
+export function IconPlus({ size = 18, className = "" }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}

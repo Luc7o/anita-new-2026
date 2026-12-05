@@ -196,6 +196,14 @@ def bandeja():
         data["poco_stock"] = sorted(
             (resumen(p) for p in activos if p.estado_stock == "bajo"), key=lambda x: x["stock"]
         )[:LIMITE_LISTA]
+        # Dados de alta al registrar una compra: ya están en el almacén, pero no se venden hasta
+        # que alguien les ponga precio y fotos (se publican al guardarlos en Catálogo).
+        por_completar = (
+            Producto.query.filter(Producto.activo.is_(False), Producto.precio <= 0)
+            .options(selectinload(Producto.variantes)).order_by(Producto.fecha_creacion).all()
+        )
+        data["por_completar"] = [resumen(p) for p in por_completar[:LIMITE_LISTA]]
+        data["por_completar_total"] = len(por_completar)
 
     if rol in PUEDE_VER_DASHBOARD_VENTAS:
         inicio_hoy = datetime(hoy_lima.year, hoy_lima.month, hoy_lima.day) + timedelta(hours=5)

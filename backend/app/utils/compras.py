@@ -11,12 +11,15 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from sqlalchemy import text
 
 from app.extensions import db
-from app.models import Compra, DetalleCompra, MovimientoStock, Producto, Proveedor, VarianteProducto
+from app.models import Categoria, Compra, DetalleCompra, MovimientoStock, Producto, Proveedor, VarianteProducto
+from app.utils.sku import asignar_sku_si_falta
 from app.utils.stock import _stock_actual
 
 MAX_ITEMS = 100
 MAX_CANTIDAD = 100000
 MAX_COSTO = Decimal("99999999.99")
+MAX_NUEVOS = 20       # productos nuevos que se pueden dar de alta en una sola compra
+MAX_OPCIONES = 30     # tallas o colores de un producto nuevo
 CENTAVO = Decimal("0.01")
 
 
@@ -110,7 +113,80 @@ def _validar_cabecera(data):
     return proveedor, tipo, numero_doc, fecha, notas
 
 
-def _validar_items(items_raw):
+def _textos(valor, que, nombre):
+    """Lista de tallas o colores escrita a mano: sin vacíos ni repetidos."""
+    if valor in (None, ""):
+        return []
+    if not isinstance(valor, list):
+        raise ErrorCompra(f"Las {que} de {nombre} no son válidas")
+    salida, vistos = [], set()
+    for v in valor:
+        t = " ".join(str(v or "").split())[:30]
+        if t and t.lower() not in vistos:
+            vistos.add(t.lower())
+            salida.append(t)
+    if len(salida) > MAX_OPCIONES:
+        raise ErrorCompra(f"{nombre} admite hasta {MAX_OPCIONES} {que}")
+    return salida
+
+
+def _clave(talla, color):
+    return (" ".join(str(talla or "").split()).lower(), " ".join(str(color or "").split()).lower())
+
+
+def _crear_productos_nuevos(raws):
+    """
+    Da de alta los productos que llegan por primera vez en esta compra. Solo se pide lo que se
+    sabe al recibir la mercadería (nombre, categoría y, si tiene, tallas y colores). Quedan
+    ocultos en la tienda y con precio 0 hasta que alguien les ponga precio y fotos en Catálogo:
+    la bandeja del Inicio los muestra como pendientes («por completar»).
+    Devuelve {ref: (producto, {(talla, color): variante})}.
+    """
+    if raws in (None, []):
+        return {}
+    if not isinstance(raws, list):
+        raise ErrorCompra("Los productos nuevos no son válidos")
+    if len(raws) > MAX_NUEVOS:
+        raise ErrorCompra(f"Una compra admite hasta {MAX_NUEVOS} productos nuevos")
+
+    creados = {}
+    for i, raw in enumerate(raws, start=1):
+        if not isinstance(raw, dict):
+            raise ErrorCompra(f"El producto nuevo {i} no es válido")
+        ref = str(raw.get("ref") or "").strip()
+        if not ref or ref in creados:
+            raise ErrorCompra(f"El producto nuevo {i} no es válido")
+        nombre = " ".join(str(raw.get("nombre") or "").split())[:150]
+        if len(nombre) < 2:
+            raise ErrorCompra("Escribe el nombre del producto nuevo")
+        if not raw.get("categoria_id"):
+            raise ErrorCompra(f"Elige la categoría de {nombre}")
+        categoria_id = _entero(raw.get("categoria_id"), f"La categoría de {nombre}", 1, 2**31 - 1)
+        if not db.session.get(Categoria, categoria_id):
+            raise ErrorCompra(f"La categoría de {nombre} no existe")
+        tallas = _textos(raw.get("tallas"), "tallas", nombre)
+        colores = _textos(raw.get("colores"), "colores", nombre)
+
+        producto = Producto(
+            nombre=nombre, descripcion="", precio=Decimal("0"), categoria_id=categoria_id,
+            activo=False, es_nuevo=True,
+        )
+        db.session.add(producto)
+        db.session.flush()
+        asignar_sku_si_falta(producto)
+
+        variantes = {}
+        for t in tallas or [None]:
+            for c in colores or [None]:
+                v = VarianteProducto(producto_id=producto.id, talla=t, color=c, stock=0)
+                db.session.add(v)
+                variantes[_clave(t, c)] = v
+        db.session.flush()
+        creados[ref] = (producto, variantes)
+    return creados
+
+
+def _validar_items(items_raw, nuevos=None):
     if not isinstance(items_raw, list) or not items_raw:
         raise ErrorCompra("Agrega al menos un producto a la compra")
     if len(items_raw) > MAX_ITEMS:
@@ -120,6 +196,20 @@ def _validar_items(items_raw):
     for i, raw in enumerate(items_raw, start=1):
         if not isinstance(raw, dict):
             raise ErrorCompra(f"La línea {i} no es válida")
+        if raw.get("nuevo") is not None:
+            producto, variantes = (nuevos or {}).get(str(raw["nuevo"]), (None, None))
+            if not producto:
+                raise ErrorCompra(f"El producto nuevo de la línea {i} no es válido")
+            variante = variantes.get(_clave(raw.get("talla"), raw.get("color")))
+            if not variante:
+                raise ErrorCompra(f"La talla o el color de la línea {i} no son de {producto.nombre}")
+            items.append({
+                "producto": producto,
+                "variante": variante,
+                "cantidad": _entero(raw.get("cantidad"), f"La cantidad de la línea {i}", 1, MAX_CANTIDAD),
+                "costo": _costo(raw.get("costo_unitario")),
+            })
+            continue
         producto_id = _entero(raw.get("producto_id"), f"Producto de la línea {i}", 1, 2**31 - 1)
         producto = db.session.get(Producto, producto_id)
         if not producto:
@@ -171,7 +261,11 @@ def _costo_promedio_nuevo(producto_id, cantidad, costo):
 def registrar_compra(data, usuario_id):
     """Valida y registra una compra. Devuelve la Compra (sin commit). Lanza ErrorCompra."""
     proveedor, tipo, numero_doc, fecha, notas = _validar_cabecera(data)
-    items = _validar_items(data.get("items"))
+    # Si algo de abajo falla, quien llama hace rollback y estos productos tampoco quedan.
+    nuevos = _crear_productos_nuevos(data.get("productos_nuevos"))
+    items = _validar_items(data.get("items"), nuevos)
+    if nuevos and {id(p) for p, _ in nuevos.values()} - {id(it["producto"]) for it in items}:
+        raise ErrorCompra("Escribe cuántas unidades llegaron de cada producto nuevo, o quítalo de la compra")
 
     compra = Compra(
         proveedor_id=proveedor.id, tipo_documento=tipo, numero_documento=numero_doc,

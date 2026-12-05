@@ -47,3 +47,6 @@ web/AGENTS.md
 
 # Fotos de prueba del entorno de diseño (web/scripts/diseno_preparar.py)
 web/public/fotos-prueba/
+
+# Configuración local de Claude Code
+.claude/

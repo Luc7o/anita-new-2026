@@ -36,6 +36,8 @@ const sugerir = (lista) => {
   const delTipo = TALLAS.filter((g) => g.valores.some((v) => lista.includes(v)));
   return lista.length ? delTipo : TALLAS;
 };
+// Producto dado de alta al registrar una compra: sin precio y oculto hasta completarlo.
+const pendienteDe = (p) => !p.activo && !(Number(p.precio) > 0);
 const entero = (v) => Math.max(0, parseInt(v, 10) || 0);
 // Las combinaciones que debe tener el producto (las mismas que exige el servidor).
 function combinaciones(tallas, colores) {
@@ -72,6 +74,7 @@ export default function AdminProductoEditar() {
   const [subiendo, setSubiendo] = useState(0);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [pendiente, setPendiente] = useState(false);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -82,10 +85,12 @@ export default function AdminProductoEditar() {
       if (p) {
         const combos = Object.fromEntries((p.variantes || []).map((v) => [clave(v.talla, v.color), v.stock]));
         setForm({
-          nombre: p.nombre, descripcion: p.descripcion || "", precio: p.precio.toFixed(2), precio_oferta: p.precio_oferta ? p.precio_oferta.toFixed(2) : "",
+          nombre: p.nombre, descripcion: p.descripcion || "", precio: Number(p.precio) > 0 ? p.precio.toFixed(2) : "", precio_oferta: p.precio_oferta ? p.precio_oferta.toFixed(2) : "",
           stock: String(p.stock), sku: p.sku || "", categoria_id: String(p.categoria_id || ""), genero: p.genero || "",
-          destacado: p.destacado, es_nuevo: p.es_nuevo, activo: p.activo,
+          // Dado de alta en una compra (sin precio, oculto): al completarlo se publica.
+          destacado: p.destacado, es_nuevo: p.es_nuevo, activo: p.activo || pendienteDe(p),
         });
+        setPendiente(pendienteDe(p));
         setImagenes((p.imagenes || []).map((img) => ({ url: img.url, color: img.color || "" })));
         setTallas(ordenarTallas(p.tallas || []));
         setColores(p.colores || []);
@@ -211,7 +216,7 @@ export default function AdminProductoEditar() {
       if (id) await api.adminActualizarProducto(id, payload);
       else await api.adminCrearProducto(payload);
       cambios.limpiar();
-      toast.success(id ? "Producto actualizado" : "Producto creado");
+      toast.success(!id ? "Producto creado" : pendiente && form.activo && !soloStock ? "Producto listo: ya sale a la venta" : "Producto actualizado");
       navigate(rutaAdmin("/productos"), { replace: true });
     } catch (err) {
       setError(err.message || "No se pudo guardar el producto.");
@@ -233,8 +238,14 @@ export default function AdminProductoEditar() {
             {soloStock ? "Con tu rol puedes cambiar el stock, las tallas y los colores." : form.sku ? <>Código <span className="font-mono">{form.sku}</span></> : "El código (SKU) se crea solo al guardar."}
           </p>
         </div>
-        {id && form.activo && TIENDA_URL && <a href={`${TIENDA_URL}/producto/${id}`} target="_blank" rel="noopener noreferrer" className={ENLACE}>Ver en la tienda</a>}
+        {id && form.activo && !pendiente && TIENDA_URL && <a href={`${TIENDA_URL}/producto/${id}`} target="_blank" rel="noopener noreferrer" className={ENLACE}>Ver en la tienda</a>}
       </div>
+
+      {pendiente && !soloStock && (
+        <p role="status" className="mt-4 rounded-[12px] bg-berry/10 px-4 py-3 text-sm text-plum">
+          <b className="font-semibold">Producto nuevo comprado.</b> Ya está en el almacén: ingresa su precio, sus datos y sus fotos, y al guardar sale a la venta.
+        </p>
+      )}
 
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4">

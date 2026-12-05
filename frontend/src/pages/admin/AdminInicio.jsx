@@ -155,6 +155,7 @@ function armarGrupos(b) {
   (b.reclamos || []).forEach((r) =>
     (r.dias_restantes <= 3 ? urgente : semana).push({ clave: `reclamo-${r.id}`, tipo: "reclamo", reclamo: r }),
   );
+  if (b.por_completar?.length) hoy.push({ clave: "por-completar", tipo: "por_completar", productos: b.por_completar, total: b.por_completar_total, cuenta: b.por_completar_total });
   if (b.pagos_revision?.length) hoy.push({ clave: "revisiones", tipo: "revisiones", pedidos: b.pagos_revision, total: b.pagos_revision_total, cuenta: b.pagos_revision_total });
   if (b.recojos?.length) hoy.push({ clave: "recojos", tipo: "recojos", pedidos: b.recojos, total: b.recojos_total, cuenta: b.recojos_total });
   if (b.por_preparar?.total) hoy.push({ clave: "por-preparar", tipo: "preparar", datos: b.por_preparar });
@@ -499,6 +500,39 @@ function Pendiente({ item, grupo, rol, alTerminar }) {
           {PUEDE_VER_ALMACEN.includes(rol) && <Link to={rutaAdmin("/almacen")} className={BTN}>Ver inventario</Link>}
           {PUEDE_REGISTRAR_COMPRAS.includes(rol) && <Link to={rutaAdmin("/compras/nueva")} className={BTN_N}>Registrar compra</Link>}
         </Fila>
+      );
+    }
+    case "por_completar": {
+      const lista = item.productos;
+      const uno = item.total === 1 ? lista[0] : null;
+      const gestiona = PUEDE_GESTIONAR_PRODUCTOS.includes(rol);
+      if (uno) {
+        return (
+          <Fila
+            icono={IconPackage}
+            grupo={grupo}
+            etiqueta="Producto nuevo comprado"
+            titulo={uno.nombre}
+            detalle={<>Ya hay {uno.stock} en el almacén. Ingresa su precio, sus datos y sus fotos para que salga a la venta{uno.sku && <> · <span className="font-mono">{uno.sku}</span></>}</>}
+          >
+            {gestiona && <Link to={rutaAdmin(`/productos/${uno.id}`)} className={BTN_N}>Completar datos</Link>}
+          </Fila>
+        );
+      }
+      return (
+        <Bloque
+          icono={IconPackage}
+          grupo={grupo}
+          titulo={`${item.total} productos nuevos comprados`}
+          detalle="Ya están en el almacén. Ingresa su precio, sus datos y sus fotos para que salgan a la venta."
+          lista={lista}
+          fila={(x) => (
+            <SubFila key={x.id} acciones={gestiona && <Link to={rutaAdmin(`/productos/${x.id}`)} className={BTN}>Completar datos</Link>}>
+              <b className="font-semibold">{x.nombre}</b> · {x.stock} en el almacén
+            </SubFila>
+          )}
+          pie={item.total > lista.length && <Link to={rutaAdmin("/productos")} className={`${ENLACE} inline-flex min-h-9 items-center`}>Ver todos en Catálogo</Link>}
+        />
       );
     }
     case "sin_pagar":

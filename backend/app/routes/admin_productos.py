@@ -32,6 +32,19 @@ def _validar_imagenes(imagenes):
     return None
 
 
+def _falta_para_publicar(producto):
+    """Un producto dado de alta desde una compra llega sin precio ni fotos: no se publica así."""
+    try:
+        precio = float(producto.precio or 0)
+    except (TypeError, ValueError):
+        precio = 0
+    if precio <= 0:
+        return "Ponle precio antes de mostrarlo en la tienda"
+    if ImagenProducto.query.filter_by(producto_id=producto.id).count() < MINIMO_IMAGENES:
+        return f"Sube al menos {MINIMO_IMAGENES} fotos antes de mostrarlo en la tienda"
+    return None
+
+
 def _guardar_imagenes(producto, imagenes):
     ImagenProducto.query.filter_by(producto_id=producto.id).delete()
     for i, img in enumerate(imagenes):
@@ -386,6 +399,7 @@ def actualizar(producto_id):
     # Foto del stock ANTES de aplicar cualquier cambio, para registrar en el
     # kardex solo lo que realmente cambió.
     stock_antes = foto_stock(producto)
+    estaba_activo = producto.activo
 
     error_concurrencia = _aplicar_ventas_concurrentes(data, stock_antes)
     if error_concurrencia:
@@ -426,6 +440,13 @@ def actualizar(producto_id):
             return jsonify({"error": error_imagenes}), 400
         _guardar_imagenes(producto, data["imagenes"])
 
+    if producto.activo and not estaba_activo:
+        db.session.flush()
+        falta = _falta_para_publicar(producto)
+        if falta:
+            db.session.rollback()
+            return jsonify({"error": falta}), 400
+
     motivo = (str(data.get("motivo_stock") or "").strip()[:255]) or MOTIVO_STOCK_POR_DEFECTO
     registrar_cambios_de_stock(
         producto, stock_antes, usuario_id=g.usuario.id, motivo=motivo, tipo="ajuste_manual",
@@ -448,6 +469,10 @@ def cambiar_activo(producto_id):
     data = request.get_json(force=True) or {}
     if not isinstance(data.get("activo"), bool):
         return jsonify({"error": "Indica si el producto debe quedar activo (true/false)"}), 400
+    if data["activo"] and not producto.activo:
+        falta = _falta_para_publicar(producto)
+        if falta:
+            return jsonify({"error": falta}), 400
     producto.activo = data["activo"]
     db.session.commit()
     return jsonify({
