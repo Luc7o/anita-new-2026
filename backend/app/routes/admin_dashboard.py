@@ -14,7 +14,7 @@ from flask import Blueprint, g, jsonify
 from sqlalchemy.orm import joinedload, selectinload
 
 from app.extensions import db
-from app.models import Pedido, Producto, Reclamacion
+from app.models import Compra, DetalleCompra, Pedido, Producto, Reclamacion
 from app.roles import (
     ROLES_ADMIN,
     CAJERO,
@@ -197,9 +197,16 @@ def bandeja():
             (resumen(p) for p in activos if p.estado_stock == "bajo"), key=lambda x: x["stock"]
         )[:LIMITE_LISTA]
         # Dados de alta al registrar una compra: ya están en el almacén, pero no se venden hasta
-        # que alguien les ponga precio y fotos (se publican al guardarlos en Catálogo).
+        # que alguien les ponga precio y fotos (se publican al guardarlos en Catálogo). Si su
+        # compra se anuló y no tiene otra vigente, no hay nada que completar.
+        con_compra_vigente = (
+            db.session.query(DetalleCompra.id)
+            .join(Compra, Compra.id == DetalleCompra.compra_id)
+            .filter(DetalleCompra.producto_id == Producto.id, Compra.estado != "anulada")
+            .exists()
+        )
         por_completar = (
-            Producto.query.filter(Producto.activo.is_(False), Producto.precio <= 0)
+            Producto.query.filter(Producto.activo.is_(False), Producto.precio <= 0, con_compra_vigente)
             .options(selectinload(Producto.variantes)).order_by(Producto.fecha_creacion).all()
         )
         data["por_completar"] = [resumen(p) for p in por_completar[:LIMITE_LISTA]]

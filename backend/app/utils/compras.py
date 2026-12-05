@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from sqlalchemy import text
 
 from app.extensions import db
-from app.models import Categoria, Compra, DetalleCompra, MovimientoStock, Producto, Proveedor, VarianteProducto
+from app.models import Categoria, Compra, DetalleCompra, MovimientoStock, Producto, Proveedor, ProveedorProducto, VarianteProducto
 from app.utils.sku import asignar_sku_si_falta
 from app.utils.stock import _stock_actual
 
@@ -313,6 +313,16 @@ def registrar_compra(data, usuario_id):
             costo_unitario=costo,
             proveedor_id=proveedor.id,
             compra_id=compra.id,
+        ))
+
+    # Lo nuevo queda en el surtido del proveedor, con lo que costó: en la próxima compra sale
+    # en «De este proveedor» y con el costo sugerido.
+    costos = {}
+    for it in items:
+        costos.setdefault(it["producto"].id, it["costo"])
+    for producto, _ in nuevos.values():
+        db.session.add(ProveedorProducto(
+            proveedor_id=proveedor.id, producto_id=producto.id, precio_compra=costos[producto.id], activo=True,
         ))
 
     db.session.flush()

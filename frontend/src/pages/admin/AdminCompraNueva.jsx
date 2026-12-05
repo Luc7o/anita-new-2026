@@ -30,6 +30,8 @@ const unidadesDe = (l) => Object.values(l.cantidades).reduce((n, v) => n + (ente
 const subtotalDe = (l) => Math.round(unidadesDe(l) * (Number(l.costo) || 0) * 100) / 100;
 // "36, 37 38" → ["36", "37", "38"], sin repetidos.
 const separar = (texto) => [...new Map((texto || "").split(/[,;/]+|(?<=\d)\s+(?=\d)/).map((t) => t.trim()).filter(Boolean).map((t) => [t.toLowerCase(), t])).values()];
+// Para comparar nombres sin mayúsculas, tildes ni espacios de más: «Botín  Chelsea» = «botin chelsea».
+const comparable = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 // Las combinaciones de un producto nuevo; la clave es "talla|color".
 const combosNuevo = (l) => {
   const tallas = separar(l.tallas);
@@ -129,7 +131,7 @@ export default function AdminCompraNueva() {
   // de la tienda: se puede comprar algo antes de publicarlo.
   const cargar = useCallback(async () => {
     const t = ++turno.current;
-    const q = busqueda.trim();
+    const q = busqueda.trim().split(/\s+/).join(" "); // "botin  chelsea" busca como "botin chelsea"
     try {
       const d = await api.adminAlmacenStock({
         orden: "urgencia", por_pagina: limite,
@@ -330,12 +332,12 @@ export default function AdminCompraNueva() {
           ) : lista.productos.length === 0 ? (
             <p className="mt-4 py-6 text-center text-sm text-plum-soft">{busqueda.trim() ? <>Ningún producto coincide con «{busqueda.trim()}».</> : "No hay productos aquí."}</p>
           ) : null}
-          {lista && !errorLista && busqueda.trim().length >= 2 && !lista.productos.some((p) => p.nombre.trim().toLowerCase() === busqueda.trim().toLowerCase()) && (
+          {lista && !errorLista && busqueda.trim().length >= 2 && !lista.productos.some((p) => comparable(p.nombre) === comparable(busqueda)) && !lineas.some((l) => l.nuevo && comparable(l.nombre) === comparable(busqueda)) && (
             <button type="button" onClick={() => agregarNuevo(busqueda.trim())} className="mt-2 flex w-full items-center gap-3 rounded-[12px] border border-dashed border-plum/25 px-3 py-2.5 text-left transition-colors hover:border-plum hover:bg-plum/[0.04]">
               <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-berry/10 text-berry"><IconPlus size={18} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-plum">Producto nuevo: «{busqueda.trim()}»</span>
-                <span className="block text-xs text-plum-soft">Aún no está en la tienda. Lo agregas a la compra y luego le pones precio y fotos.</span>
+                <span className="block text-xs text-plum-soft">{lista.productos.length ? "¿No es ninguno de los de arriba? " : ""}Lo agregas a la compra y luego le pones precio y fotos.</span>
               </span>
             </button>
           )}
