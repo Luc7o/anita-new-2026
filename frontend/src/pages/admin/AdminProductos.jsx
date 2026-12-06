@@ -14,6 +14,9 @@ import BarraFiltros, { SelectFiltro } from "../../components/admin/BarraFiltros.
 import { SkeletonFilasAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import { CAJA } from "../../components/admin/Tarjetas.jsx";
 import { IconPackage } from "../../components/Icons.jsx";
+import EtiquetasCodigo from "../../components/admin/EtiquetasCodigo.jsx";
+import { svgCodigo } from "../../utils/codigoBarras.js";
+import { ordenarTallas } from "../../utils/tallas.js";
 
 // Catálogo: una fila por producto, con su foto, precio y cuánto queda. Crear y editar van en su
 // propia página (AdminProductoEditar.jsx).
@@ -158,6 +161,40 @@ export default function AdminProductos() {
   );
 }
 
+// Las etiquetas del producto: una por talla y color, o la única si no tiene.
+function etiquetasDe(p) {
+  const precio = p.precio_final;
+  if (!p.usa_variantes) return p.codigo_barras ? [{ codigo: p.codigo_barras, nombre: p.nombre, detalle: "", precio, cantidad: p.stock }] : [];
+  const orden = ordenarTallas([...new Set(p.variantes.map((v) => v.talla).filter(Boolean))]);
+  return [...p.variantes]
+    .sort((a, b) => orden.indexOf(a.talla) - orden.indexOf(b.talla) || (a.color || "").localeCompare(b.color || ""))
+    .map((v) => ({ codigo: v.codigo_barras, nombre: p.nombre, detalle: [v.talla, v.color].filter(Boolean).join(" · "), precio, cantidad: v.stock }));
+}
+
+// El código de barras en la fila: el de verdad si es uno solo; si hay varias tallas o colores,
+// el primero con cuántos son. Al tocarlo se ven todos y se imprimen.
+function CodigoFila({ p }) {
+  const [abierto, setAbierto] = useState(false);
+  const etiquetas = etiquetasDe(p);
+  if (!etiquetas.length) return <div className="hidden w-36 md:block" />;
+  const varios = etiquetas.length > 1;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        title="Ver e imprimir códigos de barras"
+        aria-label={`Códigos de barras de ${p.nombre}`}
+        className="relative z-10 block w-36 rounded-[8px] bg-[#fff] px-2.5 pb-1 pt-2 text-left ring-1 ring-plum/10 transition-shadow hover:ring-plum/40"
+      >
+        <span aria-hidden="true" className="block [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svgCodigo(etiquetas[0].codigo, { alto: 34 }) }} />
+        {varios && <span className="mt-0.5 block text-center text-[11px] font-semibold text-[#3d3340]">{etiquetas.length} códigos · ver todos</span>}
+      </button>
+      {abierto && <EtiquetasCodigo etiquetas={etiquetas} onClose={() => setAbierto(false)} />}
+    </>
+  );
+}
+
 function Fila({ p, puedeGestionar, puedeEditar, alternarActivo, abrir }) {
   const agotadas = p.usa_variantes ? p.variantes.filter((v) => v.stock <= 0).length : 0;
   return (
@@ -190,8 +227,10 @@ function Fila({ p, puedeGestionar, puedeEditar, alternarActivo, abrir }) {
         {p.stock > 0 && agotadas > 0 && <span className="mt-1 block text-xs text-plum-soft">{agotadas} de {p.variantes.length} combinaciones agotadas</span>}
       </div>
 
+      <div className="ml-auto"><CodigoFila p={p} /></div>
+
       {puedeEditar && (
-        <div className="relative z-10 ml-auto flex items-center gap-1">
+        <div className="relative z-10 flex items-center gap-1">
           {puedeGestionar && <button type="button" onClick={() => alternarActivo(p)} aria-label={`${p.activo ? "Ocultar" : "Mostrar"} ${p.nombre}`} className="min-h-10 w-20 text-sm font-semibold text-plum-soft hover:text-plum">{p.activo ? "Ocultar" : "Mostrar"}</button>}
           <button type="button" onClick={() => abrir(p)} aria-label={`Editar ${p.nombre}`} className="min-h-10 rounded-full border border-plum/25 bg-[var(--admin-surface)] px-4 text-sm font-semibold text-plum transition-colors hover:border-plum">{puedeGestionar ? "Editar" : "Stock"}</button>
         </div>

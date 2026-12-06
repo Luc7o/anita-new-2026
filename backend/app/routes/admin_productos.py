@@ -10,7 +10,7 @@ from app.roles import PUEDE_VER_PRODUCTOS, PUEDE_GESTIONAR_PRODUCTOS, PUEDE_GEST
 from app.utils.sku import asignar_sku_si_falta
 from app.utils.stock import foto_stock, registrar_cambios_de_stock
 from app.utils.busqueda import contiene
-from app.utils.codigo_barras import variante_id_de_codigo
+from app.utils.codigo_barras import codigo_de_variante, variante_id_de_codigo
 
 bp = Blueprint("admin_productos", __name__, url_prefix="/api/admin/productos")
 
@@ -274,7 +274,10 @@ def listar():
 
     return jsonify({
         "productos": [
-            {**p.to_dict(resumen=True), "sku": p.sku, "variantes": p.variantes_lista, "estado_stock": p.estado_stock}
+            {
+                **p.to_dict(resumen=True), "sku": p.sku, "variantes": p.variantes_lista, "estado_stock": p.estado_stock,
+                "codigo_barras": codigo_de_variante(p.variante_unica.id) if p.variante_unica else None,
+            }
             for p in paginado.items
         ],
         "total": paginado.total,
