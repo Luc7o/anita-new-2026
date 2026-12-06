@@ -21,8 +21,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // Subir versionCode en 1 cada vez que se publique una versión nueva en la Play Store.
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     signingConfigs {

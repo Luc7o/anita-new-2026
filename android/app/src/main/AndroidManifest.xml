@@ -7,7 +7,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Translucent.NoTitleBar">
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
 
         <!-- Prueba ante Android de que esta app y la página son del mismo dueño
              (se cruza con /.well-known/assetlinks.json de la tienda). -->
@@ -39,6 +40,19 @@
                 <data android:scheme="https" android:host="www.anita-new-style.xyz" />
             </intent-filter>
         </activity>
+
+        <!-- La librería las abre por su cuenta: si no están declaradas, la app se cierra al abrir.
+             ManageDataLauncherActivity: «Administrar espacio» en los ajustes de la app.
+             FocusActivity: vuelve a la app ya abierta.
+             WebViewFallbackActivity: abre la tienda si el teléfono no tiene un navegador compatible. -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="@string/url_tienda" />
+        </activity>
+        <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" android:exported="false" />
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
