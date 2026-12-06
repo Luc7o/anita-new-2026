@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "xyz.anitanewstyle.tienda",
+      "sha256_cert_fingerprints": [
+        "AE:FD:A2:1F:33:CF:55:07:61:88:F2:B7:AF:94:8A:9A:82:A6:FB:00:02:BF:74:C2:70:D9:36:8A:38:EE:86:1C"
+      ]
+    }
+  }
+]

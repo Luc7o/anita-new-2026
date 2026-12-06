@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+# La llave de firma y su clave no se suben nunca al repositorio
+firma/
