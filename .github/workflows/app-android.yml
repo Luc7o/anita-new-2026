@@ -1,0 +1,84 @@
+# Arma la app Android de la tienda (carpeta android/) y la deja para descargar en
+# GitHub → Releases → «App Android»: el APK para instalar directo en el celular y el
+# .aab para subir a la Play Store. Corre cuando cambia algo en android/ en main, o a
+# mano desde Actions → «App Android» → Run workflow.
+#
+# Necesita dos secretos (GitHub → Settings → Secrets and variables → Actions):
+#   ANDROID_FIRMA_JKS    → la llave android/firma/subida.jks en base64 (una sola línea)
+#   ANDROID_FIRMA_CLAVE  → la clave de esa llave (la línea clave= de android/firma/firma.properties)
+# Sin ellos el job se detiene con un aviso: una app sin firmar no se puede instalar ni subir.
+name: App Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/app-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write # para crear el release con los archivos
+
+concurrency:
+  group: app-android
+  cancel-in-progress: true
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar la llave de firma
+        env:
+          JKS: ${{ secrets.ANDROID_FIRMA_JKS }}
+          CLAVE: ${{ secrets.ANDROID_FIRMA_CLAVE }}
+        run: |
+          if [ -z "$JKS" ] || [ -z "$CLAVE" ]; then
+            echo "::error::Faltan los secretos ANDROID_FIRMA_JKS y ANDROID_FIRMA_CLAVE (ver el comentario al inicio de este archivo)."
+            exit 1
+          fi
+          mkdir -p android/firma
+          echo "$JKS" | base64 -d > android/firma/subida.jks
+          printf 'archivo=subida.jks\nalias=subida\nclave=%s\n' "$CLAVE" > android/firma/firma.properties
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Armar APK y paquete para la Play Store
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease bundleRelease
+          version=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          mkdir -p ../salida
+          cp app/build/outputs/apk/release/app-release.apk "../salida/anita-new-style-${version}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "../salida/anita-new-style-${version}-play-store.aab"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Un solo release que se reemplaza en cada armado: siempre está la última app.
+          gh release delete app-android --yes --cleanup-tag 2>/dev/null || true
+          gh release create app-android salida/* \
+            --title "App Android (versión ${VERSION})" \
+            --target "${GITHUB_SHA}" \
+            --latest=false \
+            --notes "App de la tienda armada desde ${GITHUB_SHA::7}.
+
+          - **anita-new-style-${VERSION}.apk**: para instalar directo en un celular Android (permite «instalar apps de origen desconocido»).
+          - **anita-new-style-${VERSION}-play-store.aab**: el archivo que se sube a la Play Console.
+
+          Para subir una versión nueva a la Play Store, primero sube versionCode en android/app/build.gradle.kts."
+
+      - name: Borrar la llave del runner
+        if: always()
+        run: rm -rf android/firma

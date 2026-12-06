@@ -18,6 +18,16 @@ Sale en `app/build/outputs/bundle/release/app-release.aab`: ese archivo se sube 
 Para una versión nueva (solo si cambia el ícono, el nombre o algo de esta carpeta):
 subir `versionCode` en 1 en `app/build.gradle.kts`.
 
+## Armado automático en GitHub
+
+Cada vez que cambia algo en `android/` en main, GitHub arma la app y la deja en
+**Releases → «App Android»**: el `.apk` para instalar directo en el celular y el `.aab` para
+la Play Store. También se puede correr a mano: Actions → «App Android» → Run workflow.
+
+Necesita dos secretos en GitHub → Settings → Secrets and variables → Actions:
+`ANDROID_FIRMA_JKS` (la llave en base64) y `ANDROID_FIRMA_CLAVE` (su clave). Los dos textos
+están listos en `firma/PEGAR-EN-*.txt`.
+
 ## La llave de firma
 
 `firma/` (no está en el repositorio) guarda la llave de subida y su clave.
