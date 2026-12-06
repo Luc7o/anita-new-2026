@@ -22,6 +22,9 @@ import "@fontsource/spline-sans-mono/latin-600.css";
 import "./styles/theme.css";
 import "./styles/admin-motion.css";
 import { importarConReintento, recargarUnaVez } from "./utils/lazyConReintento.js";
+import { prepararInstalacion } from "./hooks/useInstalarApp.js";
+
+prepararInstalacion();
 
 // Vite avisa con este evento cuando no puede descargar un archivo que una página necesita
 // (pasa justo después de un despliegue). Se recarga una sola vez para traer la versión nueva.

@@ -5,6 +5,8 @@ import { Menu } from "@base-ui/react/menu";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { IconLogout, IconMoon, IconSearch, IconStore, IconSun, IconUser } from "../Icons.jsx";
 import { rutaAdmin } from "../../lib/appMode.js";
+import { useInstalarApp } from "../../hooks/useInstalarApp.js";
+import { useToast } from "../../context/ToastContext.jsx";
 
 // Barra lateral del panel, de arriba abajo: la marca, el buscador (Ctrl + K), «Nueva venta» (si
 // el rol vende en mostrador), las 6 secciones con un recuadro blanco que se desliza hasta la
@@ -20,6 +22,13 @@ export default function BarraLateral({
   const transicion = reducir ? { duration: 0 } : TRANSICION_MARCA;
   const nombre = [usuario?.nombre, usuario?.apellido].filter(Boolean).join(" ") || usuario?.email || "Cuenta";
   const oculto = colapsada ? "opacity-0" : "";
+  const app = useInstalarApp();
+  const toast = useToast();
+  const instalarApp = async () => {
+    if ((await app.instalar()) === "iphone") {
+      toast.info("En Safari, toca Compartir (el cuadrado con la flecha) y luego «Agregar a inicio».", { titulo: "Instalar en iPhone" });
+    }
+  };
 
   return (
     <Tooltip.Provider delay={120}>
@@ -131,6 +140,11 @@ export default function BarraLateral({
                       <IconStore size={16} /> Ver la tienda
                     </Menu.Item>
                   )}
+                  {app.puede && (
+                    <Menu.Item onClick={instalarApp} className={CLASE_ITEM}>
+                      <IconoInstalar /> Instalar el panel como app
+                    </Menu.Item>
+                  )}
                   <div className="my-1 h-px bg-white/10" />
                   <Menu.Item onClick={onCambiarCuenta} className={CLASE_ITEM}>
                     <IconUser size={16} /> Cambiar de cuenta
@@ -166,6 +180,14 @@ function ConTip({ texto, activo, children }) {
         </Tooltip.Positioner>
       </Tooltip.Portal>
     </Tooltip.Root>
+  );
+}
+
+function IconoInstalar() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M12 7v7M9 11l3 3 3-3M10 18h4" />
+    </svg>
   );
 }
 

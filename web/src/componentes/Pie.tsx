@@ -1,4 +1,5 @@
 import { BotonPreferencias } from "./BotonPreferencias";
+import { InstalarApp } from "./InstalarApp";
 
 const ENLACES = [
   ["Formas de pago", "/formas-de-pago"],
@@ -33,6 +34,7 @@ export function Pie() {
         <a href="/politica-de-privacidad" className="hover:text-berry">Política de privacidad</a>
         <a href="/terminos-y-condiciones" className="hover:text-berry">Términos y condiciones</a>
         <BotonPreferencias className="hover:text-berry" />
+        <InstalarApp className="font-semibold text-berry hover:underline" />
       </div>
     </footer>
   );

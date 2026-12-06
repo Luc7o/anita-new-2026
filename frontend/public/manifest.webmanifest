@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Panel · Anita New Style",
+  "short_name": "Anita Panel",
+  "description": "Ventas, inventario y compras de Anita New Style.",
+  "lang": "es-PE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1c1a1d",
+  "theme_color": "#262523",
+  "icons": [
+    { "src": "/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nueva venta", "url": "/pedidos/nueva-venta", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Nueva compra", "url": "/compras/nueva", "icons": [{ "src": "/icono-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -12,6 +12,7 @@ import "./globals.css";
 import { BannerPrivacidad } from "@/componentes/BannerPrivacidad";
 import { AvisoAlCargar } from "@/componentes/AvisoAlCargar";
 import { ScriptEnLinea } from "@/componentes/ScriptEnLinea";
+import { RegistroApp } from "@/componentes/InstalarApp";
 import { DESCRIPCION, MARCA, URL_TIENDA } from "@/lib/sitio";
 
 export const metadata: Metadata = {
@@ -20,10 +21,12 @@ export const metadata: Metadata = {
   description: DESCRIPCION,
   openGraph: { siteName: MARCA, locale: "es_PE", type: "website", images: ["/logo-anita-new-style.png"] },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/favicon.ico" },
+  icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
+  // Abierta desde el ícono del iPhone, a pantalla completa y con su nombre corto.
+  appleWebApp: { capable: true, title: "Anita", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#262523" };
 
 // Modo oscuro elegido con el botón de la tienda (clave anita-tema): se aplica antes
 // de pintar para que no parpadee.
@@ -43,6 +46,7 @@ export default function Raiz({ children }: { children: React.ReactNode }) {
         {children}
         <BannerPrivacidad />
         <AvisoAlCargar />
+        <RegistroApp />
       </body>
     </html>
   );
