@@ -606,7 +606,7 @@ export default function AdminVentaPresencial() {
         <button
           type="button"
           onClick={() => ticketRef.current?.scrollIntoView({ block: "start" })}
-          className="fixed inset-x-4 bottom-4 z-30 flex min-h-14 items-center justify-between rounded-full bg-plum px-6 font-semibold text-ivory shadow-lg lg:hidden"
+          className="boton-cobrar fixed inset-x-4 bottom-4 z-30 flex min-h-14 items-center justify-between rounded-full bg-plum px-6 font-semibold text-ivory shadow-lg active:scale-[0.98] lg:hidden"
         >
           <span>{unidades} {unidades === 1 ? "unidad" : "unidades"}</span>
           <span className="tabular-nums">Cobrar {soles(total)}</span>

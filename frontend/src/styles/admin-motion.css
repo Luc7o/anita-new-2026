@@ -99,7 +99,7 @@ html.admin-dark .glass-strong {
 /* Hoja del menú en celular: entra por la izquierda con el fondo oscureciéndose. */
 .hoja-menu { transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
 .hoja-menu[data-starting-style],
-.hoja-menu[data-ending-style] { transform: translateX(-100%); }
+.hoja-menu[data-ending-style] { transform: translateX(100%); }
 .hoja-menu-fondo { transition: opacity 0.32s ease; }
 .hoja-menu-fondo[data-starting-style],
 .hoja-menu-fondo[data-ending-style] { opacity: 0; }
@@ -111,3 +111,38 @@ html.admin-dark .glass-strong {
 .buscador[data-starting-style], .buscador[data-ending-style] { opacity: 0; transform: translateY(-8px) scale(0.98); }
 .buscador-fondo { transition: opacity 0.18s ease; }
 .buscador-fondo[data-starting-style], .buscador-fondo[data-ending-style] { opacity: 0; }
+
+/* Hoja que sube desde abajo en el celular (HojaPanel.jsx): filtros y menú del panel. */
+.hoja-panel { transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+.hoja-panel[data-starting-style],
+.hoja-panel[data-ending-style] { transform: translateY(100%); }
+.hoja-panel-fondo { transition: opacity 0.32s ease; }
+.hoja-panel-fondo[data-starting-style],
+.hoja-panel-fondo[data-ending-style] { opacity: 0; }
+/* Dentro de la hoja de filtros, cada filtro ocupa todo el ancho y tiene altura de dedo. */
+.hoja-filtros { display: grid; gap: 0.75rem; }
+.hoja-filtros > select, .hoja-filtros > label, .hoja-filtros > div, .hoja-filtros > button { width: 100%; }
+.hoja-filtros select, .hoja-filtros input { min-height: 3rem; width: 100%; font-size: 1rem; }
+.hoja-filtros > label { display: grid; gap: 0.35rem; }
+@media (prefers-reduced-motion: reduce) {
+  .hoja-panel, .hoja-panel-fondo { transition: none; }
+}
+
+/* Barra inferior del panel (BarraInferiorPanel.jsx). */
+.barra-panel { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+.barra-panel[data-teclado] { transform: translateY(110%); }
+.barra-panel-icono { transition: background-color 0.25s ease, color 0.2s ease, transform 0.15s ease; }
+.barra-panel-pestana { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.barra-panel-pestana:active .barra-panel-icono { transform: scale(0.88); }
+.barra-panel-pestana:focus-visible { outline: none; }
+.barra-panel-pestana:focus-visible .barra-panel-icono { outline: 2px solid #e9a6dd; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .barra-panel { transition: none; } }
+/* Los avisos suben por encima de la barra inferior del panel. */
+@media (max-width: 1023px) {
+  html:has(.barra-panel:not([data-teclado])) .avisos { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
+/* «Cobrar» de Nueva venta en celular: flota justo encima de la barra inferior. */
+@media (max-width: 1023px) {
+  html:has(.barra-panel:not([data-teclado])) .boton-cobrar { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+  html:has(.barra-panel:not([data-teclado])):has(.boton-cobrar) .avisos { bottom: calc(9rem + env(safe-area-inset-bottom)); }
+}

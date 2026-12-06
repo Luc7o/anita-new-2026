@@ -4,7 +4,8 @@ import { flushSync } from "react-dom";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { Dialog } from "@base-ui/react/dialog";
 import { LayoutGroup, motion } from "motion/react";
-import BarraLateral, { IconoPanel } from "./BarraLateral.jsx";
+import BarraLateral from "./BarraLateral.jsx";
+import BarraInferiorPanel from "./BarraInferiorPanel.jsx";
 import BuscadorPanel from "./BuscadorPanel.jsx";
 import { seccionesDelRol, ubicar } from "./secciones.js";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -15,8 +16,9 @@ import { PUEDE_REGISTRAR_VENTA, PUEDE_VER_PEDIDOS, PUEDE_VER_PRODUCTOS } from ".
 
 // Estructura del panel: barra lateral con las 6 secciones (Inicio, Ventas, Catálogo, Inventario,
 // Negocio, Ajustes) y, arriba del contenido, las pestañas de la sección cuando tiene más de una
-// página. En computadora no hay barra superior; en celular y tablet hay una barra mínima con el
-// botón del menú (que abre la barra lateral como hoja) y el buscador.
+// página. En computadora no hay barra superior; en celular y tablet hay una barra mínima con la
+// marca y el buscador, y abajo, donde llega el pulgar, las secciones principales, «Vender» y
+// «Menú» (que abre la barra lateral completa como hoja).
 // Atajos: Ctrl/⌘ + K abre el buscador; Ctrl/⌘ + B colapsa la barra lateral.
 
 export default function AdminLayout() {
@@ -120,11 +122,11 @@ export default function AdminLayout() {
         <BarraLateral {...propsBarra} colapsada={colapsada} onAlternarColapso={alternarColapso} />
       </aside>
 
-      {/* Celular y tablet: la misma barra como hoja que entra por la izquierda. */}
+      {/* Celular y tablet: la misma barra como hoja que entra por la derecha, del lado de «Menú». */}
       <Dialog.Root open={menuMovil} onOpenChange={setMenuMovil}>
         <Dialog.Portal>
           <Dialog.Backdrop className="hoja-menu-fondo fixed inset-0 z-50 bg-black/45 lg:hidden" />
-          <Dialog.Popup className="hoja-menu fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col bg-carbon text-white shadow-2xl outline-none lg:hidden">
+          <Dialog.Popup className="hoja-menu fixed inset-y-0 right-0 z-50 flex w-[min(18rem,85vw)] flex-col bg-carbon pb-[env(safe-area-inset-bottom)] text-white shadow-2xl outline-none lg:hidden">
             <div className="flex h-[calc(var(--admin-header-h)-1px)] min-h-15 shrink-0 items-center justify-between border-b border-white/10 pl-5 pr-3">
               <Dialog.Title className="whitespace-nowrap text-[15px] font-bold tracking-[0.18em]">
                 ANITA <span className="text-[#e9a6dd]">NEW</span> STYLE
@@ -142,16 +144,8 @@ export default function AdminLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Barra superior mínima (celular y tablet). */}
-        <header className="sticky top-0 z-40 flex h-[calc(var(--admin-header-h)-1px)] items-center gap-2 border-b border-white/10 bg-chrome px-2 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setMenuMovil(true)}
-            aria-label="Abrir el menú"
-            className="grid h-11 w-11 place-items-center rounded-[10px] text-white/75 hover:bg-white/10 hover:text-white"
-          >
-            <IconoPanel size={19} />
-          </button>
-          <Link to={rutaAdmin()} className="whitespace-nowrap text-sm font-bold tracking-[0.18em] text-white">
+        <header className="sticky top-0 z-40 flex h-[calc(var(--admin-header-h)-1px+env(safe-area-inset-top))] items-center gap-2 border-b border-white/10 bg-chrome px-2 pt-[env(safe-area-inset-top)] lg:hidden">
+          <Link to={rutaAdmin()} className="whitespace-nowrap pl-2 text-sm font-bold tracking-[0.18em] text-white">
             ANITA <span className="text-[#e9a6dd]">NEW</span> STYLE
           </Link>
           <button
@@ -164,7 +158,7 @@ export default function AdminLayout() {
           </button>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
+        <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-8">
           {seccion && seccion.paginas.length > 1 && (
             <PestanasSeccion seccion={seccion} paginaActiva={pagina?.to} reducir={reducir} />
           )}
@@ -177,6 +171,15 @@ export default function AdminLayout() {
           </Suspense>
         </main>
       </div>
+
+      <BarraInferiorPanel
+        secciones={secciones}
+        seccionActiva={seccion?.id}
+        enVenta={pagina?.to === rutaAdmin("/pedidos/nueva-venta")}
+        puedeVender={PUEDE_REGISTRAR_VENTA.includes(rol)}
+        menuAbierto={menuMovil}
+        onMenu={() => setMenuMovil(true)}
+      />
 
       <BuscadorPanel
         abierto={buscador}
