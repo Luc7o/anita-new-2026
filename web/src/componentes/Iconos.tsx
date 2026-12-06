@@ -157,6 +157,27 @@ export const IconoTikTok = ({ size = 18, ...resto }: Props) => (
 
 // ---- Mi cuenta ----
 
+export const IconoInicio = (p: Props) => (
+  <Icono {...p}>
+    <path d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4V15a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5.5H5A1.5 1.5 0 0 1 3.5 19z" />
+  </Icono>
+);
+
+export const IconoBuscar = (p: Props) => (
+  <Icono {...p}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m20 20-4.2-4.2" />
+  </Icono>
+);
+
+/** Bolsa de compras: el carrito de la cabecera y de la barra inferior. */
+export const IconoBolsa = (p: Props) => (
+  <Icono {...p}>
+    <path d="M5.5 8h13l-1 12.5h-11z" />
+    <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
+  </Icono>
+);
+
 export const IconoUsuario = (p: Props) => (
   <Icono {...p}>
     <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />

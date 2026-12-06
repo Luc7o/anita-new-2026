@@ -5,8 +5,11 @@ import { useEffect, useRef } from "react";
 // Menú desplegable de la barra de filtros: un <details> nativo (funciona sin JavaScript) que
 // además se cierra al hacer clic afuera, con Escape o al abrir otro menú. Al elegir una opción
 // la página cambia de dirección y el menú sigue abierto, así se pueden marcar varias.
-export function Desplegable({ titulo, activos = 0, alinear = "izquierda", children }: {
+// En celular el menú es una hoja que sube desde abajo, con fondo oscuro y botón «Listo».
+export function Desplegable({ titulo, tituloHoja, activos = 0, alinear = "izquierda", children }: {
   titulo: React.ReactNode;
+  /** Título de la hoja en celular, si el del botón no sirve (p. ej. «Ordenar»). */
+  tituloHoja?: string;
   /** Cuántas opciones hay marcadas (se muestra junto al título). */
   activos?: number;
   alinear?: "izquierda" | "derecha";
@@ -44,11 +47,31 @@ export function Desplegable({ titulo, activos = 0, alinear = "izquierda", childr
           <path d="m6 9 6 6 6-6" />
         </svg>
       </summary>
+      {/* Fondo de la hoja en celular: tocarlo la cierra. */}
       <div
-        className={`menu-filtros absolute top-full z-30 mt-2 w-max min-w-52 max-w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-plum/10 bg-ivory p-2 shadow-[0_20px_40px_-20px_rgb(28_26_29/0.35)] ${
-          alinear === "derecha" ? "right-0 origin-top-right" : "left-0 origin-top-left"
+        aria-hidden="true"
+        onClick={() => {
+          if (menu.current) menu.current.open = false;
+        }}
+        className="fondo-filtros fixed inset-0 z-50 bg-carbon/45 sm:hidden"
+      />
+      <div
+        className={`menu-filtros fixed inset-x-0 bottom-0 z-50 max-h-[80dvh] overflow-y-auto overscroll-contain rounded-t-3xl border-t border-plum/10 bg-ivory px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-20px_40px_-20px_rgb(28_26_29/0.4)] sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:z-30 sm:mt-2 sm:max-h-none sm:w-max sm:min-w-52 sm:max-w-[min(20rem,calc(100vw-2rem))] sm:overflow-visible sm:rounded-2xl sm:border sm:p-2 sm:shadow-[0_20px_40px_-20px_rgb(28_26_29/0.35)] ${
+          alinear === "derecha" ? "sm:right-0 sm:origin-top-right" : "sm:left-0 sm:origin-top-left"
         }`}
       >
+        <div className="flex items-center justify-between pb-2 sm:hidden">
+          <span className="pt-1 font-display text-2xl font-bold text-plum">{tituloHoja ?? titulo}</span>
+          <button
+            type="button"
+            onClick={() => {
+              if (menu.current) menu.current.open = false;
+            }}
+            className="min-h-11 rounded-full bg-plum px-5 text-sm font-bold text-ivory active:bg-black"
+          >
+            Listo
+          </button>
+        </div>
         {children}
       </div>
     </details>

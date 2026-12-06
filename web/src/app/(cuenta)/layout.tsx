@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cabecera } from "@/componentes/Cabecera";
 import { Pie } from "@/componentes/Pie";
+import { Atajos } from "@/componentes/movil/Atajos";
 import { ProveedorSesion } from "@/componentes/cuenta/Sesion";
 import { CargandoCuenta, MaquetaCuenta } from "@/componentes/cuenta/MaquetaCuenta";
 
@@ -17,6 +18,7 @@ export default function LayoutCuenta({ children }: { children: React.ReactNode }
         </ProveedorSesion>
       </main>
       <Pie />
+      <Atajos />
     </>
   );
 }

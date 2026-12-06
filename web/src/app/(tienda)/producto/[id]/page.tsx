@@ -6,6 +6,7 @@ import { Comprar } from "@/componentes/Comprar";
 import { BotonFavorito } from "@/componentes/BotonFavorito";
 import { EtiquetaOferta } from "@/componentes/EtiquetaOferta";
 import { TarjetaProducto } from "@/componentes/TarjetaProducto";
+import { GaleriaMovil } from "@/componentes/producto/GaleriaMovil";
 import { GaleriaProducto } from "@/componentes/producto/GaleriaProducto";
 import { obtenerProducto, relacionados, type ProductoDetalle } from "@/lib/catalogo";
 import { soles } from "@/lib/precio";
@@ -84,7 +85,7 @@ export default async function PaginaProducto({ params }: PageProps<"/producto/[i
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(producto)).replace(/</g, "\\u003c") }}
       />
-      <nav aria-label="Ruta" className="mb-6 text-sm text-plum-soft">
+      <nav aria-label="Ruta" className="mb-6 hidden text-sm text-plum-soft sm:block">
         <Link href="/" className="hover:text-berry">Inicio</Link> /{" "}
         <Link href="/tienda" className="hover:text-berry">Tienda</Link>
         {producto.categoria && (
@@ -98,14 +99,20 @@ export default async function PaginaProducto({ params }: PageProps<"/producto/[i
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
-        <GaleriaProducto fotos={fotos} nombre={producto.nombre} />
+        {/* Celular y tablet: fotos que se deslizan con el dedo. Computadora: fundido con miniaturas. */}
+        <div className="lg:hidden">
+          <GaleriaMovil fotos={fotos} nombre={producto.nombre} />
+        </div>
+        <div className="hidden lg:block">
+          <GaleriaProducto fotos={fotos} nombre={producto.nombre} />
+        </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">
           {producto.categoria && (
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-plum-soft">{producto.categoria.nombre}</p>
           )}
           <div className="mt-2 flex items-start justify-between gap-4">
-            <h1 className="font-display text-4xl font-bold leading-tight">{producto.nombre}</h1>
+            <h1 className="font-display text-[2rem] font-bold leading-tight sm:text-4xl">{producto.nombre}</h1>
             <BotonFavorito productoId={producto.id} nombre={producto.nombre} variante="ficha" />
           </div>
           <div className="mt-4 flex items-center gap-4">

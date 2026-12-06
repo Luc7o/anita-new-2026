@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useAvisos, type TipoAviso } from "@/componentes/Avisos";
 import { guardarSesion, pedir, recuperarSesion } from "@/lib/api";
 import { guardarLineas, leerLineas, type Linea } from "@/lib/carritoInvitado";
+import { EVENTO_CARRITO } from "@/lib/eventos";
 
 // Sesión + carrito para /carrito y /checkout.
 // (AuthContext + CarritoContext): sin sesión el carrito vive en el navegador y el
@@ -54,6 +55,11 @@ export function ProveedorCompra({ children }: { children: React.ReactNode }) {
   const [resumen, setResumen] = useState<Resumen>(VACIO);
   const { avisar } = useAvisos();
   const usuarioRef = useRef<Usuario | null>(null);
+
+  // El contador del carrito (barra inferior del celular) se pone al día con lo que dijo el servidor.
+  useEffect(() => {
+    if (listo) dispatchEvent(new CustomEvent(EVENTO_CARRITO, { detail: resumen.total_items }));
+  }, [listo, resumen.total_items]);
   usuarioRef.current = usuario;
   const refrescoEnCurso = useRef<Promise<Resumen> | null>(null);
 

@@ -49,14 +49,11 @@ export function BotonCarrito() {
           e.preventDefault();
           abrir();
         }}
-        className="grid h-10 w-10 place-items-center rounded-xl bg-plum text-ivory hover:bg-black sm:block sm:h-auto sm:w-auto sm:px-4 sm:py-2"
+        className="hidden rounded-xl bg-plum px-4 py-2 text-ivory hover:bg-black sm:block"
       >
-        {/* En celular, solo la bolsa (el texto no cabe junto al logo). */}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-5 w-5 sm:hidden">
-          <path d="M5.5 8h13l-1 12.5h-11z" />
-          <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
-        </svg>
-        <span className="hidden sm:inline">Carrito</span>
+        {/* En celular el carrito está en la barra inferior; este botón igual queda montado
+            porque es el que abre el panel (la barra le avisa con EVENTO_ABRIR_CARRITO). */}
+        Carrito
       </a>
       {estado !== "cerrado" && (
         <PanelCarrito cerrando={estado === "cerrando"} pedirCierre={cerrar} alTerminar={terminar} />

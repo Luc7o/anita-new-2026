@@ -26,7 +26,9 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Anita", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#262523" };
+// viewport-fit=cover: en la app y a pantalla completa el diseño llega hasta los bordes; las
+// barras de arriba y abajo se apartan de la muesca y de la raya de inicio con env(safe-area-*).
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#262523" };
 
 // Modo oscuro elegido con el botón de la tienda (clave anita-tema): se aplica antes
 // de pintar para que no parpadee.

@@ -39,7 +39,7 @@ export function BannerPrivacidad() {
         <section
           role="region"
           aria-labelledby="aviso-privacidad-titulo"
-          className="glass-strong fixed inset-x-3 bottom-3 z-50 rounded-2xl p-4 shadow-glass-lg sm:left-4 sm:right-auto sm:max-w-md"
+          className="aviso-privacidad glass-strong fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 rounded-2xl p-4 shadow-glass-lg sm:left-4 sm:right-auto sm:max-w-md"
         >
           <h2 id="aviso-privacidad-titulo" className="text-base font-semibold text-plum">Tu privacidad y cookies</h2>
           <p className="mt-1 text-xs leading-relaxed text-plum-soft">

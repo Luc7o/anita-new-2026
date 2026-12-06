@@ -418,3 +418,100 @@
 .compacto .campo-texto { min-height: 42px; padding: 0.5rem 0.85rem; }
 .compacto textarea.campo-texto { min-height: 0; }
 .compacto .opcion { min-height: 42px; padding: 0.45rem 0.95rem; }
+
+/* ---------------------------------------------------------------------------------------------
+   Celular como app (también la app de la Play Store): toques sin destello gris, sin el retardo
+   del doble toque y con respuesta al presionar; barra inferior al alcance del pulgar.
+   --------------------------------------------------------------------------------------------- */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, summary, label, [role="button"] { touch-action: manipulation; }
+
+.barra-inferior { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+/* Con el teclado abierto la barra se va: no ocupa el poco espacio que queda sobre el teclado. */
+.barra-inferior[data-teclado] { transform: translateY(110%); }
+.barra-inferior-icono { transition: background-color 0.25s ease, color 0.2s ease, transform 0.15s ease; }
+.barra-inferior-pestana:active .barra-inferior-icono { transform: scale(0.88); }
+.barra-inferior-pestana:focus-visible { outline: none; }
+.barra-inferior-pestana:focus-visible .barra-inferior-icono { outline: 2px solid rgb(var(--c-focus)); outline-offset: 2px; }
+
+/* Los avisos suben por encima de la barra inferior mientras esta se ve. */
+@media (max-width: 639px) {
+  html:has(.barra-inferior:not([data-teclado])) .avisos:not(.panel-carrito .avisos) { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+  html:has(.barra-compra) .avisos:not(.panel-carrito .avisos) { bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+}
+
+/* Hoja que sube desde abajo (HojaMovil.tsx): buscador y filtros del celular. */
+.hoja-movil {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+.hoja-movil::backdrop { background: rgb(28 26 29 / 0); transition: background-color 0.32s ease; }
+.hoja-movil[data-visible="true"]::backdrop { background: rgb(28 26 29 / 0.45); }
+.hoja-movil-panel {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: rgb(var(--c-ivory));
+  color: rgb(var(--c-plum));
+  box-shadow: 0 -20px 40px -20px rgb(28 26 29 / 0.4);
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (min-width: 640px) {
+  .hoja-movil-panel {
+    inset: 5rem 0 auto 0;
+    margin: 0 auto;
+    width: min(32rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 7rem);
+    border-radius: 1.5rem;
+    transform: translateY(-1rem);
+    opacity: 0;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+}
+.hoja-movil[data-visible="true"] .hoja-movil-panel { transform: none; opacity: 1; }
+.hoja-movil-panel[data-arrastrando] { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hoja-movil::backdrop, .hoja-movil-panel, .barra-inferior { transition: none; }
+}
+/* El aviso de cookies también se para encima de la barra inferior. */
+@media (max-width: 639px) {
+  html:has(.barra-inferior) .aviso-privacidad { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+}
+
+/* Filtros de la tienda en celular: el menú es una hoja que sube desde abajo (Desplegable.tsx). */
+.fondo-filtros { display: none; }
+@media (max-width: 639px) {
+  details[open] > .fondo-filtros { display: block; }
+  /* Opciones de filtro con altura de dedo. */
+  .menu-filtros a, .menu-filtros label { min-height: 2.9rem; }
+  .menu-filtros > div { max-height: none; overflow: visible; }
+  /* La fila de filtros cabe en una sola línea y se desliza de lado. */
+  .barra-filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; }
+  .barra-filtros::-webkit-scrollbar { display: none; }
+  .barra-filtros > * { flex-shrink: 0; }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  details[open] > .menu-filtros { animation: hoja-sube 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+  details[open] > .fondo-filtros { animation: fondo-entra 0.32s ease; }
+}
+@keyframes hoja-sube { from { transform: translateY(100%); } }
+@keyframes fondo-entra { from { opacity: 0; } }
+
+/* Ficha de producto en celular: la barra «Agregar al carrito» va fija abajo (Comprar.tsx); el
+   final de la página deja su espacio para que no tape el pie. */
+@media (max-width: 639px) {
+  html:has(.barra-compra) body { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}

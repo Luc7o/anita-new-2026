@@ -170,7 +170,7 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
         </p>
       </header>
 
-      <nav aria-label="Categorías" className="mt-6 flex gap-2 overflow-x-auto pb-2 text-sm">
+      <nav aria-label="Categorías" className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 text-sm [scrollbar-width:none] sm:mx-0 sm:px-0">
         <Link
           href={enlace(f, { categoria: undefined, oferta: false })}
           aria-current={!f.categoria && !f.oferta ? "true" : undefined}
@@ -198,7 +198,7 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
       </nav>
 
       {/* Barra de filtros y orden */}
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-y border-plum/10 py-3">
+      <div className="barra-filtros mt-4 flex flex-wrap items-center gap-2 border-y border-plum/10 py-3">
         <span className="mr-1 text-xs font-bold uppercase tracking-[0.14em] text-plum-soft">Filtrar</span>
 
         {opciones.colores.length > 0 && (
@@ -255,7 +255,7 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
         )}
 
         <div className="ml-auto">
-          <Desplegable titulo={<><span className="hidden text-plum-soft sm:inline">Ordenar:</span> {textoOrden}</>} alinear="derecha">
+          <Desplegable titulo={<><span className="hidden text-plum-soft sm:inline">Ordenar:</span> {textoOrden}</>} alinear="derecha" tituloHoja="Ordenar">
             <div className="grid gap-0.5">
               {ORDENES.map((o) => (
                 <Link

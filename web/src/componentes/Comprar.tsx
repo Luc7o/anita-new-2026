@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { EVENTO_ABRIR_CARRITO, EVENTO_COLOR } from "@/lib/eventos";
+import { useRef, useState } from "react";
+import { EVENTO_ABRIR_CARRITO, EVENTO_CARRITO, EVENTO_COLOR } from "@/lib/eventos";
 import { URL_API } from "@/lib/sitio";
 import { guardarLineas, leerLineas, mismaLinea } from "@/lib/carritoInvitado";
 import { avisar } from "@/componentes/Avisos";
@@ -20,6 +20,8 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
   const [cantidad, setCantidad] = useState(1);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
+  const selectorTalla = useRef<HTMLFieldSetElement>(null);
+  const selectorColor = useRef<HTMLFieldSetElement>(null);
 
   const faltaElegir = (tallas.length > 0 && !talla) || (colores.length > 0 && !color);
   const hayStock = (t: string | null, c: string | null) =>
@@ -29,7 +31,12 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
   async function agregar(irAlCheckout: boolean) {
     setError("");
     if (faltaElegir) {
-      setError(tallas.length && !talla ? "Elige una talla" : "Elige un color");
+      const falta = tallas.length && !talla ? "talla" : "color";
+      setError(falta === "talla" ? "Elige una talla" : "Elige un color");
+      // En celular los botones están abajo y las tallas arriba: se lleva la vista a lo que falta.
+      const destino = falta === "talla" ? selectorTalla.current : selectorColor.current;
+      destino?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      destino?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({ preventScroll: true });
       return;
     }
     setEnviando(true);
@@ -54,6 +61,7 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
         throw new Error(igual ? `Ya tienes ${igual.cantidad} en tu carrito. ${mia.problema}` : mia.problema);
       }
       guardarLineas(candidatas);
+      dispatchEvent(new Event(EVENTO_CARRITO));
       if (irAlCheckout) {
         window.location.href = "/checkout";
         return;
@@ -76,8 +84,8 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
   return (
     <div className="flex flex-col gap-5">
       {tallas.length > 0 && (
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Talla</legend>
+        <fieldset ref={selectorTalla} aria-invalid={error === "Elige una talla" || undefined}>
+          <legend className="mb-2 text-sm font-semibold">Talla{error === "Elige una talla" && <span className="ml-2 font-bold text-peligro">· Elige una</span>}</legend>
           <div className="flex flex-wrap gap-2">
             {tallas.map((t) => (
               <button
@@ -98,8 +106,8 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
       )}
 
       {colores.length > 0 && (
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Color{color ? `: ${color}` : ""}</legend>
+        <fieldset ref={selectorColor} aria-invalid={error === "Elige un color" || undefined}>
+          <legend className="mb-2 text-sm font-semibold">Color{color ? `: ${color}` : ""}{error === "Elige un color" && <span className="ml-2 font-bold text-peligro">· Elige uno</span>}</legend>
           <div className="flex flex-wrap gap-2">
             {colores.map((c) => (
               <button
@@ -134,15 +142,16 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
         </button>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <button type="button" onClick={() => agregar(false)} disabled={enviando} className="btn-primary min-h-13 flex-1 text-base">
+      {/* En celular los dos botones quedan fijos abajo, donde llega el pulgar. */}
+      <div className="barra-compra fixed inset-x-0 bottom-0 z-40 flex flex-row-reverse gap-2 border-t border-plum/10 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:static sm:z-auto sm:flex-row sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <button type="button" onClick={() => agregar(false)} disabled={enviando} className="btn-primary min-h-13 flex-[1.4] whitespace-nowrap px-3! text-[0.8rem]! tracking-[0.06em]! active:scale-[0.98] sm:flex-1 sm:px-[1.375rem]! sm:text-base!">
           {enviando ? "Agregando…" : "Agregar al carrito"}
         </button>
         <button
           type="button"
           onClick={() => agregar(true)}
           disabled={enviando}
-          className="min-h-13 flex-1 rounded-xl border-2 border-plum font-bold transition-colors hover:bg-plum hover:text-ivory disabled:opacity-50"
+          className="min-h-13 flex-1 rounded-xl border-2 border-plum font-bold transition-colors hover:bg-plum hover:text-ivory active:scale-[0.98] disabled:opacity-50"
         >
           Comprar ahora
         </button>
