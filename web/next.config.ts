@@ -11,6 +11,18 @@ const config: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
     formats: ["image/avif", "image/webp"],
   },
+  // /tienda depende de la dirección (filtros, búsqueda, página), así que Next.js la arma en cada
+  // visita. Esta cabecera la guarda en el CDN de Vercel 5 minutos por dirección (y sirve la copia
+  // vieja mientras arma la nueva). Es solo para el CDN de Vercel: el navegador no la ve y Next.js
+  // no la pisa. Las navegaciones internas piden con ?_rsc=..., que es otra dirección en la caché.
+  async headers() {
+    return [
+      {
+        source: "/tienda",
+        headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=300, stale-while-revalidate=3600" }],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: "/admin", destination: PANEL, permanent: false },

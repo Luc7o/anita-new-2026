@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { TarjetaProducto } from "@/componentes/TarjetaProducto";
 import { BarraPrecio } from "@/componentes/tienda/BarraPrecio";
 import { Desplegable } from "@/componentes/tienda/Desplegable";
@@ -28,6 +29,13 @@ type Params = {
   precio_min?: string;
   precio_max?: string;
 };
+
+// Las consultas del catálogo se guardan 5 minutos por combinación de filtros: la página se arma
+// en cada pedido (lee la dirección), pero sin volver a consultar la base. Además, next.config.ts le
+// pone caché de CDN a /tienda, así que la mayoría de visitas ni siquiera llegan aquí.
+const productosEnCache = unstable_cache(listarProductos, ["tienda-productos"], { revalidate: 300, tags: ["catalogo"] });
+const opcionesEnCache = unstable_cache(opcionesFiltros, ["tienda-opciones"], { revalidate: 300, tags: ["catalogo"] });
+const categoriasEnCache = unstable_cache(listarCategorias, ["tienda-categorias"], { revalidate: 300, tags: ["catalogo"] });
 
 const ORDENES: { valor: Orden; texto: string }[] = [
   { valor: "nuevos", texto: "Lo más nuevo" },
@@ -90,7 +98,7 @@ const hayFiltros = (f: Filtros) => f.colores.length + f.tallas.length + f.genero
 
 export async function generateMetadata({ searchParams }: PageProps<"/tienda">): Promise<Metadata> {
   const f = leer((await searchParams) as Params);
-  const categorias = await listarCategorias();
+  const categorias = await categoriasEnCache();
   const cat = categorias.find((c) => c.slug === f.categoria);
   const titulo = f.q ? `Resultados para «${f.q}»` : cat ? cat.nombre : f.oferta ? "Ofertas" : "Tienda";
   return {
@@ -134,9 +142,9 @@ function Opcion({ href, marcado, children }: { href: string; marcado: boolean; c
 export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
   const f = leer((await searchParams) as Params);
   const [{ productos, total, pagina, paginas }, categorias, opciones] = await Promise.all([
-    listarProductos(f),
-    listarCategorias(),
-    opcionesFiltros(f),
+    productosEnCache(f),
+    categoriasEnCache(),
+    opcionesEnCache(f),
   ]);
   const cat = categorias.find((c) => c.slug === f.categoria);
   // Texto del precio elegido: "S/ 40 a S/ 120", "Desde S/ 40" o "Hasta S/ 120".
