@@ -8,6 +8,7 @@ const TEXTO = "¿Consultas? Escríbenos";
 // Al pasar el cursor (o al llegar con el teclado) sale a su izquierda el letrero
 // «¿Consultas? Escríbenos». En celular sube para no tapar la barra de abajo (la de atajos o,
 // en la ficha de producto, la de «Agregar al carrito»). En el pago no aparece.
+// Va por encima de la nieve del tema de Navidad (.nieve, z-index 45) para que ningún copo lo tape.
 export function BotonWhatsAppFlotante({ href }: { href: string }) {
   const ruta = usePathname();
   if (ruta.startsWith("/checkout")) return null;
@@ -19,7 +20,7 @@ export function BotonWhatsAppFlotante({ href }: { href: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${TEXTO} por WhatsApp`}
-      className={`boton-whatsapp group fixed right-4 z-45 h-14 w-14 rounded-full sm:bottom-6 sm:right-6 ${
+      className={`boton-whatsapp group fixed right-4 z-46 h-14 w-14 rounded-full sm:bottom-6 sm:right-6 ${
         enProducto ? "bottom-[calc(6rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5rem+env(safe-area-inset-bottom))]"
       }`}
     >
@@ -30,7 +31,7 @@ export function BotonWhatsAppFlotante({ href }: { href: string }) {
       >
         {TEXTO}
       </span>
-      <span className="grid h-full w-full place-items-center rounded-full bg-[#0f6e57] text-white shadow-lg ring-4 ring-white/10 transition group-hover:scale-105 group-hover:bg-[#0b5a47] group-active:scale-95">
+      <span className="grid h-full w-full place-items-center rounded-full bg-[#0f6e57] text-white shadow-lg transition group-hover:scale-105 group-hover:bg-[#0b5a47] group-active:scale-95">
         <IconoWhatsApp size={28} />
       </span>
     </a>
