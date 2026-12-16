@@ -15,7 +15,8 @@ import { SkeletonFilasAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import { CAJA } from "../../components/admin/Tarjetas.jsx";
 import { IconPackage } from "../../components/Icons.jsx";
 import EtiquetasCodigo from "../../components/admin/EtiquetasCodigo.jsx";
-import { svgCodigo } from "../../utils/codigoBarras.js";
+import { esCodigoTienda, svgCodigo } from "../../utils/codigoBarras.js";
+import EscanerCamara, { hayCamaraEscaner } from "../../components/admin/EscanerCamara.jsx";
 import { ordenarTallas } from "../../utils/tallas.js";
 
 // Catálogo: una fila por producto, con su foto, precio y cuánto queda. Crear y editar van en su
@@ -47,6 +48,8 @@ export default function AdminProductos() {
   const [error, setError] = useState(false);
   const [categorias, setCategorias] = useState([]);
   const turno = useRef(0); // solo vale la última respuesta si se escribe rápido
+  const [camara, setCamara] = useState(false);
+  const [estadoCamara, setEstadoCamara] = useState(null);
 
   // Cambiar un filtro vuelve a la primera página.
   const filtrar = (cambio) => setVista((v) => ({ ...v, pagina: 1, ...cambio }));
@@ -71,11 +74,34 @@ export default function AdminProductos() {
     }
   }, [vista]);
 
+  // Un código de etiqueta de la tienda (escaneado con la cámara, con el lector o escrito en el
+  // buscador) abre directo ese producto.
+  const abrirPorCodigo = useCallback(async (codigo) => {
+    try {
+      const r = await api.adminProductoPorCodigo(codigo);
+      const detalle = [r.talla, r.color].filter(Boolean).join(" · ");
+      setCamara(false);
+      setEstadoCamara(null);
+      setVista((v) => ({ ...v, busqueda: "" }));
+      if (detalle) toast.success(`${r.producto.nombre}: ${detalle} (stock ${r.stock})`);
+      navigate(rutaAdmin(`/productos/${r.producto.id}`));
+    } catch (err) {
+      setEstadoCamara({ texto: err.status === 404 ? `El código ${codigo} no es de ningún producto de la tienda.` : err.message || "No se pudo leer el código.", bien: false });
+      return false;
+    }
+    return true;
+  }, [navigate, toast]);
+
   useEffect(() => {
     ultimaVista = vista;
+    const codigo = vista.busqueda.trim();
+    if (esCodigoTienda(codigo)) {
+      abrirPorCodigo(codigo).then((ok) => { if (!ok) toast.error(`El código ${codigo} no es de ningún producto de la tienda.`); });
+      return undefined;
+    }
     const espera = setTimeout(cargar, vista.busqueda ? 200 : 0);
     return () => clearTimeout(espera);
-  }, [cargar, vista]);
+  }, [cargar, vista, abrirPorCodigo, toast]);
 
   useEffect(() => {
     api.adminCategorias().then(setCategorias).catch(() => {});
@@ -110,17 +136,34 @@ export default function AdminProductos() {
           <h1 className="text-2xl font-extrabold text-plum">Productos</h1>
           <p className="mt-0.5 text-sm text-plum-soft">Lo que vendes: precio, stock y si se ve en la tienda.</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {hayCamaraEscaner() && (
+          <button type="button" onClick={() => { setEstadoCamara(null); setCamara(true); }} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-plum/25 bg-[var(--admin-surface)] px-5 text-sm font-semibold text-plum transition-colors hover:border-plum">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14" /></svg>
+            Escanear
+          </button>
+        )}
         {puedeGestionar && (
           <Link to={rutaAdmin("/productos/nuevo")} className="inline-flex min-h-11 items-center rounded-full bg-plum px-6 text-sm font-semibold text-ivory transition-colors hover:bg-plum/85">
             Nuevo producto
           </Link>
         )}
+        </div>
       </div>
+      {camara && (
+        <EscanerCamara
+          continuo
+          onClose={() => setCamara(false)}
+          alLeer={abrirPorCodigo}
+          estado={estadoCamara}
+          ayuda="Pon el código de la etiqueta dentro del recuadro y se abre ese producto."
+        />
+      )}
 
       <BarraFiltros
         busqueda={vista.busqueda}
         onBusqueda={(v) => filtrar({ busqueda: v })}
-        placeholder="Buscar por nombre o SKU"
+        placeholder="Buscar por nombre, SKU o código de barras"
         hayFiltros={hayFiltros}
         onLimpiar={() => setVista(SIN_FILTROS)}
       >

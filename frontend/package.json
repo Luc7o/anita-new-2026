@@ -18,6 +18,7 @@
     "@fontsource/bodoni-moda": "^5.3.0",
     "@fontsource/manrope": "^5.3.0",
     "@fontsource/spline-sans-mono": "^5.3.0",
+    "barcode-detector": "3.2.6",
     "motion": "^14.14.0",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
