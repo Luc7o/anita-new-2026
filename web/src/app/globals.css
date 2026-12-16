@@ -81,7 +81,7 @@
   inset: -1px;
   border-radius: inherit;
   padding: 2px;
-  background: conic-gradient(from var(--angulo-luz), transparent 0 52%, rgb(165 54 148 / 0.95) 76%, #fff 86%, transparent 95%);
+  background: conic-gradient(from var(--angulo-luz), transparent 0 52%, rgb(var(--c-berry) / 0.95) 76%, #fff 86%, transparent 95%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -95,12 +95,12 @@
   opacity: 1;
   animation: girar-luz 0.9s linear var(--retraso, 0ms) infinite;
 }
-.casillas[data-fase="verificando"] .casilla-codigo { border-color: rgb(165 54 148 / 0.35); }
+.casillas[data-fase="verificando"] .casilla-codigo { border-color: rgb(var(--c-berry) / 0.35); }
 /* Al juntarse: los dígitos se apagan y las casillas se apilan con borde encendido. */
 .casillas[data-fase="juntando"] .casilla-codigo {
   color: transparent;
-  border-color: rgb(165 54 148 / 0.8);
-  box-shadow: 0 0 14px -2px rgb(165 54 148 / 0.5);
+  border-color: rgb(var(--c-berry) / 0.8);
+  box-shadow: 0 0 14px -2px rgb(var(--c-berry) / 0.5);
   background: rgb(var(--c-ivory));
 }
 
@@ -120,7 +120,7 @@
   .casilla-verificada { animation: verde-aparece 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
   .trazo-check { stroke-dashoffset: 24; animation: dibujar-check 0.45s ease-out 0.2s forwards; }
 }
-@keyframes verde-aparece { from { transform: scale(0.85); border-color: rgb(165 54 148 / 0.8); box-shadow: none; } }
+@keyframes verde-aparece { from { transform: scale(0.85); border-color: rgb(var(--c-berry) / 0.8); box-shadow: none; } }
 @keyframes dibujar-check { to { stroke-dashoffset: 0; } }
 
 .casilla-codigo {
@@ -141,7 +141,7 @@
 .casilla-codigo:focus {
   outline: none;
   border-color: var(--color-berry);
-  box-shadow: 0 0 0 4px rgb(165 54 148 / 0.16), 0 8px 22px -10px rgb(165 54 148 / 0.55);
+  box-shadow: 0 0 0 4px rgb(var(--c-berry) / 0.16), 0 8px 22px -10px rgb(var(--c-berry) / 0.55);
   transform: translateY(-2px);
 }
 .casillas-error .casilla-codigo { border-color: rgb(var(--c-peligro)); }
@@ -343,7 +343,7 @@
     background: var(--color-berry);
     animation: chispa 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
-  .chispas > span:nth-child(even) { width: 4px; height: 4px; background: #e9a6dd; }
+  .chispas > span:nth-child(even) { width: 4px; height: 4px; background: var(--color-berry-light); }
 }
 .chispas { display: none; }
 @media (prefers-reduced-motion: no-preference) { .chispas { display: block; } }
@@ -547,6 +547,7 @@ html.tema-navidad {
   --color-berry-dark: #9e1f29;
   --color-berry-light: #ff8f97;
   --c-berry: 200 48 59;
+  --c-berry-light: 255 143 151;
   --c-acento: 158 31 41;
   --c-focus: 200 48 59;
   --c-lilac: 251 231 232;
@@ -558,6 +559,7 @@ html.tema-navidad.dark:not(.admin-mode) {
   --c-acento: 255 143 151;
   --c-focus: 255 143 151;
 }
+html.tema-navidad .bg-chrome { --c-focus: 255 143 151; }
 html.tema-navidad.dark:not(.admin-mode) ::selection { background: rgba(255, 143, 151, 0.3); }
 
 /* Copos de nieve (componentes/temporada/Nieve.tsx): cada copo cae de arriba abajo y su copo
