@@ -317,6 +317,7 @@ export default function AdminConfiguracion() {
                 <Desplegable id="cfg-tema-tipo" value={tema.tema} onChange={(e) => setTema({ ...tema, tema: e.target.value })} className={claseInput}>
                   <option value="ninguno">Ninguno (la tienda de siempre)</option>
                   <option value="navidad">Navidad · Noche roja con nieve</option>
+                  <option value="ano_nuevo">Año Nuevo · Medianoche dorada con confeti</option>
                 </Desplegable>
               </div>
               <Campo id="cfg-tema-hasta" etiqueta="Hasta (incluido)" type="date" value={tema.hasta}
@@ -326,12 +327,16 @@ export default function AdminConfiguracion() {
             {tema.tema !== "ninguno" && (
               <>
                 <Campo id="cfg-tema-franja" etiqueta="Texto de la franja de arriba" maxLength={160}
-                  placeholder="Feliz Navidad ✦ Ofertas de temporada en Anita New Style"
+                  placeholder={tema.tema === "ano_nuevo"
+                    ? "Feliz Año Nuevo ✦ Brilla en el nuevo año con Anita New Style"
+                    : "Feliz Navidad ✦ Ofertas de temporada en Anita New Style"}
                   value={tema.franja} onChange={(e) => setTema({ ...tema, franja: e.target.value })}
                   ayuda="Vacío: se usa el texto de ejemplo." />
                 <label className="flex items-center gap-2.5 text-sm text-plum">
                   <input type="checkbox" checked={tema.nieve} onChange={(e) => setTema({ ...tema, nieve: e.target.checked })} className="h-4 w-4 accent-[#a53694]" />
-                  Copos de nieve cayendo (cada cliente puede quitarlos)
+                  {tema.tema === "ano_nuevo"
+                    ? "Confeti dorado cayendo (cada cliente puede quitarlo)"
+                    : "Copos de nieve cayendo (cada cliente puede quitarlos)"}
                 </label>
               </>
             )}

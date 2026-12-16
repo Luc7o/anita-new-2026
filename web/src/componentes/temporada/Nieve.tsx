@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-// Copos de nieve que caen despacio sobre la tienda (tema de Navidad). Son solo CSS: cada copo
-// cae con su propia velocidad, tamaño y vaivén. No tapan nada (no reciben clics), no se dibujan
-// para quien pidió «reducir movimiento», en celular caen la mitad, y la persona puede apagarlos
-// con el botón de la franja (se recuerda en este navegador).
+// Lo que cae despacio sobre la tienda con un tema de temporada: copos de nieve en Navidad o
+// confeti dorado en Año Nuevo (tipo). Son solo CSS: cada pieza cae con su propia velocidad,
+// tamaño y vaivén. No tapan nada (no reciben clics), no se dibujan para quien pidió «reducir
+// movimiento», en celular caen la mitad, y la persona puede apagarlos con el botón de la franja
+// (se recuerda en este navegador, igual para los dos temas).
+
+export type TipoEfecto = "nieve" | "confeti";
 
 export const CLAVE_NIEVE = "anita-nieve";
 export const EVENTO_NIEVE = "anita:nieve";
@@ -28,7 +31,7 @@ const COPOS = Array.from({ length: 40 }, () => ({
   opacidad: 0.55 + azar() * 0.4,
 }));
 
-export function Nieve() {
+export function Nieve({ tipo = "nieve" }: { tipo?: TipoEfecto }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -50,7 +53,7 @@ export function Nieve() {
       {COPOS.map((c, i) => (
         <span
           key={i}
-          className="copo"
+          className={tipo === "confeti" ? "copo confeti" : "copo"}
           style={
             {
               left: `${c.izquierda}%`,
@@ -62,7 +65,14 @@ export function Nieve() {
             } as React.CSSProperties
           }
         >
-          <span>❄&#xFE0E;</span>
+          {/* Confeti: un papelito (rectángulo, tira o punto, según el número) dibujado con CSS. */}
+          {tipo === "confeti" ? (
+            <span>
+              <span className={`papel papel-${i % 3}`} />
+            </span>
+          ) : (
+            <span>❄&#xFE0E;</span>
+          )}
         </span>
       ))}
     </div>

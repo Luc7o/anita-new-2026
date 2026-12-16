@@ -576,6 +576,32 @@ html.tema-navidad.dark:not(.admin-mode) {
 html.tema-navidad .bg-chrome { --c-focus: 255 143 151; }
 html.tema-navidad.dark:not(.admin-mode) ::selection { background: rgba(255, 143, 151, 0.3); }
 
+/* ── Tema de temporada «Medianoche dorada» (Año Nuevo) ───────────────────────────────────
+   Clase tema-ano-nuevo (la pone app/layout.tsx). El dorado reemplaza al magenta: en botones va
+   un dorado viejo (#9a7015, con letras blancas legibles) y en textos sobre fondo oscuro un
+   dorado claro. En oscuro, el fondo es negro con un toque azul de medianoche. */
+html.tema-ano-nuevo {
+  --color-berry: #9a7015;
+  --color-berry-dark: #7a5810;
+  --color-berry-light: #e2b84f;
+  --c-berry: 154 112 21;
+  --c-berry-light: 226 184 79;
+  --c-acento: 122 88 16;
+  --c-focus: 154 112 21;
+  --c-lilac: 249 240 218;
+}
+html.tema-ano-nuevo.dark:not(.admin-mode) {
+  --c-ivory: 21 19 27;
+  --c-chrome: 21 19 27;
+  --c-lilac: 58 47 22;
+  --c-acento: 226 184 79;
+  --c-focus: 226 184 79;
+}
+html.tema-ano-nuevo .bg-chrome { --c-focus: 226 184 79; }
+html.tema-ano-nuevo.dark:not(.admin-mode) ::selection { background: rgba(226, 184, 79, 0.3); }
+/* «NEW» del logo de texto en dorado claro sobre el fondo oscuro (el dorado viejo se apagaría). */
+html.tema-ano-nuevo.dark .logo-new { color: #e2b84f; }
+
 /* Copos de nieve (componentes/temporada/Nieve.tsx): cada copo cae de arriba abajo y su copo
    interior se mece a los lados. Encima de todo, pero sin recibir clics. */
 .nieve {
@@ -608,6 +634,28 @@ html.tema-navidad.dark:not(.admin-mode) ::selection { background: rgba(255, 143,
 /* En modo claro el blanco no se ve sobre el fondo blanco: copos grises y uno de cada tres rojo. */
 html:not(.dark) .copo { color: #a9b2bd; text-shadow: none; }
 html:not(.dark) .copo:nth-child(3n + 1) { color: #c8303b; }
+/* Confeti de Año Nuevo: papelitos dorados, champán y blancos que caen girando. Usan el mismo
+   recorrido que los copos (.copo); cada papelito además da vueltas sobre sí mismo. */
+.copo.confeti { color: #e2b84f; text-shadow: none; }
+.copo.confeti:nth-child(3n + 1) { color: #f3ead7; }
+.copo.confeti:nth-child(4n + 2) { color: #c99a2e; }
+.papel {
+  display: block;
+  width: 0.55em;
+  height: 0.9em;
+  border-radius: 1px;
+  background: currentColor;
+  animation: papel-girar calc(var(--duracion) / 6) linear var(--retraso) infinite;
+}
+.papel-1 { width: 0.35em; height: 1.1em; }
+.papel-2 { width: 0.5em; height: 0.5em; border-radius: 50%; }
+@keyframes papel-girar {
+  from { transform: rotateY(0deg) rotateX(0deg); }
+  to { transform: rotateY(360deg) rotateX(180deg); }
+}
+/* En claro, el confeti champán no se ve sobre blanco: dorado viejo y dorado. */
+html:not(.dark) .copo.confeti { color: #c99a2e; }
+html:not(.dark) .copo.confeti:nth-child(3n + 1) { color: #9a7015; }
 /* En celular, la mitad de copos. */
 @media (max-width: 639px) {
   .copo:nth-child(2n) { display: none; }
@@ -631,6 +679,27 @@ html.tema-navidad .logo-e::before {
   transform: rotate(-14deg);
   pointer-events: none;
   background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M6 27C9 13 19 4 30 5c6 1 8 8 5 13-3-4-9-4-12 9z' fill='%23c8303b'/%3E%3Cpath d='M13 12c4-4 9-6 14-6' stroke='%23e0525c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Crect x='2.5' y='24.5' width='25' height='8' rx='4' fill='%23fff' stroke='%23d9d2d2'/%3E%3Ccircle cx='35' cy='19' r='4.2' fill='%23fff' stroke='%23d9d2d2'/%3E%3C/svg%3E");
+}
+
+/* Destello dorado de cuatro puntas sobre la E de «STYLE», solo con el tema de Año Nuevo: late
+   despacio (para quien no pidió reducir movimiento). */
+html.tema-ano-nuevo .logo-e::before {
+  content: "";
+  position: absolute;
+  right: -0.42em;
+  top: -0.5em;
+  width: 0.7em;
+  height: 0.7em;
+  pointer-events: none;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0c.8 5.6 3.6 8.6 10 10-6.4 1.4-9.2 4.4-10 10-.8-5.6-3.6-8.6-10-10C6.4 8.6 9.2 5.6 10 0z' fill='%23e2b84f'/%3E%3C/svg%3E");
+}
+html.tema-ano-nuevo:not(.dark) .logo-e::before { filter: brightness(0.8) saturate(1.2); }
+@media (prefers-reduced-motion: no-preference) {
+  html.tema-ano-nuevo .logo-e::before { animation: destello 2.4s ease-in-out infinite; }
+}
+@keyframes destello {
+  0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.7; }
+  50% { transform: scale(1.1) rotate(45deg); opacity: 1; }
 }
 
 /* Duende navideño (componentes/temporada/Duende.tsx). La posición, la física y el estado los
@@ -683,6 +752,33 @@ html.tema-navidad .logo-e::before {
 .duende[data-estado="agarrado"] .duende-pierna { animation: duende-pataleo 0.16s ease-in-out infinite alternate; }
 .duende[data-estado] .duende-pierna-atras { animation-direction: alternate-reverse; }
 .duende[data-estado="mareado"] .duende-cuerpo { animation: duende-tambaleo 0.5s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+/* Relojito de medianoche (Año Nuevo): mismo motor que el duende, dibujado en SVG
+   (componentes/temporada/RelojDibujo.tsx). Más ancho y bajito; una carita por data-cara; las
+   patitas giran desde la cadera y las campanitas tiemblan cuando suena (data-sonando). */
+.duende-reloj .duende-cuerpo { width: 64px; height: 80px; }
+@media (max-width: 1023px) {
+  .duende-reloj .duende-cuerpo { width: 50px; height: 62px; }
+}
+.reloj-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.duende-reloj .duende-pierna { transform-box: fill-box; transform-origin: 50% 0; }
+.reloj-cara { opacity: 0; }
+.duende[data-cara="normal"] .reloj-cara-normal,
+.duende[data-cara="sorpresa"] .reloj-cara-sorpresa,
+.duende[data-cara="mareado"] .reloj-cara-mareado,
+.duende[data-cara="enojado"] .reloj-cara-enojado,
+.duende[data-cara="feliz"] .reloj-cara-feliz { opacity: 1; }
+.reloj-campanas { transform-box: fill-box; transform-origin: 50% 100%; }
+.duende-reloj[data-sonando] .reloj-campanas { animation: reloj-campanas 0.07s linear infinite alternate; }
+.duende-reloj[data-sonando] .duende-cuerpo { animation: reloj-temblor 0.09s linear infinite alternate; }
+@keyframes reloj-campanas {
+  from { transform: rotate(-9deg) translateY(-1px); }
+  to { transform: rotate(9deg) translateY(0); }
+}
+@keyframes reloj-temblor {
+  from { transform: translateX(-1.5px); }
+  to { transform: translateX(1.5px); }
+}
+
 .duende-globo {
   position: absolute;
   bottom: calc(100% + 4px);

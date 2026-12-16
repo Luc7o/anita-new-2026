@@ -13,7 +13,7 @@ export function Cabecera() {
     <header className="sticky top-0 z-40 border-b border-plum/10 bg-ivory/90 pt-[env(safe-area-inset-top)] backdrop-blur">
       <nav aria-label="Principal" className="relative mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:justify-center sm:gap-8">
         <Link href="/" className="whitespace-nowrap font-display text-[1.05rem] font-bold tracking-normal text-plum sm:text-xl sm:tracking-wide" aria-label="Anita New Style, ir al inicio">
-          ANITA <span className="text-berry">NEW</span> STYL<span className="logo-e">E</span>
+          ANITA <span className="logo-new text-berry">NEW</span> STYL<span className="logo-e">E</span>
         </Link>
         <form action="/tienda" role="search" className="relative hidden w-full max-w-xl flex-1 sm:block">
           <label htmlFor="buscar" className="sr-only">Buscar en la tienda</label>

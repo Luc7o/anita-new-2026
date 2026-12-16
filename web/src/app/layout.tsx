@@ -16,7 +16,7 @@ import { RegistroApp } from "@/componentes/InstalarApp";
 import { DESCRIPCION, MARCA, URL_TIENDA } from "@/lib/sitio";
 import { Nieve } from "@/componentes/temporada/Nieve";
 import { Duende } from "@/componentes/temporada/Duende";
-import { temaActivo } from "@/lib/temaTemporada";
+import { clasesTema, temaActivo } from "@/lib/temaTemporada";
 
 export const metadata: Metadata = {
   metadataBase: new URL(URL_TIENDA),
@@ -34,16 +34,17 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#262523" };
 
 // Modo oscuro elegido con el botón de la tienda (clave anita-tema): se aplica antes
-// de pintar para que no parpadee. Con el tema de Navidad (clase tema-navidad, que pone el
-// servidor), quien no eligió nada entra en oscuro («Noche roja»).
-const temaAntesDePintar = `(function(){try{var r=document.documentElement;var t=localStorage.getItem("anita-tema");var o=t==="dark"||(!t&&r.classList.contains("tema-navidad"))||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);if(o)r.classList.add("dark")}catch(e){}})()`;
+// de pintar para que no parpadee. Con un tema de temporada (clase tema-temporada, que pone el
+// servidor: «Noche roja» de Navidad o «Medianoche dorada» de Año Nuevo), quien no eligió nada
+// entra en oscuro.
+const temaAntesDePintar = `(function(){try{var r=document.documentElement;var t=localStorage.getItem("anita-tema");var o=t==="dark"||(!t&&r.classList.contains("tema-temporada"))||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);if(o)r.classList.add("dark")}catch(e){}})()`;
 
 // El tema de temporada va aquí, en la raíz, y no en cada grupo de páginas: así sigue puesto al
 // pasar de la tienda a Mi cuenta o a Ingresar, y no se pierde al volver sin recargar.
 export default async function Raiz({ children }: { children: React.ReactNode }) {
   const tema = await temaActivo();
   return (
-    <html lang="es" className={tema ? "tema-navidad" : undefined} suppressHydrationWarning>
+    <html lang="es" className={clasesTema(tema)} suppressHydrationWarning>
       <head>
         <ScriptEnLinea codigo={temaAntesDePintar} />
       </head>
@@ -56,8 +57,8 @@ export default async function Raiz({ children }: { children: React.ReactNode }) 
         <BannerPrivacidad />
         <AvisoAlCargar />
         <RegistroApp />
-        {tema?.nieve && <Nieve />}
-        {tema && <Duende />}
+        {tema?.nieve && <Nieve tipo={tema.tema === "ano_nuevo" ? "confeti" : "nieve"} />}
+        {tema && <Duende personaje={tema.tema === "ano_nuevo" ? "reloj" : "duende"} />}
       </body>
     </html>
   );

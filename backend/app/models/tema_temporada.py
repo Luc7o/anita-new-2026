@@ -4,10 +4,11 @@ from app.extensions import db
 
 class TemaTemporada(db.Model):
     """Tema de temporada de la tienda (registro único, id = 1; migración 010). Lo edita el
-    admin en Configuración y la tienda lo lee para ponerse, por ejemplo, navideña."""
+    admin en Configuración y la tienda lo lee para ponerse, por ejemplo, navideña.
+    «nieve» es el efecto que cae: copos en Navidad, confeti dorado en Año Nuevo."""
     __tablename__ = "tema_temporada"
 
-    TEMAS = ("ninguno", "navidad")
+    TEMAS = ("ninguno", "navidad", "ano_nuevo")  # ano_nuevo: migración 011
 
     id = db.Column(db.Integer, primary_key=True, default=1)
     tema = db.Column(db.String(20), nullable=False, default="ninguno")
