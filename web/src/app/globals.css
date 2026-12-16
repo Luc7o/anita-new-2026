@@ -633,37 +633,59 @@ html.tema-navidad .logo-e::before {
   background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M6 27C9 13 19 4 30 5c6 1 8 8 5 13-3-4-9-4-12 9z' fill='%23c8303b'/%3E%3Cpath d='M13 12c4-4 9-6 14-6' stroke='%23e0525c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Crect x='2.5' y='24.5' width='25' height='8' rx='4' fill='%23fff' stroke='%23d9d2d2'/%3E%3Ccircle cx='35' cy='19' r='4.2' fill='%23fff' stroke='%23d9d2d2'/%3E%3C/svg%3E");
 }
 
-/* Duende navideño (componentes/temporada/Duende.tsx). .duende cruza la pantalla (ida, pausa
-   fuera de la vista, vuelta y otra pausa: 48 s por vuelta completa); .duende-giro lo voltea
-   según el sentido; el cuerpo da saltitos y las piernas se alternan al caminar. */
+/* Duende navideño (componentes/temporada/Duende.tsx). La posición, la física y el estado los
+   maneja el componente con JS; aquí solo van el aspecto y las animaciones de cada estado
+   (data-estado) y de cada cara (data-cara). */
 .duende {
   position: fixed;
   left: 0;
   bottom: calc(env(safe-area-inset-bottom) + 0.25rem);
   z-index: 44;
-  pointer-events: none;
-  animation: duende-cruzar 48s linear infinite;
+  transform: translate3d(-90px, 0, 0);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
 }
+.duende[data-estado="agarrado"] { cursor: grabbing; }
 @media (max-width: 1023px) {
   /* En celular pasa por encima de la barra de atajos de abajo, y algo más chico. */
   .duende { bottom: calc(env(safe-area-inset-bottom) + 4.25rem); }
   .duende svg { width: 48px; height: 66px; }
 }
-.duende-giro { animation: duende-voltear 48s steps(1) infinite; }
-.duende-cuerpo { display: block; overflow: visible; animation: duende-saltito 0.45s ease-in-out infinite alternate; }
-.duende-pierna { transform-box: fill-box; transform-origin: 50% 0; animation: duende-paso 0.45s ease-in-out infinite alternate; }
-.duende-pierna-b { animation-direction: alternate-reverse; }
-@keyframes duende-cruzar {
-  0% { transform: translateX(-90px); }
-  40% { transform: translateX(calc(100vw + 20px)); }
-  50% { transform: translateX(calc(100vw + 20px)); }
-  90% { transform: translateX(-90px); }
-  100% { transform: translateX(-90px); }
+.duende-giro { transform-origin: 50% 55%; }
+.duende-cuerpo { display: block; overflow: visible; }
+.duende-pierna { transform-box: fill-box; transform-origin: 50% 0; }
+.duende[data-estado="camina"] .duende-cuerpo { animation: duende-saltito 0.45s ease-in-out infinite alternate; }
+.duende[data-estado="camina"] .duende-pierna { animation: duende-paso 0.45s ease-in-out infinite alternate; }
+.duende[data-estado="corre"] .duende-cuerpo { animation: duende-saltito 0.18s ease-in-out infinite alternate; }
+.duende[data-estado="corre"] .duende-pierna { animation: duende-paso 0.18s ease-in-out infinite alternate; }
+.duende[data-estado="agarrado"] .duende-pierna { animation: duende-pataleo 0.16s ease-in-out infinite alternate; }
+.duende[data-estado="mareado"] .duende-cuerpo { animation: duende-tambaleo 0.5s ease-in-out infinite alternate; }
+.duende[data-estado] .duende-pierna-b { animation-direction: alternate-reverse; }
+.duende-cara > g { display: none; }
+.duende[data-cara="normal"] .cara-normal,
+.duende[data-cara="sorpresa"] .cara-sorpresa,
+.duende[data-cara="mareado"] .cara-mareado,
+.duende[data-cara="enojado"] .cara-enojado { display: inline; }
+.duende-globo {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  padding: 4px 9px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1c1a1d;
+  font: 600 12px/1.25 system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(0.8);
+  transition: opacity 0.15s, transform 0.15s;
 }
-@keyframes duende-voltear {
-  0% { transform: none; }
-  45% { transform: scaleX(-1); }
-}
+.duende-globo.visible { opacity: 1; transform: translate(-50%, 0) scale(1); }
 @keyframes duende-saltito {
   from { transform: translateY(0); }
   to { transform: translateY(-3px); }
@@ -671,6 +693,14 @@ html.tema-navidad .logo-e::before {
 @keyframes duende-paso {
   from { transform: rotate(-22deg); }
   to { transform: rotate(22deg); }
+}
+@keyframes duende-pataleo {
+  from { transform: rotate(-35deg); }
+  to { transform: rotate(35deg); }
+}
+@keyframes duende-tambaleo {
+  from { transform: rotate(-8deg); }
+  to { transform: rotate(8deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .duende { display: none; }
