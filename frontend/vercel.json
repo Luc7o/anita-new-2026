@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|robots\\.txt$).*)",
+      "source": "/((?!assets/|robots\\.txt$|\\.well-known/).*)",
       "destination": "/index.html"
     }
   ],
@@ -30,6 +30,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
         }
       ]
     }

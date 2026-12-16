@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anita Panel</string>
+    <string name="url_panel">https://admin.anita-new-style.xyz/</string>
+    <string name="asset_statements" translatable="false">
+        [{ \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+           \"target\": { \"namespace\": \"web\", \"site\": \"https://admin.anita-new-style.xyz\" } }]
+    </string>
+</resources>

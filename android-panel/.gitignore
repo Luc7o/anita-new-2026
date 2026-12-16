@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+# La llave de firma está en android/firma (la misma de la tienda) y nunca se sube
+firma/
