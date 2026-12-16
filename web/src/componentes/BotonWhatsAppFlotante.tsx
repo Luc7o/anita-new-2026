@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { IconoWhatsApp } from "./Iconos";
+import { IconoWhatsAppLogo } from "./Iconos";
 
 const TEXTO = "¿Consultas? Escríbenos";
 
@@ -32,7 +32,7 @@ export function BotonWhatsAppFlotante({ href }: { href: string }) {
         {TEXTO}
       </span>
       <span className="grid h-full w-full place-items-center rounded-full bg-[#0f6e57] text-white shadow-lg transition group-hover:scale-105 group-hover:bg-[#0b5a47] group-active:scale-95">
-        <IconoWhatsApp size={28} />
+        <IconoWhatsAppLogo size={30} />
       </span>
     </a>
   );
