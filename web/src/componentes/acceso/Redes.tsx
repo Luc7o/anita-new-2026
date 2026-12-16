@@ -10,7 +10,7 @@ function linkWhatsApp(numero: string | null) {
 }
 
 // Redes de la tienda, desde Configuración (si un dato está vacío, ese ícono no sale).
-export async function Redes() {
+export async function Redes({ className = "mt-6" }: { className?: string } = {}) {
   const [c] = await db
     .select({
       whatsapp: configuracionTienda.whatsapp,
@@ -28,15 +28,15 @@ export async function Redes() {
     [c.tiktok, "TikTok", IconoTikTok],
     [linkWhatsApp(c.whatsapp), "WhatsApp", IconoWhatsApp],
   ] as const;
+  const conEnlace = enlaces.filter(([href]) => href?.trim());
+  if (conEnlace.length === 0) return null;
   return (
-    <div className="mt-6 flex items-center gap-4">
-      {enlaces.map(([href, nombre, Icono]) =>
-        href ? (
-          <a key={nombre} href={href} target="_blank" rel="noopener noreferrer" aria-label={nombre} className={clase}>
-            <Icono />
-          </a>
-        ) : null
-      )}
+    <div className={`${className} flex items-center gap-4`}>
+      {conEnlace.map(([href, nombre, Icono]) => (
+        <a key={nombre} href={href!.trim()} target="_blank" rel="noopener noreferrer" aria-label={nombre} className={clase}>
+          <Icono />
+        </a>
+      ))}
     </div>
   );
 }

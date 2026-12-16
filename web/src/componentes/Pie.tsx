@@ -1,5 +1,6 @@
 import { BotonPreferencias } from "./BotonPreferencias";
 import { InstalarApp } from "./InstalarApp";
+import { Redes } from "./acceso/Redes";
 
 const ENLACES = [
   ["Formas de pago", "/formas-de-pago"],
@@ -22,6 +23,8 @@ export function Pie() {
           <a href="/libro-reclamaciones" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4 hover:text-berry">
             Libro de Reclamaciones Virtual
           </a>
+          {/* Solo salen las redes que tienen enlace en Configuración. */}
+          <Redes className="mt-5" />
         </div>
         <ul className="grid gap-2 text-sm">
           {ENLACES.map(([texto, ruta]) => (
