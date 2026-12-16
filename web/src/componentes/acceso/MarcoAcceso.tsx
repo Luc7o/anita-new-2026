@@ -56,7 +56,7 @@ export function MarcoAcceso({ titulo, panel, panelDoble, pie, panelIzquierda = f
       </Link>
 
       <Link href="/" aria-label="Anita New Style, ir al inicio" className="mb-7 whitespace-nowrap font-display md:mb-5 md:mt-3 bajo:md:mt-0 bajo:md:mb-3 text-xl font-bold tracking-wide text-plum sm:text-2xl">
-        ANITA <span className="text-berry">NEW</span> STYLE
+        ANITA <span className="text-berry">NEW</span> STYL<span className="logo-e">E</span>
       </Link>
 
       <h1 className="sr-only">{titulo}</h1>
