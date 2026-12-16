@@ -21,7 +21,7 @@ export default async function FAQ() {
             </div>
             <div className="rounded-xl border border-plum/10 bg-white/50 p-5 shadow-xs">
               <h3 className="font-semibold text-plum">¿Cuánto tiempo tarda el envío?</h3>
-              <p className="mt-1 text-sm text-plum-soft">El delivery es solo en Huancayo y tarda de 3 a 5 días hábiles. También puedes recoger tu pedido sin costo en nuestra tienda de Huancayo.</p>
+              <p className="mt-1 text-sm text-plum-soft">El delivery es solo en Huancayo y tarda de 1 a 2 días hábiles. También puedes recoger tu pedido sin costo en nuestra tienda de Huancayo.</p>
             </div>
             <div className="rounded-xl border border-plum/10 bg-white/50 p-5 shadow-xs">
               <h3 className="font-semibold text-plum">¿Puedo cambiar o devolver un producto?</h3>

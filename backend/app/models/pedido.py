@@ -101,6 +101,10 @@ class Pedido(db.Model):
     # Código de 6 dígitos para retirar el pedido en tienda. Se genera cuando el
     # pedido pasa a "listo_recojo" y solo lo ve el cliente (nunca el admin).
     codigo_recojo = db.Column(db.String(6), nullable=True)
+    # Recojo: en qué sede (None = la sede principal) y el texto del lugar tal como era al
+    # comprar, para que el pedido lo siga mostrando aunque la sede cambie (migración 009).
+    sede_id = db.Column(db.Integer, db.ForeignKey("sedes.id", ondelete="SET NULL"), nullable=True)
+    recojo_lugar = db.Column(db.String(300), nullable=True)
 
     # Solo referencia visual — NUNCA se guarda número completo ni CVV
 
@@ -211,7 +215,7 @@ class Pedido(db.Model):
         """
         if self.tipo_entrega == "recojo":
             return None
-        return "3 a 5 días hábiles"
+        return "1 a 2 días hábiles"
 
     def to_dict(self, con_detalles=True, incluir_codigo=False):
         data = {
@@ -249,6 +253,8 @@ class Pedido(db.Model):
             "motivo_cancelacion": self.motivo_cancelacion,
             "distrito_id": self.distrito_id,
             "requiere_codigo_recojo": self.es_recojo_online,
+            "sede_id": self.sede_id,
+            "recojo_lugar": self.recojo_lugar,
         }
         # El código solo viaja hacia el CLIENTE (incluir_codigo=True) y solo
         # mientras espera en tienda. El admin nunca lo recibe: tiene que
