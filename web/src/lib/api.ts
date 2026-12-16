@@ -12,6 +12,10 @@ import { obtenerSesionAnalitica } from "./consentimiento";
 const CLAVE_CSRF = "ans_csrf_refresh";
 let accessToken: string | null = null;
 let refrescoEnCurso: Promise<string> | null = null;
+// La API ya dijo que esta sesión no sirve (401/403): no se vuelve a preguntar en esta página.
+// Sin esto, cada corazón de favoritos, el carrito y el perfil reintentaban el refresco y la API
+// recibía decenas de 401 por segundo de un mismo navegador.
+let sesionRechazada = false;
 
 export class ErrorApi extends Error {
   status: number;
@@ -29,6 +33,7 @@ export function hayToken() {
 
 export function guardarSesion(token: string, csrf?: string | null) {
   accessToken = token;
+  sesionRechazada = false;
   if (csrf) {
     try {
       localStorage.setItem(CLAVE_CSRF, csrf);
@@ -52,12 +57,22 @@ async function refrescar(): Promise<string> {
   if (refrescoEnCurso) return refrescoEnCurso;
   refrescoEnCurso = (async () => {
     const csrf = leerCsrf();
-    if (!csrf) throw new Error("No hay sesión que refrescar");
+    if (!csrf || sesionRechazada) throw new Error("No hay sesión que refrescar");
     const r = await fetch(`${URL_API}/auth/refrescar-token`, {
       method: "POST",
       credentials: "include",
       headers: { "X-CSRF-Token": csrf },
     });
+    if (r.status === 401 || r.status === 403) {
+      // Sesión vencida o cerrada: se olvida el token CSRF guardado para que las próximas
+      // visitas tampoco lo intenten (el login guarda uno nuevo).
+      sesionRechazada = true;
+      try {
+        localStorage.removeItem(CLAVE_CSRF);
+      } catch {
+        // localStorage bloqueado: basta con la marca en memoria
+      }
+    }
     if (!r.ok) throw new Error("La sesión expiró");
     const datos = await r.json();
     guardarSesion(datos.token, datos.csrf);
