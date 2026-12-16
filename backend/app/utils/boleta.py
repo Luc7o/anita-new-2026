@@ -4,9 +4,10 @@ la venta presencial (backend/app/routes/admin_pedidos.py) — un solo lugar
 arma el HTML, así ambos flujos generan exactamente el mismo comprobante.
 
 Diseño: cabecera con logo, datos de la tienda y recuadro redondeado con el
-RUC / número de boleta; datos del cliente; fila de fecha, pedido y pago;
-tabla de detalle (CANTIDAD / U.M. / DESCRIPCIÓN / PRECIO / IMPORTE) que
-siempre ocupa el alto de la hoja; monto en letras, desglose de IGV y pie.
+RUC / número de boleta; datos del cliente y de la entrega; fila de fecha,
+pedido y pago; tabla de detalle (CANTIDAD / U.M. / DESCRIPCIÓN / PRECIO /
+IMPORTE) del alto de sus productos, para que una compra normal quepa en una
+sola hoja; monto en letras, desglose de IGV, QR al pedido y pie.
 
 Igual que el reporte de ventas, trae su propia plantilla sobria y se convierte
 con html_a_pdf().
@@ -16,6 +17,8 @@ entorno vía app/config.py; si alguno está vacío, su línea simplemente no se
 imprime en la boleta):
   PROVEEDOR_RUC, PROVEEDOR_DOMICILIO, BOLETA_TELEFONO, BOLETA_EMAIL,
   BOLETA_POLITICA_CAMBIOS
+Dirección, teléfono y correo, si su variable está vacía (o es un «-» de
+relleno), se toman de Configuración de la tienda (configuracion_tienda).
 """
 import base64
 import io
@@ -23,6 +26,7 @@ from decimal import Decimal
 from functools import lru_cache
 from html import escape
 
+import segno
 from flask import Response, current_app, jsonify
 from PIL import Image, ImageDraw
 
@@ -33,16 +37,15 @@ NOMBRE_TIENDA = "ANITA NEW STYLE"
 WEB_TIENDA = "anita-new-2026.vercel.app"
 IGV_TASA = Decimal("0.18")
 
-# Lima no tiene horario de verano: siempre UTC-5 (offset fijo, sin depender
-# de la base de datos tz del entorno serverless).
-# Alto aproximado (en puntos) que debe ocupar la zona de detalle para que la
-# boleta se vea como una hoja completa; el espacio que no usan las filas se
-# rellena con una fila vacía (ver _bloque_items). Con muchos ítems la fila de
-# relleno desaparece y la tabla simplemente continúa en la hoja siguiente.
-_ALTO_ZONA_DETALLE = 392
+# Alto mínimo (en puntos) de la zona de detalle: con pocos productos queda un
+# poco de aire bajo la última fila, sin estirar la tabla hasta el final de la
+# hoja (eso mandaba los totales a una segunda página). Con muchos productos la
+# tabla crece y, si no caben, continúa en la hoja siguiente.
+_ALTO_ZONA_DETALLE = 110
 _ALTO_FILA = 20           # fila de un ítem sin variante
 _ALTO_FILA_VARIANTE = 31  # fila con la línea "Talla · Color"
 _ALTO_LINEA_EXTRA = 11    # cada línea adicional si el nombre se parte en varias
+_LADO_QR = 72             # px del código QR que lleva al pedido en la web
 
 _RADIO_ESQUINA = 12  # px (96 dpi) de las esquinas redondeadas
 
@@ -79,7 +82,7 @@ _CSS = """
     .numero { font-size: 10pt; font-weight: bold; text-align: center; padding: 9px 0 14px 0; }
 
     table.cliente td { font-size: 8.5pt; padding: 2px 0; }
-    table.cliente td.etq { font-weight: bold; width: 62px; }
+    table.cliente td.etq { font-weight: bold; width: 62px; vertical-align: top; }
 
     .obs-titulo { font-weight: bold; font-size: 8pt; margin-top: 10px; }
     .obs-texto { font-size: 8pt; margin-top: 2px; }
@@ -109,6 +112,9 @@ _CSS = """
     table.pie-datos { width: 100%; margin-top: 10px; }
     .gracias { font-weight: bold; font-size: 10.5pt; }
     .pie-txt { font-size: 8pt; margin-top: 7px; }
+    table.qr { margin-top: 10px; }
+    table.qr td { vertical-align: middle; }
+    .qr-txt { font-size: 7.5pt; color: #555; padding-left: 6px; }
 
     table.totales { width: 100%; }
     table.totales td { font-size: 8.5pt; padding: 3px 0; }
@@ -238,15 +244,47 @@ def _recuadro(contenido):
 # Piezas de la boleta
 # ---------------------------------------------------------------------------
 
+def _dato(valor):
+    """Texto limpio; un «-» o «—» de relleno cuenta como vacío."""
+    texto = (valor or "").strip()
+    return "" if texto.strip("-—– ") == "" else texto
+
+
 def _datos_tienda():
     cfg = current_app.config
+    # Configuración de la tienda (panel de admin) como respaldo de las variables de entorno.
+    try:
+        from app.models.configuracion_tienda import ConfiguracionTienda
+
+        conf = ConfiguracionTienda.query.first()
+    except Exception:  # sin tabla o sin conexión: la boleta sale igual, solo con lo de entorno
+        conf = None
+
+    direccion_conf = ""
+    if conf:
+        direccion_conf = ", ".join(p for p in (_dato(conf.direccion), _dato(conf.ciudad)) if p)
+
     return {
-        "ruc": (cfg.get("PROVEEDOR_RUC") or "").strip(),
-        "direccion": (cfg.get("PROVEEDOR_DOMICILIO") or "").strip(),
-        "telefono": (cfg.get("BOLETA_TELEFONO") or "").strip(),
-        "email": (cfg.get("BOLETA_EMAIL") or "").strip(),
-        "politica": (cfg.get("BOLETA_POLITICA_CAMBIOS") or "").strip(),
+        "ruc": _dato(cfg.get("PROVEEDOR_RUC")),
+        "direccion": _dato(cfg.get("PROVEEDOR_DOMICILIO")) or direccion_conf,
+        "telefono": _dato(cfg.get("BOLETA_TELEFONO"))
+        or (conf and (_dato(conf.whatsapp) or _dato(conf.telefono)))
+        or "",
+        "email": _dato(cfg.get("BOLETA_EMAIL")) or (conf and _dato(conf.correo_contacto)) or "",
+        "politica": _dato(cfg.get("BOLETA_POLITICA_CAMBIOS")),
     }
+
+
+def _url_pedido(data):
+    return f"https://{WEB_TIENDA}/pedidos/{data['id']}"
+
+
+def _qr_html(url):
+    """<img> con un QR (PNG en base64) que abre `url`."""
+    buf = io.BytesIO()
+    segno.make(url, error="m").save(buf, kind="png", scale=8, border=1)
+    b64 = base64.b64encode(buf.getvalue()).decode()
+    return f'<img src="data:image/png;base64,{b64}" width="{_LADO_QR}" height="{_LADO_QR}" />'
 
 
 def _alto_fila(detalle):
@@ -324,25 +362,48 @@ def _bloque_cliente(data):
     fila_doc = (
         f'<tr><td class="etq">{etiqueta_doc}</td><td>: {escape(doc)}</td></tr>' if doc else ""
     )
+    correo = _dato(data.get("envio_email"))
+    fila_correo = f'<tr><td class="etq">Correo</td><td>: {escape(correo)}</td></tr>' if correo else ""
+    entrega = _texto_entrega(data)
+    fila_entrega = f'<tr><td class="etq">Entrega</td><td>: {escape(entrega)}</td></tr>' if entrega else ""
     return _recuadro(
         f"""
         <table class="cliente">
             <tr><td class="etq">Cliente</td><td>: {nombre}</td></tr>
             {fila_doc}
             <tr><td class="etq">Teléfono</td><td>: {telefono}</td></tr>
+            {fila_correo}
+            {fila_entrega}
         </table>
         """
     )
 
 
+def _texto_entrega(data):
+    """«Delivery: dirección, distrito» o «Recojo en tienda: lugar». Vacío en una venta presencial."""
+    if data.get("origen") == "presencial":
+        return ""
+    if data.get("tipo_entrega") == "recojo":
+        lugar = _dato(data.get("recojo_lugar"))
+        return f"Recojo en tienda{': ' + lugar if lugar else ''}"
+    partes = [_dato(data.get(k)) for k in ("envio_direccion", "envio_distrito", "envio_provincia")]
+    direccion = ", ".join(p for p in partes if p)
+    referencia = _dato(data.get("envio_referencia"))
+    if referencia:
+        direccion += f" (Ref.: {referencia})"
+    return f"Delivery: {direccion}" if direccion else "Delivery"
+
+
 def _bloque_observaciones(data):
+    # Solo sale si el pedido trae una nota; si no, no queda un título suelto.
     nota = (data.get("nota") or "").strip()
-    texto = f'<p class="obs-texto">{escape(nota)}</p>' if nota else ""
-    return f'<p class="obs-titulo">Observaciones</p>{texto}'
+    if not nota:
+        return ""
+    return f'<p class="obs-titulo">Observaciones</p><p class="obs-texto">{escape(nota)}</p>'
 
 
 def _bloque_meta(data):
-    fecha = a_lima(data["fecha_creacion"]).strftime("%d/%m/%Y")
+    fecha = a_lima(data["fecha_creacion"]).strftime("%d/%m/%Y %H:%M")
     # Venta presencial en efectivo: el modelo la guarda como "efectivo" con
     # origen "presencial" (el label genérico diría "Pago contra entrega").
     if data["metodo_pago"] == "efectivo" and data["origen"] == "presencial":
@@ -459,6 +520,10 @@ def generar_pdf_boleta(pedido):
             <p class="gracias">¡Gracias por tu compra!</p>
             {politica}
             <p class="pie-txt" style="color: #444;">Conserva este comprobante para cualquier consulta o reclamo sobre tu pedido.</p>
+            <table class="qr"><tr>
+                <td style="width: {_LADO_QR + 8}px;">{_qr_html(_url_pedido(data))}</td>
+                <td class="qr-txt">Escanea para ver tu pedido en<br /><b>{WEB_TIENDA}</b></td>
+            </tr></table>
         </td>
         <td style="vertical-align: top;">{_bloque_totales(data)}</td>
     </tr></table>

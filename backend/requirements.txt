@@ -8,6 +8,7 @@ python-dotenv==1.0.1
 email-validator==2.2.0
 Flask-Limiter==3.8.0
 Pillow>=11.0
+segno==1.6.6
 cryptography==43.0.0
 resend==2.7.0
 requests==2.32.3
