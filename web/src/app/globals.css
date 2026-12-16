@@ -599,3 +599,19 @@ html.tema-navidad.dark:not(.admin-mode) ::selection { background: rgba(255, 143,
 @media (prefers-reduced-motion: reduce) {
   .nieve { display: none; }
 }
+
+/* Gorrito de Papá Noel sobre la E de «STYLE» en el logo de texto (Cabecera y acceso), solo con
+   el tema de Navidad. Es un dibujo de fondo: no cambia el texto ni lo que leen los lectores de
+   pantalla. */
+.logo-e { position: relative; display: inline-block; }
+html.tema-navidad .logo-e::before {
+  content: "";
+  position: absolute;
+  left: -0.18em;
+  top: -0.5em;
+  width: 1.05em;
+  height: 0.95em;
+  transform: rotate(-14deg);
+  pointer-events: none;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M6 27C9 13 19 4 30 5c6 1 8 8 5 13-3-4-9-4-12 9z' fill='%23c8303b'/%3E%3Cpath d='M13 12c4-4 9-6 14-6' stroke='%23e0525c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Crect x='2.5' y='24.5' width='25' height='8' rx='4' fill='%23fff' stroke='%23d9d2d2'/%3E%3Ccircle cx='35' cy='19' r='4.2' fill='%23fff' stroke='%23d9d2d2'/%3E%3C/svg%3E");
+}
