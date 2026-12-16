@@ -32,6 +32,9 @@ bp = Blueprint("reclamaciones", __name__, url_prefix="/api/reclamaciones")
 
 _RE_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _RE_DNI = re.compile(r"^\d{8}$")
+# N° de pedido: solo letras, números y guiones (los pedidos son ANS-20261216-A1B2C3). No se exige
+# el formato exacto: un número mal escrito no debe impedir registrar un reclamo.
+_RE_NUMERO_PEDIDO = re.compile(r"^[A-Z0-9-]+$")
 _RE_TELEFONO = re.compile(r"^[0-9+\s-]{6,20}$")
 
 
@@ -68,6 +71,10 @@ def _validar(data):
     campos["numero_pedido"], error = _texto(data, "numero_pedido", 1, 40, "El número de pedido", obligatorio=False)
     if error:
         return None, error
+    if campos["numero_pedido"]:
+        campos["numero_pedido"] = campos["numero_pedido"].upper()
+        if not _RE_NUMERO_PEDIDO.match(campos["numero_pedido"]):
+            return None, "El número de pedido solo puede tener letras, números y guiones"
 
     doc_tipo = (data.get("consumidor_doc_tipo") or "").strip().upper()
     documento = (data.get("consumidor_documento") or "").strip().upper()
