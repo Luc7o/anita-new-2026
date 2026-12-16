@@ -155,6 +155,20 @@
 }
 @keyframes exito-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
 
+/* Agregar al carrito: la miniatura que vuela hasta el carrito (lib/volarAlCarrito.ts) y la
+   burbuja con el número de productos del botón Carrito, que aparece con un rebote. */
+.vuelo-carrito {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--color-berry) center / cover no-repeat;
+  border: 2px solid #fff;
+  box-shadow: 0 10px 24px -8px rgb(28 26 29 / 0.55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contador-carrito { animation: exito-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+}
+
 /* Menús de filtros de la tienda (Desplegable): el panel crece desde su botón, las opciones
    entran escalonadas y el check de una opción recién marcada se dibuja. Solo la entrada se
    anima: al cerrar desaparece al instante, que es lo que se espera de un menú. */

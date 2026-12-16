@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { EVENTO_ABRIR_CARRITO, EVENTO_CARRITO } from "@/lib/eventos";
-import { contarCarrito, perfilActual } from "@/lib/sesionCliente";
+import { EVENTO_ABRIR_CARRITO } from "@/lib/eventos";
+import { perfilActual } from "@/lib/sesionCliente";
+import { usarConteoCarrito } from "@/lib/usarConteoCarrito";
 import { IconoBolsa, IconoBuscar, IconoCorazon, IconoInicio, IconoUsuario } from "../Iconos";
 import { HojaBuscar, type CategoriaMenu } from "./HojaBuscar";
 import { useHoja } from "./HojaMovil";
@@ -13,28 +14,6 @@ import { useHoja } from "./HojaMovil";
 // donde llega el pulgar. Reemplaza en celular a la lupa, la cuenta y el carrito de la cabecera.
 // No aparece en la ficha de producto (ahí la barra de abajo es «Agregar al carrito») ni en el
 // pago, y se esconde mientras el teclado está abierto para no quedar flotando sobre él.
-
-function usarConteoCarrito() {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    let vigente = true;
-    const contar = () => contarCarrito().then((c) => vigente && setN(c));
-    const alCambiar = (e: Event) => {
-      const total = (e as CustomEvent<number | undefined>).detail;
-      if (typeof total === "number") setN(total);
-      else contar();
-    };
-    contar();
-    addEventListener(EVENTO_CARRITO, alCambiar);
-    addEventListener("storage", contar); // otra pestaña cambió el carrito
-    return () => {
-      vigente = false;
-      removeEventListener(EVENTO_CARRITO, alCambiar);
-      removeEventListener("storage", contar);
-    };
-  }, []);
-  return n;
-}
 
 function usarTecladoAbierto() {
   const [abierto, setAbierto] = useState(false);
@@ -127,6 +106,7 @@ export function BarraInferior({ categorias }: { categorias: CategoriaMenu[] }) {
                   aria-label={unidades ? `Carrito, ${unidades} ${unidades === 1 ? "producto" : "productos"}` : "Carrito"}
                   aria-haspopup="dialog"
                   aria-current={activo ? "page" : undefined}
+                  data-carrito-destino
                   onClick={(e) => {
                     if (ruta === "/carrito") return;
                     e.preventDefault();

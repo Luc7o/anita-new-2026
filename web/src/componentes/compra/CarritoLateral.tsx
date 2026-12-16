@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EVENTO_ABRIR_CARRITO } from "@/lib/eventos";
+import { usarConteoCarrito } from "@/lib/usarConteoCarrito";
 import { usarContenedorAvisos } from "../Avisos";
 import { soles } from "@/lib/precio";
 import { Foto } from "../Foto";
@@ -23,6 +24,7 @@ export function BotonCarrito() {
   const [estado, setEstado] = useState<Estado>("cerrado");
   const ruta = usePathname();
   const enCompra = ruta === "/carrito" || ruta.startsWith("/checkout");
+  const unidades = usarConteoCarrito();
 
   const abrir = useCallback(() => setEstado("abierto"), []);
   const cerrar = useCallback(() => setEstado((e) => (e === "abierto" ? "cerrando" : e)), []);
@@ -42,18 +44,28 @@ export function BotonCarrito() {
     <>
       <a
         href="/carrito"
-        aria-label="Carrito"
+        aria-label={unidades ? `Carrito, ${unidades} ${unidades === 1 ? "producto" : "productos"}` : "Carrito"}
         aria-haspopup="dialog"
+        data-carrito-destino
         onClick={(e) => {
           if (enCompra || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
           abrir();
         }}
-        className="hidden rounded-xl bg-plum px-4 py-2 text-ivory hover:bg-black sm:block"
+        className="relative hidden rounded-xl bg-plum px-4 py-2 text-ivory hover:bg-black sm:block"
       >
         {/* En celular el carrito está en la barra inferior; este botón igual queda montado
             porque es el que abre el panel (la barra le avisa con EVENTO_ABRIR_CARRITO). */}
         Carrito
+        {unidades > 0 && (
+          <span
+            key={unidades /* al cambiar el número, la burbuja vuelve a aparecer con su animación */}
+            aria-hidden="true"
+            className="contador-carrito absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-berry px-1 text-[11px] font-bold leading-none text-white tabular-nums ring-2 ring-ivory"
+          >
+            {unidades > 99 ? "99+" : unidades}
+          </span>
+        )}
       </a>
       {estado !== "cerrado" && (
         <PanelCarrito cerrando={estado === "cerrando"} pedirCierre={cerrar} alTerminar={terminar} />

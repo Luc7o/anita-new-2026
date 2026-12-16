@@ -5,6 +5,7 @@ import { EVENTO_ABRIR_CARRITO, EVENTO_CARRITO, EVENTO_COLOR } from "@/lib/evento
 import { URL_API } from "@/lib/sitio";
 import { guardarLineas, leerLineas, mismaLinea } from "@/lib/carritoInvitado";
 import { avisar } from "@/componentes/Avisos";
+import { volarAlCarrito } from "@/lib/volarAlCarrito";
 
 type Variante = { talla: string | null; color: string | null; colorHex: string | null; stock: number };
 
@@ -32,7 +33,7 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
   const maximo = variantes.length === 0 ? 99 : Math.min(99, Math.max(0, ...coinciden.map((v) => v.stock)));
   const unidades = Math.max(1, Math.min(cantidad, maximo));
 
-  async function agregar(irAlCheckout: boolean) {
+  async function agregar(irAlCheckout: boolean, boton?: HTMLElement) {
     setError("");
     if (faltaElegir) {
       const falta = tallas.length && !talla ? "talla" : "color";
@@ -66,12 +67,15 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
         throw new Error(igual ? `Ya tienes ${igual.cantidad} en tu carrito. ${mia.problema}` : mia.problema);
       }
       guardarLineas(candidatas);
-      dispatchEvent(new Event(EVENTO_CARRITO));
       if (irAlCheckout) {
+        dispatchEvent(new Event(EVENTO_CARRITO));
         window.location.href = "/checkout";
         return;
       }
-      // «Agregar al carrito»: se queda en el producto, avisa y abre el panel lateral con el carrito.
+      // «Agregar al carrito»: la foto vuela hasta el carrito y, al llegar, sube el número del
+      // botón; luego avisa y abre el panel lateral con el carrito.
+      if (boton) await volarAlCarrito(boton);
+      dispatchEvent(new Event(EVENTO_CARRITO));
       const detalle = [talla && `Talla ${talla}`, color, cantidad > 1 && `${cantidad} unidades`].filter(Boolean).join(" · ");
       avisar("success", detalle || "Ya está en tu carrito.", { titulo: "Agregado a tu carrito" });
       dispatchEvent(new Event(EVENTO_ABRIR_CARRITO));
@@ -161,7 +165,7 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
 
       {/* En celular los dos botones quedan fijos abajo, donde llega el pulgar. */}
       <div className="barra-compra fixed inset-x-0 bottom-0 z-40 flex flex-row-reverse gap-2 border-t border-plum/10 bg-ivory/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:static sm:z-auto sm:flex-row sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
-        <button type="button" onClick={() => agregar(false)} disabled={enviando} className="btn-primary min-h-13 flex-[1.4] whitespace-nowrap px-3! text-[0.8rem]! tracking-[0.06em]! active:scale-[0.98] sm:flex-1 sm:px-[1.375rem]! sm:text-base!">
+        <button type="button" onClick={(e) => agregar(false, e.currentTarget)} disabled={enviando} className="btn-primary min-h-13 flex-[1.4] whitespace-nowrap px-3! text-[0.8rem]! tracking-[0.06em]! active:scale-[0.98] sm:flex-1 sm:px-[1.375rem]! sm:text-base!">
           {enviando ? "Agregando…" : "Agregar al carrito"}
         </button>
         <button
