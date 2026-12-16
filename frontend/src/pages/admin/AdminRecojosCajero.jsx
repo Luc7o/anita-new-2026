@@ -137,6 +137,7 @@ export default function AdminRecojosCajero() {
                     <p className="text-xs text-plum-soft">
                       Pedido del {fechaServidor(pedido.fecha_creacion).toLocaleDateString("es-PE")}
                     </p>
+                    {pedido.recojo_lugar && <p className="mt-1 text-xs font-semibold text-plum">Recoge en: {pedido.recojo_lugar}</p>}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <InsigniaEntregaPedido pedido={{ tipo_entrega: "recojo", origen: "online" }} />

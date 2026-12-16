@@ -6,6 +6,7 @@ import { Comprar } from "@/componentes/Comprar";
 import { BotonFavorito } from "@/componentes/BotonFavorito";
 import { EtiquetaOferta } from "@/componentes/EtiquetaOferta";
 import { TarjetaProducto } from "@/componentes/TarjetaProducto";
+import { IconoFlecha } from "@/componentes/Iconos";
 import { GaleriaMovil } from "@/componentes/producto/GaleriaMovil";
 import { GaleriaProducto } from "@/componentes/producto/GaleriaProducto";
 import { obtenerProducto, relacionados, type ProductoDetalle } from "@/lib/catalogo";
@@ -156,6 +157,15 @@ export default async function PaginaProducto({ params }: PageProps<"/producto/[i
             {otros.map((p, i) => (
               <TarjetaProducto key={p.id} producto={p} indice={i} />
             ))}
+          </div>
+          {/* «Ver más» lleva al resto de la categoría (o a toda la tienda si no tiene). */}
+          <div className="mt-12 flex justify-center">
+            <Link
+              href={producto.categoria ? `/tienda?categoria=${encodeURIComponent(producto.categoria.slug)}` : "/tienda"}
+              className="btn-secondary"
+            >
+              Ver más <IconoFlecha size={16} />
+            </Link>
           </div>
         </section>
       )}

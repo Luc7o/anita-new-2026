@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PaginaInfo } from "@/componentes/info/PaginaInfo";
 import { configTienda } from "@/lib/configTienda";
+import { sedesTienda } from "@/lib/sedes";
 import { urlMapaEnlace } from "@/lib/mapa";
 import { MapaTienda } from "@/componentes/info/MapaTienda";
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "Nuestras tiendas", description: "Dir
 export const revalidate = 300;
 
 export default async function NuestrasTiendas() {
-  const c = await configTienda();
+  const [c, otras] = await Promise.all([configTienda(), sedesTienda()]);
   const hayContacto = c.correo_contacto || c.telefono;
 
   return (
@@ -18,7 +19,7 @@ export default async function NuestrasTiendas() {
     >
         <div className="space-y-6">
           <p className="text-lg text-plum-soft">
-            Actualmente tenemos una tienda física y estamos creciendo para llegar a más ciudades del Perú.
+            {otras.length ? `Actualmente tenemos ${otras.length + 1} tiendas físicas` : "Actualmente tenemos una tienda física"} y estamos creciendo para llegar a más ciudades del Perú.
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -36,6 +37,19 @@ export default async function NuestrasTiendas() {
                 )}
               </div>
             )}
+            {otras.map((s) => (
+              <div key={s.id} className="rounded-xl border border-plum/10 bg-white/50 p-5 shadow-xs">
+                <h3 className="font-semibold text-plum">{s.nombre}</h3>
+                <p className="mt-1 text-sm text-plum-soft">{s.direccion}{s.ciudad ? `, ${s.ciudad}` : ""}</p>
+                {s.referencia && <p className="text-sm text-plum-soft">{s.referencia}</p>}
+                {s.horario_atencion && <p className="text-sm text-plum-soft">Horario: {s.horario_atencion}</p>}
+                {urlMapaEnlace(s) && (
+                  <a href={urlMapaEnlace(s) ?? undefined} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm font-semibold text-berry hover:underline">
+                    Ver en Google Maps
+                  </a>
+                )}
+              </div>
+            ))}
           </div>
 
           {c.direccion && <MapaTienda direccion={c.direccion} ciudad={c.ciudad} maps_url={c.maps_url} className="h-72" />}

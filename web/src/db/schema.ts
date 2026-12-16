@@ -79,6 +79,19 @@ export const configuracionTienda = pgTable("configuracion_tienda", {
 	actualizadoEn: timestamp("actualizado_en", { mode: 'string' }),
 });
 
+// Sedes adicionales de la tienda física (migración 009). La principal es configuracion_tienda.
+export const sedes = pgTable("sedes", {
+	id: integer().primaryKey().generatedByDefaultAsIdentity({ name: "sedes_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 2147483647, cache: 1 }),
+	nombre: varchar({ length: 80 }).notNull(),
+	direccion: varchar({ length: 200 }).notNull(),
+	referencia: varchar({ length: 200 }),
+	ciudad: varchar({ length: 80 }),
+	horarioAtencion: varchar("horario_atencion", { length: 120 }),
+	mapsUrl: varchar("maps_url", { length: 400 }),
+	orden: integer().default(0).notNull(),
+	creadoEn: timestamp("creado_en", { mode: 'string' }).notNull(),
+});
+
 export const productos = pgTable("productos", {
 	id: integer().primaryKey().generatedByDefaultAsIdentity({ name: "productos_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 2147483647, cache: 1 }),
 	nombre: varchar({ length: 150 }).notNull(),

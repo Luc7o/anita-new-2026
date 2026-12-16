@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { db } from "@/db";
 import { configuracionTienda } from "@/db/schema";
 import { IconoCorreo, IconoWhatsApp } from "@/componentes/Iconos";
-import { enlaceWhatsApp } from "@/lib/tienda";
+import { enlaceGmail, enlaceWhatsApp } from "@/lib/tienda";
 
 export const metadata: Metadata = { title: "Ayuda" };
 export const revalidate = 300;
@@ -22,7 +22,7 @@ export default async function PaginaAyuda() {
     .from(configuracionTienda)
     .limit(1);
   const whatsapp = linkWhatsApp(c?.whatsapp ?? null);
-  const mailto = c?.correo ? `mailto:${c.correo}?subject=${encodeURIComponent("Consulta sobre mi cuenta")}` : null;
+  const mailto = c?.correo ? enlaceGmail(c.correo, "Consulta sobre mi cuenta") : null;
 
   return (
     <div>
@@ -43,7 +43,7 @@ export default async function PaginaAyuda() {
         )}
         {mailto && (
           <li className="border-b border-plum/10">
-            <a href={mailto} className="group flex items-center gap-4 py-4">
+            <a href={mailto} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-4">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-plum/15 text-plum"><IconoCorreo size={18} /></span>
               <span className="flex-1">
                 <span className="block font-semibold text-plum group-hover:underline group-hover:underline-offset-4">Escribir un correo</span>

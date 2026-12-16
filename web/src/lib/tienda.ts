@@ -19,3 +19,11 @@ export const METODOS_PAGO_TIENDA = [
   },
   { id: "yape", titulo: "Yape", detalle: "Pago inmediato desde tu celular con tu código de aprobación de Yape." },
 ];
+
+/** Enlace que abre Gmail en el navegador ya listo para escribir (en vez de mailto:, que abre
+ *  la app de correo de la computadora, como Outlook). Abrir con target="_blank". */
+export function enlaceGmail(correo: string, asunto?: string) {
+  const u = new URLSearchParams({ view: "cm", fs: "1", to: correo });
+  if (asunto) u.set("su", asunto);
+  return `https://mail.google.com/mail/?${u.toString()}`;
+}

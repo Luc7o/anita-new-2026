@@ -10,6 +10,7 @@ import { soloDireccion, soloDni, soloNumeros, soloRuc, soloTexto } from "@/lib/v
 import { IconoCarrito } from "../Iconos";
 import { useCompra, type Usuario } from "./Compra";
 import { UbicacionEntrega } from "./UbicacionEntrega";
+import type { LugarRecojo } from "@/lib/sedes";
 
 // Checkout: cualquier regla de negocio nueva va en
 // las dos versiones mientras convivan.
@@ -48,7 +49,7 @@ function dejarAviso(avisos: { tipo: "success" | "error" | "info"; texto: string 
   }
 }
 
-export function VistaCheckout() {
+export function VistaCheckout({ lugaresRecojo = [] }: { lugaresRecojo?: LugarRecojo[] }) {
   const { listo, items, total, totalItems, usuario, refrescar, quitar, vaciarLocal, continuarComoInvitado } = useCompra();
   const provisional = esProvisional(usuario);
 
@@ -67,6 +68,8 @@ export function VistaCheckout() {
     distrito_id: null as number | null,
     envio_referencia: "",
     tipo_entrega: "delivery" as "delivery" | "recojo",
+    // Sede donde recoge (null = la tienda principal). Solo cuenta con «Recojo en tienda».
+    sede_id: null as number | null,
     metodo_pago: "yape" as "yape" | "tarjeta",
     nota: "",
   });
@@ -499,6 +502,27 @@ export function VistaCheckout() {
               className="campo-texto"
             />
           </div>
+
+          {form.tipo_entrega === "recojo" && lugaresRecojo.length > 1 && (
+            <fieldset className="sm:col-span-2">
+              <legend className="mb-1 block text-xs font-semibold">¿En qué tienda recoges?</legend>
+              <div role="radiogroup" aria-label="Tienda de recojo" className="grid gap-2 sm:grid-cols-2">
+                {lugaresRecojo.map((l) => (
+                  <button
+                    key={l.id ?? "principal"}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.sede_id === l.id}
+                    onClick={() => set("sede_id", l.id)}
+                    className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${form.sede_id === l.id ? "border-plum bg-plum/5 ring-1 ring-plum" : "border-plum/15 hover:border-plum/40"}`}
+                  >
+                    <span className="block text-sm font-bold text-plum">{l.nombre}</span>
+                    {l.detalle && <span className="mt-0.5 block text-xs text-plum-soft">{l.detalle}</span>}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           {form.tipo_entrega === "delivery" && (
             <>
