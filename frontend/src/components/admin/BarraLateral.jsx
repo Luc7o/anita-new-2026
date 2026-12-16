@@ -5,6 +5,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { IconLogout, IconMoon, IconSearch, IconStore, IconSun, IconUser } from "../Icons.jsx";
 import { rutaAdmin } from "../../lib/appMode.js";
+import CampanaNotificaciones from "./CampanaNotificaciones.jsx";
 import { useInstalarApp } from "../../hooks/useInstalarApp.js";
 import { useToast } from "../../context/ToastContext.jsx";
 
@@ -22,6 +23,8 @@ export default function BarraLateral({
   const transicion = reducir ? { duration: 0 } : TRANSICION_MARCA;
   const nombre = [usuario?.nombre, usuario?.apellido].filter(Boolean).join(" ") || usuario?.email || "Cuenta";
   const oculto = colapsada ? "opacity-0" : "";
+  // La caja no tiene Inicio ni pendientes: no ve la campanita.
+  const conCampana = usuario?.rol && usuario.rol !== "cajero";
   const app = useInstalarApp();
   const toast = useToast();
   const instalarApp = async () => {
@@ -55,18 +58,22 @@ export default function BarraLateral({
             </div>
           )}
 
+          {/* Buscador y campanita en la misma fila (una debajo de la otra con el menú colapsado). */}
+          <div className={`flex gap-2 ${colapsada ? "flex-col" : "items-center"}`}>
           <ConTip texto="Buscar (Ctrl + K)" activo={colapsada}>
             <button
               type="button"
               onClick={onBuscar}
               aria-label="Buscar pedidos, clientes, productos o secciones (Ctrl + K)"
-              className="flex h-10 items-center gap-2.5 overflow-hidden rounded-[10px] border border-white/15 px-[11px] text-left text-[13px] text-white/55 transition-colors hover:border-white/30 hover:text-white/80"
+              className={`flex h-10 min-w-0 items-center gap-2.5 overflow-hidden rounded-[10px] border border-white/15 px-[11px] text-left text-[13px] text-white/55 transition-colors hover:border-white/30 hover:text-white/80 ${colapsada ? "" : "flex-1"}`}
             >
               <IconSearch size={16} className="shrink-0" />
               <span className={`flex-1 whitespace-nowrap transition-opacity duration-200 ${oculto}`}>Pedido, cliente o SKU</span>
               <kbd className={`whitespace-nowrap rounded border border-white/20 px-1.5 font-sans text-[10px] transition-opacity duration-200 ${oculto}`}>Ctrl K</kbd>
             </button>
           </ConTip>
+          {conCampana && !movil && <CampanaNotificaciones lado="right" />}
+          </div>
 
           {puedeVender && (
             <ConTip texto="Nueva venta" activo={colapsada}>

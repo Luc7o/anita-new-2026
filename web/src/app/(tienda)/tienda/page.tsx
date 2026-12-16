@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { unstable_cache } from "next/cache";
 import { TarjetaProducto } from "@/componentes/TarjetaProducto";
 import { BarraPrecio } from "@/componentes/tienda/BarraPrecio";
 import { Desplegable } from "@/componentes/tienda/Desplegable";
@@ -28,6 +29,13 @@ type Params = {
   precio_min?: string;
   precio_max?: string;
 };
+
+// Las consultas del catálogo se guardan 5 minutos por combinación de filtros: la página se arma
+// en cada pedido (lee la dirección), pero sin volver a consultar la base. Además, next.config.ts le
+// pone caché de CDN a /tienda, así que la mayoría de visitas ni siquiera llegan aquí.
+const productosEnCache = unstable_cache(listarProductos, ["tienda-productos"], { revalidate: 300, tags: ["catalogo"] });
+const opcionesEnCache = unstable_cache(opcionesFiltros, ["tienda-opciones"], { revalidate: 300, tags: ["catalogo"] });
+const categoriasEnCache = unstable_cache(listarCategorias, ["tienda-categorias"], { revalidate: 300, tags: ["catalogo"] });
 
 const ORDENES: { valor: Orden; texto: string }[] = [
   { valor: "nuevos", texto: "Lo más nuevo" },
@@ -90,7 +98,7 @@ const hayFiltros = (f: Filtros) => f.colores.length + f.tallas.length + f.genero
 
 export async function generateMetadata({ searchParams }: PageProps<"/tienda">): Promise<Metadata> {
   const f = leer((await searchParams) as Params);
-  const categorias = await listarCategorias();
+  const categorias = await categoriasEnCache();
   const cat = categorias.find((c) => c.slug === f.categoria);
   const titulo = f.q ? `Resultados para «${f.q}»` : cat ? cat.nombre : f.oferta ? "Ofertas" : "Tienda";
   return {
@@ -111,6 +119,8 @@ function Opcion({ href, marcado, children }: { href: string; marcado: boolean; c
     <Link
       href={href}
       scroll={false}
+      prefetch={false}
+      rel="nofollow"
       aria-current={marcado ? "true" : undefined}
       className={`flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${marcado ? "bg-lilac font-semibold text-plum" : "text-plum hover:bg-plum/5"}`}
     >
@@ -132,9 +142,9 @@ function Opcion({ href, marcado, children }: { href: string; marcado: boolean; c
 export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
   const f = leer((await searchParams) as Params);
   const [{ productos, total, pagina, paginas }, categorias, opciones] = await Promise.all([
-    listarProductos(f),
-    listarCategorias(),
-    opcionesFiltros(f),
+    productosEnCache(f),
+    categoriasEnCache(),
+    opcionesEnCache(f),
   ]);
   const cat = categorias.find((c) => c.slug === f.categoria);
   // Texto del precio elegido: "S/ 40 a S/ 120", "Desde S/ 40" o "Hasta S/ 120".
@@ -176,6 +186,7 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
         <Link
           href={enlace(f, { categoria: undefined, oferta: false, q: undefined })}
           aria-current={!f.categoria && !f.oferta && !f.q ? "true" : undefined}
+          prefetch={false}
           className={`shrink-0 rounded-full px-4 py-2 font-semibold ${!f.categoria && !f.oferta && !f.q ? "bg-lilac text-plum" : "hover:bg-plum/5"}`}
         >
           Todo
@@ -185,7 +196,8 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
             key={c.slug}
             href={enlace(f, { categoria: c.slug, q: undefined })}
             aria-current={f.categoria === c.slug ? "true" : undefined}
-            className={`shrink-0 rounded-full px-4 py-2 font-semibold ${f.categoria === c.slug ? "bg-lilac text-plum" : "hover:bg-plum/5"}`}
+            prefetch={false}
+          className={`shrink-0 rounded-full px-4 py-2 font-semibold ${f.categoria === c.slug ? "bg-lilac text-plum" : "hover:bg-plum/5"}`}
           >
             {c.nombre}
           </Link>
@@ -193,6 +205,7 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
         <Link
           href={enlace(f, { oferta: !f.oferta, q: undefined })}
           aria-current={f.oferta ? "true" : undefined}
+          prefetch={false}
           className={`shrink-0 rounded-full px-4 py-2 font-semibold ${f.oferta ? "bg-lilac text-plum" : "hover:bg-plum/5"}`}
         >
           Ofertas
@@ -264,6 +277,8 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
                   key={o.valor}
                   href={enlace(f, { orden: o.valor })}
                   scroll={false}
+                  prefetch={false}
+                  rel="nofollow"
                   aria-current={f.orden === o.valor ? "true" : undefined}
                   className={`flex min-h-10 items-center rounded-xl px-3 text-sm ${f.orden === o.valor ? "bg-lilac font-semibold text-plum" : "text-plum hover:bg-plum/5"}`}
                 >
@@ -282,6 +297,8 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
               key={e.texto}
               href={e.href}
               scroll={false}
+              prefetch={false}
+              rel="nofollow"
               aria-label={`Quitar filtro ${e.texto}`}
               className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-lilac px-3 font-semibold text-plum transition-colors hover:bg-plum hover:text-ivory"
             >
@@ -291,7 +308,7 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
               </svg>
             </Link>
           ))}
-          <Link href={sinFiltros} scroll={false} className="ml-1 font-semibold text-plum-soft underline underline-offset-4 hover:text-plum">
+          <Link href={sinFiltros} scroll={false} prefetch={false} className="ml-1 font-semibold text-plum-soft underline underline-offset-4 hover:text-plum">
             Limpiar filtros
           </Link>
         </div>
