@@ -1,4 +1,5 @@
 {
+  "ignoreCommand": "if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git cat-file -e \"$VERCEL_GIT_PREVIOUS_SHA^{commit}\" 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- .; then echo \"Sin cambios en esta carpeta desde la última publicación: no se publica\"; exit 0; else exit 1; fi",
   "crons": [
     {
       "path": "/api/jobs/cancelar-pedidos-vencidos",
