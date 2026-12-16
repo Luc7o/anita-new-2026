@@ -114,24 +114,33 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
         <fieldset ref={selectorColor} aria-invalid={error === "Elige un color" || undefined}>
           <legend className="mb-2 text-sm font-semibold">Color{color ? `: ${color}` : ""}{error === "Elige un color" && <span className="ml-2 font-bold text-peligro">· Elige uno</span>}</legend>
           <div className="flex flex-wrap gap-2">
-            {colores.map((c) => (
+            {colores.map((c) => {
+              const agotado = !hayStock(talla, c);
+              return (
               <button
                 key={c}
                 type="button"
-                aria-label={c}
+                aria-label={agotado ? `${c} (agotado)` : c}
+                title={agotado ? `${c}: agotado` : c}
                 aria-pressed={color === c}
-                disabled={!hayStock(talla, c)}
+                disabled={agotado}
                 onClick={() => {
                   setColor(c);
                   // La galería salta a la foto de este color.
                   dispatchEvent(new CustomEvent(EVENTO_COLOR, { detail: c }));
                 }}
-                className={`h-11 w-11 rounded-full border-2 disabled:cursor-not-allowed disabled:opacity-30 ${
+                className={`relative h-11 w-11 overflow-hidden rounded-full border-2 disabled:cursor-not-allowed disabled:opacity-50 ${
                   color === c ? "border-plum ring-2 ring-plum ring-offset-2 ring-offset-ivory" : "border-plum/15"
                 }`}
                 style={{ backgroundColor: variantes.find((v) => v.color === c)?.colorHex ?? "#ccc" }}
-              />
-            ))}
+              >
+                {/* Sin stock: el color se ve tachado con una línea en diagonal. */}
+                {agotado && (
+                  <span aria-hidden="true" className="absolute left-1/2 top-1/2 h-[2px] w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-plum ring-1 ring-ivory" />
+                )}
+              </button>
+              );
+            })}
           </div>
         </fieldset>
       )}
