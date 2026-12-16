@@ -18,6 +18,10 @@ const VELOCIDAD_MAX = 2600;
 const TOQUES = ["¡Ey!", "¡Jiji!", "¡Oye!", "¡Cosquillas!", "¡Feliz Navidad!"];
 const VUELO = ["¡Wiii!", "¡Aaah!", "¡Yujuu!"];
 
+// Dibujos del duende (public/temporada/duende): uno por cara y dos pasos para caminar. Se
+// muestran todos encimados y globals.css deja visible el que toca según data-estado y data-cara.
+const FOTOS = ["normal", "paso-a", "paso-b", "sorpresa", "mareado", "enojado"] as const;
+
 const entre = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const alAzar = (lista: string[]) => lista[Math.floor(Math.random() * lista.length)] ?? "";
 
@@ -295,61 +299,20 @@ export function Duende() {
     <div ref={raiz} aria-hidden="true" className="duende" data-estado="camina" data-cara="normal">
       <span ref={globo} className="duende-globo" />
       <div ref={giro} className="duende-giro">
-        <svg className="duende-cuerpo" viewBox="0 0 64 88" width="64" height="88">
-          {/* Pierna de atrás */}
-          <g className="duende-pierna duende-pierna-b">
-            <rect x="25" y="58" width="6" height="20" rx="2" fill="#fff" />
-            <path d="M25 62h6M25 67h6M25 72h6" stroke="#c8303b" strokeWidth="2.6" />
-            <path d="M24 77h9c4 0 6-3 8-1-1 3-4 5-8 5h-9z" fill="#1f5c34" />
-          </g>
-          {/* Pierna de adelante */}
-          <g className="duende-pierna duende-pierna-a">
-            <rect x="31" y="58" width="6" height="20" rx="2" fill="#fff" />
-            <path d="M31 62h6M31 67h6M31 72h6" stroke="#c8303b" strokeWidth="2.6" />
-            <path d="M30 77h9c4 0 6-3 8-1-1 3-4 5-8 5h-9z" fill="#2f8a4c" />
-          </g>
-          {/* Traje con el borde en picos */}
-          <path d="M23 38c2-3 16-3 18 0l3 22-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3z" fill="#2f8a4c" />
-          <rect x="21.5" y="50" width="21" height="4" rx="1" fill="#5a3418" />
-          <rect x="30" y="49.5" width="5" height="5" rx="1" fill="none" stroke="#e8c07a" strokeWidth="1.4" />
-          {/* Cabeza */}
-          <path d="M23 25l-7-4 5 8z" fill="#f2bf95" />
-          <circle cx="32" cy="27" r="10" fill="#f6cfa8" />
-          <circle cx="41.6" cy="28" r="1.6" fill="#f2a98a" />
-          <circle cx="37" cy="30.5" r="1.8" fill="#f4a0a0" opacity="0.7" />
-          {/* Caras: una por estado, se muestra la de data-cara */}
-          <g className="duende-cara">
-            <g className="cara-normal">
-              <circle cx="36.5" cy="25.5" r="1.2" fill="#2a1c14" />
-              <path d="M34 32.5c1.5 1.2 3.5 1.2 5 0" stroke="#a5523f" strokeWidth="1.1" fill="none" strokeLinecap="round" />
-            </g>
-            <g className="cara-sorpresa">
-              <circle cx="36.5" cy="25.2" r="1.7" fill="#2a1c14" />
-              <circle cx="36.5" cy="33" r="1.5" fill="#a5523f" />
-            </g>
-            <g className="cara-mareado">
-              <path d="M35 24l3 3M38 24l-3 3" stroke="#2a1c14" strokeWidth="1.1" strokeLinecap="round" />
-              <path d="M33.5 33c1-1 2 1 3 0s2 1 3 0" stroke="#a5523f" strokeWidth="1.1" fill="none" strokeLinecap="round" />
-            </g>
-            <g className="cara-enojado">
-              <circle cx="36.5" cy="25.8" r="1.2" fill="#2a1c14" />
-              <path d="M34.3 22.6l4.4 1.8" stroke="#2a1c14" strokeWidth="1.2" strokeLinecap="round" />
-              <path d="M34 33.6c1.5-1.2 3.5-1.2 5 0" stroke="#a5523f" strokeWidth="1.1" fill="none" strokeLinecap="round" />
-            </g>
-          </g>
-          {/* Gorro con cascabel */}
-          <path d="M21 22c1-9 8-14 15-13 4 1 6 4 6 9z" fill="#2f8a4c" />
-          <path d="M23 13c-3-5-8-8-13-7 3 2 6 6 8 11z" fill="#2f8a4c" />
-          <circle cx="9.5" cy="6.5" r="3" fill="#e8c07a" />
-          <rect x="20" y="19" width="23.5" height="4.5" rx="2.2" fill="#c8303b" />
-          {/* Brazo y regalo */}
-          <rect x="39" y="38" width="15" height="13" rx="1.5" fill="#c8303b" />
-          <rect x="45" y="38" width="3" height="13" fill="#e8c07a" />
-          <rect x="39" y="43" width="15" height="3" fill="#e8c07a" />
-          <path d="M46.5 38c-3-4-7-3-5 0zM46.5 38c3-4 7-3 5 0z" fill="#e8c07a" />
-          <path d="M33 40c3 1 6 3 7 6" stroke="#2f8a4c" strokeWidth="4.5" strokeLinecap="round" fill="none" />
-          <circle cx="40.5" cy="46.5" r="2.4" fill="#f6cfa8" />
-        </svg>
+        <div className="duende-cuerpo">
+          {FOTOS.map((foto) => (
+            <img
+              key={foto}
+              className={`duende-foto duende-foto-${foto}`}
+              src={`/temporada/duende/${foto}.webp`}
+              alt=""
+              width={139}
+              height={240}
+              draggable={false}
+              decoding="async"
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

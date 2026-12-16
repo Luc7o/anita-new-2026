@@ -652,23 +652,33 @@ html.tema-navidad .logo-e::before {
 @media (max-width: 1023px) {
   /* En celular pasa por encima de la barra de atajos de abajo, y algo más chico. */
   .duende { bottom: calc(env(safe-area-inset-bottom) + 4.25rem); }
-  .duende svg { width: 48px; height: 66px; }
+  .duende-cuerpo { width: 42px; height: 72px; }
 }
 .duende-giro { transform-origin: 50% 55%; }
-.duende-cuerpo { display: block; overflow: visible; }
-.duende-pierna { transform-box: fill-box; transform-origin: 50% 0; }
-.duende[data-estado="camina"] .duende-cuerpo { animation: duende-saltito 0.45s ease-in-out infinite alternate; }
-.duende[data-estado="camina"] .duende-pierna { animation: duende-paso 0.45s ease-in-out infinite alternate; }
-.duende[data-estado="corre"] .duende-cuerpo { animation: duende-saltito 0.18s ease-in-out infinite alternate; }
-.duende[data-estado="corre"] .duende-pierna { animation: duende-paso 0.18s ease-in-out infinite alternate; }
-.duende[data-estado="agarrado"] .duende-pierna { animation: duende-pataleo 0.16s ease-in-out infinite alternate; }
-.duende[data-estado="mareado"] .duende-cuerpo { animation: duende-tambaleo 0.5s ease-in-out infinite alternate; }
-.duende[data-estado] .duende-pierna-b { animation-direction: alternate-reverse; }
-.duende-cara > g { display: none; }
-.duende[data-cara="normal"] .cara-normal,
-.duende[data-cara="sorpresa"] .cara-sorpresa,
-.duende[data-cara="mareado"] .cara-mareado,
-.duende[data-cara="enojado"] .cara-enojado { display: inline; }
+.duende-cuerpo { position: relative; width: 56px; height: 96px; }
+.duende-foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* Una foto por cara; caminando tranquilo alterna paso, de pie, el otro paso, de pie. */
+.duende[data-cara="normal"] .duende-foto-normal,
+.duende[data-cara="sorpresa"] .duende-foto-sorpresa,
+.duende[data-cara="mareado"] .duende-foto-mareado,
+.duende[data-cara="enojado"] .duende-foto-enojado { opacity: 1; }
+.duende[data-estado="camina"][data-cara="normal"] .duende-foto-paso-a { animation: duende-cuadro-a 0.56s steps(1) infinite; }
+.duende[data-estado="camina"][data-cara="normal"] .duende-foto-normal { animation: duende-cuadro-pie 0.56s steps(1) infinite; }
+.duende[data-estado="camina"][data-cara="normal"] .duende-foto-paso-b { animation: duende-cuadro-b 0.56s steps(1) infinite; }
+.duende[data-estado="camina"] .duende-cuerpo { animation: duende-saltito 0.28s ease-in-out infinite alternate; }
+.duende[data-estado="corre"] .duende-cuerpo { animation: duende-saltito 0.12s ease-in-out infinite alternate; }
+.duende[data-estado="agarrado"] .duende-cuerpo { animation: duende-pataleo 0.16s ease-in-out infinite alternate; }
+.duende[data-estado="mareado"] .duende-cuerpo { animation: duende-tambaleo 0.5s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 .duende-globo {
   position: absolute;
   bottom: calc(100% + 4px);
@@ -690,13 +700,12 @@ html.tema-navidad .logo-e::before {
   from { transform: translateY(0); }
   to { transform: translateY(-3px); }
 }
-@keyframes duende-paso {
-  from { transform: rotate(-22deg); }
-  to { transform: rotate(22deg); }
-}
+@keyframes duende-cuadro-a { 0% { opacity: 1; } 25% { opacity: 0; } }
+@keyframes duende-cuadro-pie { 0% { opacity: 0; } 25% { opacity: 1; } 50% { opacity: 0; } 75% { opacity: 1; } }
+@keyframes duende-cuadro-b { 0% { opacity: 0; } 50% { opacity: 1; } 75% { opacity: 0; } }
 @keyframes duende-pataleo {
-  from { transform: rotate(-35deg); }
-  to { transform: rotate(35deg); }
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
 }
 @keyframes duende-tambaleo {
   from { transform: rotate(-8deg); }
