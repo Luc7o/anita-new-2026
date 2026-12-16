@@ -43,5 +43,11 @@ Lleva dos huellas: la de la llave de subida y la que da Google al firmar
 
 ## Imágenes para la ficha
 
-`play-store/`: ícono 512×512 y gráfico destacado 1024×500. Faltan capturas del celular
-(mínimo 2), que se sacan con la app abierta.
+`play-store/`: ícono 512×512, gráfico destacado 1024×500 y tres capturas del celular
+(1080×1920). Los textos de la ficha y lo que falta configurar en la Play Console están en
+`play-store/FICHA.md`.
+
+## La app del panel
+
+La del panel admin (ventas presenciales) está aparte, en `android-panel/`: no va a la Play
+Store, se instala con el APK de GitHub → Releases → «App Panel».

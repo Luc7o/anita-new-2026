@@ -1,0 +1,80 @@
+# Arma la app del panel admin (carpeta android-panel/) para la tablet o el celular de las ventas
+# presenciales y la deja para descargar en GitHub → Releases → «App Panel». No va a la Play
+# Store: se instala directo con el APK. Corre cuando cambia algo en android-panel/ en main, o a
+# mano desde Actions → «App Panel» → Run workflow.
+#
+# Usa la misma llave que la app de la tienda: los secretos ANDROID_FIRMA_JKS y
+# ANDROID_FIRMA_CLAVE (ver app-android.yml).
+name: App Panel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android-panel/**"
+      - ".github/workflows/app-panel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write # para crear el release con el APK
+
+concurrency:
+  group: app-panel
+  cancel-in-progress: true
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar la llave de firma
+        env:
+          JKS: ${{ secrets.ANDROID_FIRMA_JKS }}
+          CLAVE: ${{ secrets.ANDROID_FIRMA_CLAVE }}
+        run: |
+          if [ -z "$JKS" ] || [ -z "$CLAVE" ]; then
+            echo "::error::Faltan los secretos ANDROID_FIRMA_JKS y ANDROID_FIRMA_CLAVE (ver app-android.yml)."
+            exit 1
+          fi
+          mkdir -p android/firma
+          echo "$JKS" | base64 -d > android/firma/subida.jks
+          printf 'archivo=subida.jks\nalias=subida\nclave=%s\n' "$CLAVE" > android/firma/firma.properties
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Armar el APK
+        working-directory: android-panel
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          version=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          mkdir -p ../salida
+          cp app/build/outputs/apk/release/app-release.apk "../salida/anita-panel-${version}.apk"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Un solo release que se reemplaza en cada armado: siempre está la última app.
+          gh release delete app-panel --yes --cleanup-tag 2>/dev/null || true
+          gh release create app-panel salida/* \
+            --title "App Panel (versión ${VERSION})" \
+            --target "${GITHUB_SHA}" \
+            --latest=false \
+            --notes "App del panel admin para la tablet o el celular de ventas, armada desde ${GITHUB_SHA::7}.
+
+          **Instalar:** abre esta página en la tablet, toca **anita-panel-${VERSION}.apk**, ábrelo y acepta «instalar apps de origen desconocido» para Chrome. Aparece como **Anita Panel**.
+
+          **Actualizar:** instala el APK nuevo encima; no se pierde la sesión. Necesita Chrome actualizado en la tablet."
+
+      - name: Borrar la llave del runner
+        if: always()
+        run: rm -rf android/firma
