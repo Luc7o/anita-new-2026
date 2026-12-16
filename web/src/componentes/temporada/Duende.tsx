@@ -18,9 +18,11 @@ const VELOCIDAD_MAX = 2600;
 const TOQUES = ["¡Ey!", "¡Jiji!", "¡Oye!", "¡Cosquillas!", "¡Feliz Navidad!"];
 const VUELO = ["¡Wiii!", "¡Aaah!", "¡Yujuu!"];
 
-// Dibujos del duende (public/temporada/duende): uno por cara y dos pasos para caminar. Se
-// muestran todos encimados y globals.css deja visible el que toca según data-estado y data-cara.
-const FOTOS = ["normal", "paso-a", "paso-b", "sorpresa", "mareado", "enojado"] as const;
+// Dibujo del duende en piezas (public/temporada/duende), todas del mismo tamaño para que calcen
+// encimadas: las dos piernas, que giran desde la cadera al caminar y patalear, y un cuerpo por
+// cara; globals.css deja visible el cuerpo que toca según data-cara.
+const PIERNAS = ["atras", "adelante"] as const;
+const CARAS = ["normal", "sorpresa", "mareado", "enojado"] as const;
 
 const entre = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const alAzar = (lista: string[]) => lista[Math.floor(Math.random() * lista.length)] ?? "";
@@ -300,11 +302,23 @@ export function Duende() {
       <span ref={globo} className="duende-globo" />
       <div ref={giro} className="duende-giro">
         <div className="duende-cuerpo">
-          {FOTOS.map((foto) => (
+          {PIERNAS.map((pierna) => (
             <img
-              key={foto}
-              className={`duende-foto duende-foto-${foto}`}
-              src={`/temporada/duende/${foto}.webp`}
+              key={pierna}
+              className={`duende-foto duende-pierna duende-pierna-${pierna}`}
+              src={`/temporada/duende/pierna-${pierna}.webp`}
+              alt=""
+              width={139}
+              height={240}
+              draggable={false}
+              decoding="async"
+            />
+          ))}
+          {CARAS.map((cara) => (
+            <img
+              key={cara}
+              className={`duende-foto duende-foto-${cara}`}
+              src={`/temporada/duende/cuerpo-${cara}.webp`}
               alt=""
               width={139}
               height={240}
