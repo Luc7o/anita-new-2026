@@ -54,6 +54,8 @@ class ItemCarrito(db.Model):
             "talla": self.talla,
             "color": self.color,
             "subtotal": self.subtotal,
+            # Tope del botón «+» en el carrito (una sola línea por variante: todo su stock).
+            "disponible": max(self.variante.stock or 0, 0),
         }
 
     def __repr__(self):

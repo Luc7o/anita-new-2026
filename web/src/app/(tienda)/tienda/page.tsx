@@ -152,12 +152,14 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
 
   // Filtros activos como etiquetas que se quitan con un clic.
   const etiquetas = [
+    // La búsqueda también se puede quitar, sin perder los demás filtros.
+    ...(f.q ? [{ texto: `Búsqueda: ${f.q}`, href: enlace(f, { q: undefined }) }] : []),
     ...f.colores.map((c) => ({ texto: c, href: enlace(f, { colores: alternar(f.colores, c) }) })),
     ...f.tallas.map((t) => ({ texto: `Talla ${t}`, href: enlace(f, { tallas: alternar(f.tallas, t) }) })),
     ...f.generos.map((g) => ({ texto: GENEROS.find((x) => x.valor === g)!.texto, href: enlace(f, { generos: alternar(f.generos, g) }) })),
     ...(textoPrecio ? [{ texto: textoPrecio, href: sinPrecio }] : []),
   ];
-  const sinFiltros = enlace(f, { colores: [], tallas: [], generos: [], precioMin: undefined, precioMax: undefined });
+  const sinFiltros = enlace(f, { q: undefined, colores: [], tallas: [], generos: [], precioMin: undefined, precioMax: undefined });
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -172,16 +174,16 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
 
       <nav aria-label="Categorías" className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 text-sm [scrollbar-width:none] sm:mx-0 sm:px-0">
         <Link
-          href={enlace(f, { categoria: undefined, oferta: false })}
-          aria-current={!f.categoria && !f.oferta ? "true" : undefined}
-          className={`shrink-0 rounded-full px-4 py-2 font-semibold ${!f.categoria && !f.oferta ? "bg-lilac text-plum" : "hover:bg-plum/5"}`}
+          href={enlace(f, { categoria: undefined, oferta: false, q: undefined })}
+          aria-current={!f.categoria && !f.oferta && !f.q ? "true" : undefined}
+          className={`shrink-0 rounded-full px-4 py-2 font-semibold ${!f.categoria && !f.oferta && !f.q ? "bg-lilac text-plum" : "hover:bg-plum/5"}`}
         >
           Todo
         </Link>
         {categorias.map((c) => (
           <Link
             key={c.slug}
-            href={enlace(f, { categoria: c.slug })}
+            href={enlace(f, { categoria: c.slug, q: undefined })}
             aria-current={f.categoria === c.slug ? "true" : undefined}
             className={`shrink-0 rounded-full px-4 py-2 font-semibold ${f.categoria === c.slug ? "bg-lilac text-plum" : "hover:bg-plum/5"}`}
           >
@@ -189,7 +191,7 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
           </Link>
         ))}
         <Link
-          href={enlace(f, { oferta: !f.oferta })}
+          href={enlace(f, { oferta: !f.oferta, q: undefined })}
           aria-current={f.oferta ? "true" : undefined}
           className={`shrink-0 rounded-full px-4 py-2 font-semibold ${f.oferta ? "bg-lilac text-plum" : "hover:bg-plum/5"}`}
         >
@@ -299,7 +301,7 @@ export default async function Tienda({ searchParams }: PageProps<"/tienda">) {
         <div className="mt-16 text-center">
           <p className="font-display text-2xl font-bold">No encontramos productos</p>
           <p className="mt-2 text-plum-soft">
-            {hayFiltros(f) ? "Ningún producto cumple todos los filtros elegidos." : "Prueba con otra categoría o quita la búsqueda."}
+            {hayFiltros(f) ? "Ningún producto cumple todos los filtros elegidos." : "Prueba con otra palabra o mira toda la tienda."}
           </p>
           <Link href={hayFiltros(f) ? sinFiltros : "/tienda"} className="btn-primary mt-6 inline-flex px-6">
             {hayFiltros(f) ? "Quitar los filtros" : "Ver toda la tienda"}

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, avg, count, desc, eq, exists, gte, ilike, inArray, isNotNull, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, avg, count, desc, eq, exists, gte, inArray, isNotNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { categorias, colores, detallesPedido, imagenesProducto, pedidos, productos, resenas, tallas, variantesProducto } from "@/db/schema";
 import { calcularPrecios, type Precios } from "./precio";
@@ -230,14 +230,32 @@ function condicionesBase(filtros: FiltrosTienda): SQL[] {
   const condiciones: SQL[] = [eq(productos.activo, true)];
   if (filtros.categoria) condiciones.push(eq(categorias.slug, filtros.categoria));
   if (filtros.oferta) condiciones.push(isNotNull(productos.precioOferta), sql`${productos.precioOferta} < ${productos.precio}`);
-  const q = filtros.q?.trim().slice(0, 80);
-  if (q) {
-    const patron = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    // unaccent no está instalada: se compara sin distinguir mayúsculas (ILIKE).
-    condiciones.push(or(ilike(productos.nombre, patron), ilike(productos.descripcion, patron))!);
+  // Cada palabra buscada debe aparecer en el nombre o la descripción, en cualquier orden:
+  // «cinturon negro» encuentra «Cinturón de cuero negro».
+  const palabras = normalizarBusqueda(filtros.q ?? "").split(" ").filter(Boolean).slice(0, 8);
+  for (const palabra of palabras) {
+    const patron = `%${palabra}%`;
+    condiciones.push(or(sql`${sinTildes(productos.nombre)} like ${patron}`, sql`${sinTildes(productos.descripcion)} like ${patron}`)!);
   }
   return condiciones;
 }
+
+/** «Cinturón-Niño» -> «cinturon nino»: minúsculas, sin tildes ni signos (solo letras, números y espacios). */
+export function normalizarBusqueda(texto: string) {
+  return texto
+    .slice(0, 80)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+// Lo mismo que normalizarBusqueda, pero en la base (unaccent no está instalada: se usa translate).
+const CON_TILDE = "áàäâãéèëêíìïîóòöôõúùüûñçÁÀÄÂÃÉÈËÊÍÌÏÎÓÒÖÔÕÚÙÜÛÑÇ";
+const SIN_TILDE = "aaaaaeeeeiiiiooooouuuuncaaaaaeeeeiiiiooooouuuunc";
+const sinTildes = (columna: typeof productos.nombre | typeof productos.descripcion) =>
+  sql`regexp_replace(lower(translate(coalesce(${columna}, ''), ${CON_TILDE}, ${SIN_TILDE})), '[^a-z0-9]+', ' ', 'g')`;
 
 export async function listarProductos(filtros: FiltrosTienda) {
   const condiciones = condicionesBase(filtros);

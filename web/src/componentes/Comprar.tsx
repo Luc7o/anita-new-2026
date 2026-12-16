@@ -27,6 +27,10 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
   const hayStock = (t: string | null, c: string | null) =>
     variantes.length === 0 ||
     variantes.some((v) => (t === null || v.talla === t) && (c === null || v.color === c) && v.stock > 0);
+  // Tope del botón «+»: lo que hay de la talla y color elegidos (sin elegir aún, lo más que haya de alguna).
+  const coinciden = variantes.filter((v) => (talla === null || v.talla === talla) && (color === null || v.color === color));
+  const maximo = variantes.length === 0 ? 99 : Math.min(99, Math.max(0, ...coinciden.map((v) => v.stock)));
+  const unidades = Math.max(1, Math.min(cantidad, maximo));
 
   async function agregar(irAlCheckout: boolean) {
     setError("");
@@ -41,6 +45,7 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
     }
     setEnviando(true);
     // Carrito de invitado en el navegador; al tener sesión se fusiona con la cuenta.
+    const cantidad = unidades;
     const lineas = leerLineas();
     const igual = lineas.find((l) => mismaLinea(l, { producto_id: productoId, talla, color }));
     const key = igual?.key ?? crypto.randomUUID();
@@ -133,13 +138,16 @@ export function Comprar({ productoId, tallas, colores, variantes, sinStock }: {
 
       <div role="group" aria-label="Cantidad" className="flex items-center gap-3">
         <span className="text-sm font-semibold">Cantidad</span>
-        <button type="button" aria-label="Restar una unidad" onClick={() => setCantidad((n) => Math.max(1, n - 1))} className="h-11 w-11 rounded-xl border border-plum/20 text-lg">
+        <button type="button" aria-label="Restar una unidad" disabled={unidades <= 1} onClick={() => setCantidad(Math.max(1, unidades - 1))} className="h-11 w-11 rounded-xl border border-plum/20 text-lg disabled:cursor-not-allowed disabled:opacity-40">
           −
         </button>
-        <span className="w-6 text-center font-bold tabular-nums">{cantidad}</span>
-        <button type="button" aria-label="Sumar una unidad" onClick={() => setCantidad((n) => Math.min(99, n + 1))} className="h-11 w-11 rounded-xl border border-plum/20 text-lg">
+        <span className="w-6 text-center font-bold tabular-nums">{unidades}</span>
+        <button type="button" aria-label="Sumar una unidad" disabled={unidades >= maximo} onClick={() => setCantidad(Math.min(maximo, unidades + 1))} className="h-11 w-11 rounded-xl border border-plum/20 text-lg disabled:cursor-not-allowed disabled:opacity-40">
           +
         </button>
+        {variantes.length > 0 && !faltaElegir && unidades >= maximo && maximo > 0 && (
+          <span className="text-sm text-plum-soft">{maximo === 1 ? "Queda 1" : `Quedan ${maximo}`}</span>
+        )}
       </div>
 
       {/* En celular los dos botones quedan fijos abajo, donde llega el pulgar. */}

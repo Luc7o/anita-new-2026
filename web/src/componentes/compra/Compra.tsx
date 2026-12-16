@@ -20,6 +20,8 @@ export type ItemCarrito = {
   talla: string | null;
   color: string | null;
   subtotal: number;
+  /** Unidades que caben en el stock para esta línea: el «+» no pasa de ahí. */
+  disponible?: number;
   problema?: string | null;
 };
 

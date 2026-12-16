@@ -162,7 +162,7 @@ export default function AdminReclamaciones() {
   const [busqueda, setBusqueda] = useState("");
   const pag = usePaginacion(reclamos.filter((r) => coincide(busqueda, r.codigo, r.consumidor_nombre, r.tipo, r.consumidor_email, r.consumidor_documento)), 10);
   const [filtro, setFiltro] = useState("pendiente");
-  useEffect(() => { pag.setPagina(1); }, [filtro]);
+  useEffect(() => { pag.setPagina(1); }, [filtro, busqueda]);
   const [cargando, setCargando] = useState(true);
   const [seleccionado, setSeleccionado] = useState(null);
 

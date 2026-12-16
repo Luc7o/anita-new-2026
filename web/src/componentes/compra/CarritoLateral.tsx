@@ -251,7 +251,7 @@ function Contenido({ pedirCierre }: { pedirCierre: () => void }) {
                       <div className="flex items-center rounded-lg border border-plum/15">
                         <button type="button" onClick={() => conLinea(item.id, () => cambiarCantidad(item.id, item.cantidad - 1))} disabled={ocupado} aria-label={`Restar una unidad de ${p.nombre}`} className="grid h-9 w-9 place-items-center hover:text-berry disabled:opacity-50">−</button>
                         <span className="w-6 text-center text-sm font-bold tabular-nums" aria-live="polite">{item.cantidad}</span>
-                        <button type="button" onClick={() => conLinea(item.id, () => cambiarCantidad(item.id, item.cantidad + 1))} disabled={ocupado} aria-label={`Sumar una unidad de ${p.nombre}`} className="grid h-9 w-9 place-items-center hover:text-berry disabled:opacity-50">+</button>
+                        <button type="button" onClick={() => conLinea(item.id, () => cambiarCantidad(item.id, item.cantidad + 1))} disabled={ocupado || (item.disponible !== undefined && item.cantidad >= item.disponible)} aria-label={`Sumar una unidad de ${p.nombre}`} className="grid h-9 w-9 place-items-center hover:text-berry disabled:opacity-50">+</button>
                       </div>
                       <span className="precio">{soles(item.subtotal)}</span>
                     </div>
