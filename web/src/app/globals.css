@@ -515,3 +515,25 @@ a, button, summary, label, [role="button"] { touch-action: manipulation; }
 @media (max-width: 639px) {
   html:has(.barra-compra) body { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
+
+/* Carrusel en bucle de «Ofertas de la semana» (portada). */
+@keyframes carrusel-correr {
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .carrusel-cinta {
+    animation: carrusel-correr var(--duracion, 40s) linear infinite;
+  }
+  .carrusel:hover .carrusel-cinta,
+  .carrusel:focus-within .carrusel-cinta {
+    animation-play-state: paused;
+  }
+}
+/* Sin animación (reducir movimiento): se puede deslizar a mano, sin barra visible. */
+@media (prefers-reduced-motion: reduce) {
+  .carrusel {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .carrusel::-webkit-scrollbar { display: none; }
+}

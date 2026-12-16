@@ -14,6 +14,8 @@ export const revalidate = 60;
 
 function Ofertas({ ofertas }: { ofertas: ProductoResumen[] }) {
   if (ofertas.length === 0) return null;
+  // Con pocas ofertas se repiten hasta llenar la pantalla, para que el bucle no deje huecos.
+  const vuelta = Array.from({ length: Math.ceil(8 / ofertas.length) }, () => ofertas).flat();
   return (
     <section className="regla mx-auto max-w-7xl px-4 pb-18 pt-14 sm:px-8">
       <div className="revelar mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -24,12 +26,21 @@ function Ofertas({ ofertas }: { ofertas: ProductoResumen[] }) {
           Ver todas <IconoFlecha size={16} />
         </Link>
       </div>
-      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 pt-3 sm:mx-0 sm:px-0">
-        {ofertas.map((p, i) => (
-          <div key={p.id} className="w-[72%] shrink-0 snap-start sm:w-[44%] lg:w-[23.5%]">
-            <TarjetaProducto producto={p} indice={i} />
-          </div>
-        ))}
+      {/* Carrusel en bucle: la lista va dos veces seguidas y la cinta se corre la mitad de su
+          ancho, así el final empalma con el inicio sin salto. Se pausa con el mouse encima o al
+          enfocar una tarjeta con el teclado; la segunda copia no se lee ni se enfoca. */}
+      <div className="carrusel -mx-4 overflow-hidden pb-2 pt-3 sm:mx-0" role="region" aria-label="Ofertas de la semana">
+        <div className="carrusel-cinta flex w-max" style={{ "--duracion": `${vuelta.length * 5}s` } as React.CSSProperties}>
+          {[0, 1].map((copia) => (
+            <div key={copia} className="flex" aria-hidden={copia === 1 || undefined} inert={copia === 1 || undefined}>
+              {vuelta.map((p, i) => (
+                <div key={`${copia}-${i}`} className="w-[64vw] shrink-0 pr-4 sm:w-[300px]">
+                  <TarjetaProducto producto={p} indice={copia === 0 && i < 4 ? i : 0} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
