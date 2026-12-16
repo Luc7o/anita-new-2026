@@ -8,6 +8,7 @@ import { PUEDE_GESTIONAR_CONFIGURACION } from "../../roles.js";
 import MapaTienda from "../../components/MapaTienda.jsx";
 import { urlMapaEnlace } from "../../utils/mapa.js";
 import { IconPlus } from "../../components/Icons.jsx";
+import Desplegable from "../../components/Desplegable.jsx";
 
 // Sede adicional vacía. `clave` solo sirve para React; `id` llega del servidor en las ya guardadas.
 const sedeNueva = () => ({ clave: crypto.randomUUID(), nombre: "", direccion: "", referencia: "", ciudad: "Huancayo", horario_atencion: "", maps_url: "" });
@@ -40,6 +41,8 @@ export default function AdminConfiguracion() {
   const [form, setForm] = useState(CAMPOS_VACIOS);
   // Sedes adicionales (la principal son los campos de «Tienda física»). Se guardan con el resto.
   const [sedes, setSedes] = useState([]);
+  // Tema de temporada de la tienda (Navidad…). Se guarda con el resto (migración 010).
+  const [tema, setTema] = useState({ tema: "ninguno", franja: "", nieve: true, hasta: "" });
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState(null); // { ok, texto }
@@ -58,6 +61,7 @@ export default function AdminConfiguracion() {
         Object.keys(CAMPOS_VACIOS).forEach((k) => { limpio[k] = d[k] || ""; });
         setForm(limpio);
         setSedes((d.sedes || []).map((sd) => ({ ...sd, clave: `s${sd.id}` })));
+        if (d.tema_temporada) setTema(d.tema_temporada);
       })
       .catch((err) => setErrorCarga(err.message))
       .finally(() => setCargando(false));
@@ -107,8 +111,10 @@ export default function AdminConfiguracion() {
       const r = await api.adminActualizarConfiguracionTienda({
         ...form,
         sedes: sedes.map(({ clave, ...sd }) => sd),
+        tema_temporada: tema,
       });
       setSedes((r.sedes || []).map((sd) => ({ ...sd, clave: `s${sd.id}` })));
+      if (r.tema_temporada) setTema(r.tema_temporada);
       toast.success("Configuración guardada. La tienda ya muestra los datos nuevos.");
     } catch (err) {
       setAviso({ ok: false, texto: err.message });
@@ -298,6 +304,38 @@ export default function AdminConfiguracion() {
             {sedes.length > 0 && (
               <p className="text-xs text-plum-soft/70">Recuerda presionar «Guardar configuración» para publicar los cambios de las sedes.</p>
             )}
+          </section>
+
+          <section className="glass space-y-4 rounded-2xl p-6 lg:col-span-2" aria-labelledby="cfg-tema">
+            <div>
+              <h2 id="cfg-tema" className="text-base font-bold text-plum">Tema de temporada</h2>
+              <p className="text-xs text-plum-soft/70">Cambia el aspecto de la tienda por unas fechas. Pasada la fecha de fin, vuelve sola a la normalidad.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="cfg-tema-tipo" className="mb-1 block text-xs font-medium text-plum-soft">Tema</label>
+                <Desplegable id="cfg-tema-tipo" value={tema.tema} onChange={(e) => setTema({ ...tema, tema: e.target.value })} className={claseInput}>
+                  <option value="ninguno">Ninguno (la tienda de siempre)</option>
+                  <option value="navidad">Navidad · Noche roja con nieve</option>
+                </Desplegable>
+              </div>
+              <Campo id="cfg-tema-hasta" etiqueta="Hasta (incluido)" type="date" value={tema.hasta}
+                onChange={(e) => setTema({ ...tema, hasta: e.target.value })}
+                ayuda="Vacío: queda puesto hasta que lo cambies." />
+            </div>
+            {tema.tema !== "ninguno" && (
+              <>
+                <Campo id="cfg-tema-franja" etiqueta="Texto de la franja de arriba" maxLength={160}
+                  placeholder="Feliz Navidad ✦ Ofertas de temporada en Anita New Style"
+                  value={tema.franja} onChange={(e) => setTema({ ...tema, franja: e.target.value })}
+                  ayuda="Vacío: se usa el texto de ejemplo." />
+                <label className="flex items-center gap-2.5 text-sm text-plum">
+                  <input type="checkbox" checked={tema.nieve} onChange={(e) => setTema({ ...tema, nieve: e.target.checked })} className="h-4 w-4 accent-[#a53694]" />
+                  Copos de nieve cayendo (cada cliente puede quitarlos)
+                </label>
+              </>
+            )}
+            <p className="text-xs text-plum-soft/70">La tienda tarda hasta 5 minutos en mostrar el cambio.</p>
           </section>
 
           <section className="glass space-y-3 rounded-2xl p-6">

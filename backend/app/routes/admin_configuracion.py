@@ -6,6 +6,7 @@ from app.models import ConfiguracionTienda
 from app.utils.decorators import requiere_roles
 from app.utils.correo import enviar_correo, resend_configurado
 from app.utils.sedes import guardar_sedes, listar_sedes
+from app.utils.tema_temporada import guardar_tema, leer_tema
 from app.roles import PUEDE_GESTIONAR_CONFIGURACION, PUEDE_VER_CONFIGURACION
 
 bp = Blueprint("admin_configuracion", __name__, url_prefix="/api/admin/configuracion")
@@ -55,6 +56,7 @@ def obtener_configuracion_tienda():
 def _con_sedes(config):
     datos = config.to_dict()
     datos["sedes"] = [s.to_dict() for s in listar_sedes()]
+    datos["tema_temporada"] = leer_tema()
     return datos
 
 
@@ -93,6 +95,13 @@ def actualizar_configuracion_tienda():
     if "sedes" in data:
         try:
             guardar_sedes(data.get("sedes"))
+        except ValueError as e:
+            db.session.rollback()
+            return jsonify({"error": str(e)}), 400
+
+    if "tema_temporada" in data:
+        try:
+            guardar_tema(data.get("tema_temporada"))
         except ValueError as e:
             db.session.rollback()
             return jsonify({"error": str(e)}), 400

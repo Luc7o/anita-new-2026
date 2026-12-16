@@ -79,6 +79,16 @@ export const configuracionTienda = pgTable("configuracion_tienda", {
 	actualizadoEn: timestamp("actualizado_en", { mode: 'string' }),
 });
 
+// Tema de temporada (migración 010): registro único que edita el admin en Configuración.
+export const temaTemporada = pgTable("tema_temporada", {
+	id: integer().default(1).primaryKey().notNull(),
+	tema: varchar({ length: 20 }).default('ninguno').notNull(),
+	franja: varchar({ length: 160 }),
+	nieve: boolean().default(true).notNull(),
+	hasta: date({ mode: 'string' }),
+	actualizadoEn: timestamp("actualizado_en", { mode: 'string' }).notNull(),
+});
+
 // Sedes adicionales de la tienda física (migración 009). La principal es configuracion_tienda.
 export const sedes = pgTable("sedes", {
 	id: integer().primaryKey().generatedByDefaultAsIdentity({ name: "sedes_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 2147483647, cache: 1 }),

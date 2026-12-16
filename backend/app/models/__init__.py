@@ -18,6 +18,7 @@ from app.models.promocion import Promocion
 from app.models.reclamacion import Reclamacion
 from app.models.configuracion_tienda import ConfiguracionTienda
 from app.models.sede import Sede
+from app.models.tema_temporada import TemaTemporada
 from app.models.consentimiento import ConsentimientoPrivacidad
 from app.models.kpi import (
     EventoAnalitica,
@@ -30,6 +31,7 @@ from app.models.kpi import (
 
 __all__ = [
     "Sede",
+    "TemaTemporada",
     "ConsentimientoPrivacidad",
     "Rol",
     "UbigeoDepartamento",
