@@ -457,7 +457,14 @@ export default function AdminVentaPresencial() {
             )}
           </div>
           {escaneado && !aviso && <p role="status" className="mt-3 rounded-[10px] bg-exito/10 px-4 py-2.5 text-sm font-semibold text-exito">Agregado: {escaneado}</p>}
-          {camara && <EscanerCamara onClose={() => { setCamara(false); inputRef.current?.focus(); }} alLeer={(c) => escanearRef.current(c)} />}
+          {camara && (
+            <EscanerCamara
+              onClose={() => { setCamara(false); inputRef.current?.focus(); }}
+              alLeer={(c) => escanearRef.current(c)}
+              estado={aviso ? { texto: aviso, bien: false } : escaneado ? { texto: `Agregado: ${escaneado}`, bien: true } : null}
+              ayuda="Pon el código de la etiqueta dentro del recuadro. Cada producto que lea se agrega a la venta; puedes seguir escaneando."
+            />
+          )}
           {aviso && !seleccion && <p role="alert" className="mt-3 rounded-[10px] bg-peligro/10 px-4 py-2.5 text-sm font-semibold text-peligro">{aviso}</p>}
 
           {errorLista ? (
