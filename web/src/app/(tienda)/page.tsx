@@ -8,9 +8,9 @@ import { datosPortada } from "@/lib/portada";
 import { soles } from "@/lib/precio";
 import { COSTO_DELIVERY, MARCAS_TARJETA, enlaceWhatsApp } from "@/lib/tienda";
 
-// La portada se arma en el servidor y se guarda 60 s: llega completa en el primer HTML,
+// La portada se arma en el servidor y se guarda 5 minutos: llega completa en el primer HTML,
 // sin esqueletos de carga (antes eran cuatro pedidos a la API desde el navegador).
-export const revalidate = 60;
+export const revalidate = 300;
 
 function Ofertas({ ofertas }: { ofertas: ProductoResumen[] }) {
   if (ofertas.length === 0) return null;

@@ -11,7 +11,7 @@ export function Paginacion({ pagina, paginas, href }: { pagina: number; paginas:
   return (
     <nav aria-label="Páginas" className="paginacion flex items-center justify-center gap-0.5">
       {pagina > 1 ? (
-        <Link href={href(pagina - 1)} rel="prev" aria-label="Página anterior" className={flecha}>
+        <Link prefetch={false} href={href(pagina - 1)} rel="prev" aria-label="Página anterior" className={flecha}>
           <Chevron izquierda /> <span className="hidden sm:inline">Anterior</span>
         </Link>
       ) : (
@@ -26,14 +26,14 @@ export function Paginacion({ pagina, paginas, href }: { pagina: number; paginas:
             {n}
           </span>
         ) : (
-          <Link key={n} href={href(n)} aria-label={`Página ${n}`} className="grid h-10 min-w-10 place-items-center rounded-xl px-2 text-sm font-semibold tabular-nums text-plum/70 transition-colors hover:bg-plum/5 hover:text-plum">
+          <Link prefetch={false} key={n} href={href(n)} aria-label={`Página ${n}`} className="grid h-10 min-w-10 place-items-center rounded-xl px-2 text-sm font-semibold tabular-nums text-plum/70 transition-colors hover:bg-plum/5 hover:text-plum">
             {n}
           </Link>
         )
       )}
 
       {pagina < paginas ? (
-        <Link href={href(pagina + 1)} rel="next" aria-label="Página siguiente" className={flecha}>
+        <Link prefetch={false} href={href(pagina + 1)} rel="next" aria-label="Página siguiente" className={flecha}>
           <span className="hidden sm:inline">Siguiente</span> <Chevron />
         </Link>
       ) : (

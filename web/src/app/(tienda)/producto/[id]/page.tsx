@@ -13,9 +13,9 @@ import { obtenerProducto, relacionados, type ProductoDetalle } from "@/lib/catal
 import { soles } from "@/lib/precio";
 import { MARCA, URL_TIENDA } from "@/lib/sitio";
 
-// La página se arma en el servidor y se guarda 60 s: Google, WhatsApp y Facebook reciben
+// La página se arma en el servidor y se guarda 5 minutos: Google, WhatsApp y Facebook reciben
 // el HTML completo con nombre, precio y foto, sin ejecutar JavaScript.
-export const revalidate = 60;
+export const revalidate = 300;
 
 // Ninguna ficha se arma al compilar: cada una se genera en la primera visita y queda en caché.
 export function generateStaticParams() {
