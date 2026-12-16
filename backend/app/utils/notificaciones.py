@@ -118,6 +118,8 @@ def _datos_resumen(pedido):
 
     if pedido.tipo_entrega == "recojo":
         entrega = ["Recojo en tienda"]
+        if pedido.recojo_lugar:
+            entrega.append(pedido.recojo_lugar)
     else:
         entrega = ["Delivery a domicilio"]
         direccion = ", ".join(p for p in (pedido.envio_direccion, pedido.envio_distrito) if p)
@@ -320,8 +322,9 @@ def notificar_estado_pedido(pedido):
             f"Tu pedido {numero} está listo para recoger",
             "Tu pedido está listo para recoger",
             [
-                "Ya puedes retirar tu pedido en nuestra tienda. Cuando llegues, dile al personal "
-                "este código de 6 dígitos: sirve para comprobar que eres tú.",
+                (f"Ya puedes retirar tu pedido en {pedido.recojo_lugar}. " if pedido.recojo_lugar
+                 else "Ya puedes retirar tu pedido en nuestra tienda. ")
+                + "Cuando llegues, dile al personal este código de 6 dígitos: sirve para comprobar que eres tú.",
                 "No lo compartas con nadie más.",
             ],
             destacado=("Tu código de recojo", pedido.codigo_recojo),

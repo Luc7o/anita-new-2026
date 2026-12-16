@@ -97,6 +97,7 @@ def recojos_pendientes_cajero():
             "fecha_creacion": p.fecha_creacion.isoformat(),
             "estado": p.estado,
             "estado_label": p.estado_label,
+            "recojo_lugar": p.recojo_lugar,
         } for p in paginado.items],
         "total": paginado.total,
         "pagina_actual": paginado.page,

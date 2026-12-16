@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify
 from sqlalchemy.exc import SQLAlchemyError
 from app.extensions import db
 from app.models import ConfiguracionTienda
+from app.utils.sedes import listar_sedes
 
 bp = Blueprint("configuracion", __name__, url_prefix="/api/configuracion")
 
@@ -27,6 +28,7 @@ def tienda():
         datos = ConfiguracionTienda(nombre_comercial="Anita New Style", moneda="PEN").to_dict()
         cache = "no-store"
     datos.pop("actualizado_en", None)
+    datos["sedes"] = [s.to_dict() for s in listar_sedes()]
     respuesta = jsonify(datos)
     respuesta.headers["Cache-Control"] = cache
     return respuesta

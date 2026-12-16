@@ -7,6 +7,10 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { PUEDE_GESTIONAR_CONFIGURACION } from "../../roles.js";
 import MapaTienda from "../../components/MapaTienda.jsx";
 import { urlMapaEnlace } from "../../utils/mapa.js";
+import { IconPlus } from "../../components/Icons.jsx";
+
+// Sede adicional vacía. `clave` solo sirve para React; `id` llega del servidor en las ya guardadas.
+const sedeNueva = () => ({ clave: crypto.randomUUID(), nombre: "", direccion: "", referencia: "", ciudad: "Huancayo", horario_atencion: "", maps_url: "" });
 
 const CAMPOS_VACIOS = {
   nombre_comercial: "", logo_url: "",
@@ -34,6 +38,8 @@ export default function AdminConfiguracion() {
   const puedeEditar = PUEDE_GESTIONAR_CONFIGURACION.includes(usuario?.rol);
 
   const [form, setForm] = useState(CAMPOS_VACIOS);
+  // Sedes adicionales (la principal son los campos de «Tienda física»). Se guardan con el resto.
+  const [sedes, setSedes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState(null); // { ok, texto }
@@ -51,6 +57,7 @@ export default function AdminConfiguracion() {
         const limpio = {};
         Object.keys(CAMPOS_VACIOS).forEach((k) => { limpio[k] = d[k] || ""; });
         setForm(limpio);
+        setSedes((d.sedes || []).map((sd) => ({ ...sd, clave: `s${sd.id}` })));
       })
       .catch((err) => setErrorCarga(err.message))
       .finally(() => setCargando(false));
@@ -97,7 +104,11 @@ export default function AdminConfiguracion() {
     setGuardando(true);
     setAviso(null);
     try {
-      await api.adminActualizarConfiguracionTienda(form);
+      const r = await api.adminActualizarConfiguracionTienda({
+        ...form,
+        sedes: sedes.map(({ clave, ...sd }) => sd),
+      });
+      setSedes((r.sedes || []).map((sd) => ({ ...sd, clave: `s${sd.id}` })));
       toast.success("Configuración guardada. La tienda ya muestra los datos nuevos.");
     } catch (err) {
       setAviso({ ok: false, texto: err.message });
@@ -204,7 +215,7 @@ export default function AdminConfiguracion() {
           </section>
 
           <section className="glass space-y-3 rounded-2xl p-6 lg:col-span-2">
-            <h2 className="text-base font-bold text-plum">Tienda física</h2>
+            <h2 className="text-base font-bold text-plum">Tienda física <span className="font-normal text-plum-soft">· sede principal</span></h2>
             <Campo id="cfg-direccion" etiqueta="Dirección" maxLength={200}
               value={form.direccion} onChange={cambiar("direccion")} />
             <Campo id="cfg-referencia" etiqueta="Referencia" maxLength={200}
@@ -235,6 +246,58 @@ export default function AdminConfiguracion() {
             <Campo id="cfg-maps" etiqueta="Enlace de Google Maps (opcional)" maxLength={400} placeholder="https://..."
               ayuda="Solo si quieres un punto exacto. Acepta un enlace normal de Maps o la URL del código «Insertar un mapa»."
               value={form.maps_url} onChange={cambiar("maps_url")} />
+          </section>
+
+          <section className="glass space-y-4 rounded-2xl p-6 lg:col-span-2" aria-labelledby="cfg-sedes">
+            <div>
+              <h2 id="cfg-sedes" className="text-base font-bold text-plum">Otras sedes</h2>
+              <p className="text-xs text-plum-soft/70">
+                Se muestran en Nuestras tiendas y Contacto. Quien elige «Recojo en tienda» al comprar escoge en qué sede recoger.
+              </p>
+            </div>
+            {sedes.map((sd, i) => {
+              const cambiarSede = (campo) => (e) =>
+                setSedes((lista) => lista.map((x) => (x.clave === sd.clave ? { ...x, [campo]: e.target.value } : x)));
+              return (
+                <fieldset key={sd.clave} className="space-y-3 rounded-2xl border border-plum/10 p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <legend className="contents text-sm font-bold text-plum">Sede {i + 2}</legend>
+                    <button
+                      type="button"
+                      onClick={() => setSedes((lista) => lista.filter((x) => x.clave !== sd.clave))}
+                      className="text-xs font-semibold text-peligro hover:underline"
+                    >
+                      Quitar sede
+                    </button>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Campo id={`sede-${sd.clave}-nombre`} etiqueta="Nombre de la sede" maxLength={80} required
+                      placeholder="Ej.: Sede El Tambo" value={sd.nombre} onChange={cambiarSede("nombre")} />
+                    <Campo id={`sede-${sd.clave}-direccion`} etiqueta="Dirección" maxLength={200} required
+                      value={sd.direccion} onChange={cambiarSede("direccion")} />
+                    <Campo id={`sede-${sd.clave}-referencia`} etiqueta="Referencia" maxLength={200}
+                      value={sd.referencia} onChange={cambiarSede("referencia")} />
+                    <Campo id={`sede-${sd.clave}-ciudad`} etiqueta="Ciudad" maxLength={80}
+                      value={sd.ciudad} onChange={cambiarSede("ciudad")} />
+                    <Campo id={`sede-${sd.clave}-horario`} etiqueta="Horario de atención" maxLength={120}
+                      value={sd.horario_atencion} onChange={cambiarSede("horario_atencion")} />
+                    <Campo id={`sede-${sd.clave}-maps`} etiqueta="Enlace de Google Maps (opcional)" maxLength={400}
+                      placeholder="https://..." value={sd.maps_url} onChange={cambiarSede("maps_url")} />
+                  </div>
+                </fieldset>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setSedes((lista) => [...lista, sedeNueva()])}
+              className="inline-flex items-center gap-2 rounded-2xl border border-dashed border-plum/30 px-4 py-2.5 text-sm font-semibold text-plum transition-colors hover:border-plum hover:bg-plum/5"
+            >
+              <IconPlus size={16} />
+              Agregar sede
+            </button>
+            {sedes.length > 0 && (
+              <p className="text-xs text-plum-soft/70">Recuerda presionar «Guardar configuración» para publicar los cambios de las sedes.</p>
+            )}
           </section>
 
           <section className="glass space-y-3 rounded-2xl p-6">

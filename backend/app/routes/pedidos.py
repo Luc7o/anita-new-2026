@@ -21,6 +21,7 @@ from app.utils.pedidos_vencidos import (
 from app.utils.historial import cambiar_estado_pedido
 from app.utils.notificaciones import notificar_estado_pedido, notificar_pago_confirmado
 from app.models import IntentoPago
+from app.utils.sedes import resolver_recojo
 from app.utils.zona_entrega import (
     DEPARTAMENTO_ENTREGA,
     MENSAJE_FUERA_DE_ZONA,
@@ -138,6 +139,14 @@ def checkout():
         data["envio_provincia"] = PROVINCIA_ENTREGA
         data["envio_dpto"] = DEPARTAMENTO_ENTREGA
 
+    # Recojo: en qué sede (la principal si no se elige otra). Se valida aquí que exista.
+    sede_id, recojo_lugar = None, None
+    if tipo_entrega == "recojo":
+        try:
+            sede_id, recojo_lugar = resolver_recojo(data.get("sede_id"))
+        except ValueError as e:
+            return jsonify({"error": str(e)}), 400
+
     # Tarjeta: NUNCA se pide ni se acepta número de tarjeta, CVV ni titular —
     # Culqi tokeniza esos datos directamente en el navegador del cliente y nunca
     # tocan nuestro servidor.
@@ -200,6 +209,8 @@ def checkout():
         # poder agrupar KPIs geográficos sin parsear texto.
         distrito_id=data.get("distrito_id") if isinstance(data.get("distrito_id"), int) else None,
         nota=(data.get("nota") or "").strip()[:500] or None,
+        sede_id=sede_id,
+        recojo_lugar=recojo_lugar,
     )
 
     db.session.add(pedido)

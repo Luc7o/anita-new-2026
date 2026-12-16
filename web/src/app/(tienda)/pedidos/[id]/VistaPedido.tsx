@@ -32,6 +32,7 @@ type Pedido = {
   envio_nombre?: string;
   envio_telefono?: string;
   envio_direccion?: string | null;
+  recojo_lugar?: string | null;
   envio_distrito?: string | null;
   envio_provincia?: string | null;
   envio_tipo_documento?: string | null;
@@ -377,6 +378,12 @@ export function VistaPedido({ id }: { id: string }) {
                   <dt className="text-plum-soft">Recibe</dt>
                   <dd className="text-right text-plum">{pedido.envio_nombre} · {pedido.envio_telefono}</dd>
                 </div>
+                {pedido.tipo_entrega === "recojo" && pedido.recojo_lugar && (
+                  <div className="flex justify-between gap-4 border-b border-plum/10 py-3">
+                    <dt className="text-plum-soft">Recoges en</dt>
+                    <dd className="text-right text-plum">{pedido.recojo_lugar}</dd>
+                  </div>
+                )}
                 {pedido.envio_direccion && (
                   <div className="flex justify-between gap-4 border-b border-plum/10 py-3">
                     <dt className="text-plum-soft">Dirección</dt>

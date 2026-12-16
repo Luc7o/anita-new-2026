@@ -344,6 +344,12 @@ function Detalle({ id }) {
             )}
           </Tarjeta>
 
+          {p.tipo_entrega === "recojo" && p.recojo_lugar && (
+            <Tarjeta titulo="Lugar de recojo">
+              <p className="font-semibold text-plum wrap-anywhere">{p.recojo_lugar}</p>
+            </Tarjeta>
+          )}
+
           {p.tipo_entrega === "delivery" && direccion && (
             <Tarjeta titulo="Dirección de entrega">
               <p className="font-semibold text-plum wrap-anywhere">{p.envio_direccion}</p>
