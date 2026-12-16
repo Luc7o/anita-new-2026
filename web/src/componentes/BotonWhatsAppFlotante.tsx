@@ -31,7 +31,8 @@ export function BotonWhatsAppFlotante({ href }: { href: string }) {
       >
         {TEXTO}
       </span>
-      <span className="grid h-full w-full place-items-center rounded-full bg-[#0f6e57] text-white shadow-lg transition group-hover:scale-105 group-hover:bg-[#0b5a47] group-active:scale-95">
+      {/* Verde de marca de WhatsApp, con brillo verde alrededor para que resalte. */}
+      <span className="grid h-full w-full place-items-center rounded-full bg-[#25d366] text-white shadow-[0_6px_20px_rgba(37,211,102,0.5)] ring-2 ring-white/70 transition group-hover:scale-105 group-hover:bg-[#2be070] group-hover:shadow-[0_8px_28px_rgba(37,211,102,0.7)] group-active:scale-95 dark:ring-white/15">
         <IconoWhatsAppLogo size={30} />
       </span>
     </a>
