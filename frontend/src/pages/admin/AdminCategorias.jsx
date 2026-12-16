@@ -119,9 +119,10 @@ export default function AdminCategorias() {
     let lista = [...categorias];
 
     if (busqueda.trim()) {
-      const q = busqueda.trim().toLowerCase();
+      const sinTildes = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const q = sinTildes(busqueda.trim());
       lista = lista.filter(
-        (c) => c.nombre.toLowerCase().includes(q) || (c.descripcion || "").toLowerCase().includes(q)
+        (c) => sinTildes(c.nombre).includes(q) || sinTildes(c.descripcion).includes(q)
       );
     }
 

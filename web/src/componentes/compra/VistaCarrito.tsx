@@ -90,7 +90,7 @@ export function VistaCarrito() {
                       <div className="flex items-center rounded-xl border-[1.5px] border-plum/15">
                         <button type="button" onClick={() => conLinea(item.id, () => cambiarCantidad(item.id, item.cantidad - 1))} disabled={ocupado} aria-label={`Restar una unidad de ${p.nombre}`} className="flex h-11 w-11 items-center justify-center text-lg hover:text-berry disabled:opacity-50">−</button>
                         <span className="w-7 text-center font-bold tabular-nums" aria-live="polite">{item.cantidad}</span>
-                        <button type="button" onClick={() => conLinea(item.id, () => cambiarCantidad(item.id, item.cantidad + 1))} disabled={ocupado} aria-label={`Sumar una unidad de ${p.nombre}`} className="flex h-11 w-11 items-center justify-center text-lg hover:text-berry disabled:opacity-50">+</button>
+                        <button type="button" onClick={() => conLinea(item.id, () => cambiarCantidad(item.id, item.cantidad + 1))} disabled={ocupado || (item.disponible !== undefined && item.cantidad >= item.disponible)} aria-label={`Sumar una unidad de ${p.nombre}`} className="flex h-11 w-11 items-center justify-center text-lg hover:text-berry disabled:opacity-50">+</button>
                       </div>
                       <span className="precio text-lg">{soles(item.subtotal)}</span>
                     </div>
