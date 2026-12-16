@@ -11,6 +11,7 @@ import { useBloquearSalida, useSinGuardar } from "../../hooks/useSinGuardar.js";
 import { CAJA, ENLACE, Tarjeta } from "../../components/admin/Tarjetas.jsx";
 import { IconArrowLeft, IconChevronLeft, IconChevronRight, IconClose, IconSearch, IconUpload } from "../../components/Icons.jsx";
 import { TIENDA_URL } from "../../lib/appMode.js";
+import Desplegable from "../../components/Desplegable.jsx";
 
 const VACIO = {
   etiqueta: "",
@@ -389,19 +390,19 @@ export default function AdminPromociones() {
                   </div>
                   <div>
                     <label htmlFor="promo-tipo" className={etiquetaCampo}>A dónde lleva</label>
-                    <select id="promo-tipo" value={tipoEnlace} onChange={(e) => { setTipoEnlace(e.target.value); setError(""); }} className={campo}>
+                    <Desplegable id="promo-tipo" value={tipoEnlace} onChange={(e) => { setTipoEnlace(e.target.value); setError(""); }} className={campo}>
                       {TIPOS_ENLACE.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-                    </select>
+                    </Desplegable>
                   </div>
                 </div>
 
                 {tipoEnlace === "categoria" && (
                   <div>
                     <label htmlFor="promo-cat" className={etiquetaCampo}>Categoría</label>
-                    <select id="promo-cat" value={categoriaSlug} onChange={(e) => setCategoriaSlug(e.target.value)} className={campo}>
+                    <Desplegable id="promo-cat" value={categoriaSlug} onChange={(e) => setCategoriaSlug(e.target.value)} className={campo}>
                       <option value="">Elige una categoría…</option>
                       {categorias.filter((c) => c.activo !== false).map((c) => <option key={c.id} value={c.slug}>{c.nombre}</option>)}
-                    </select>
+                    </Desplegable>
                   </div>
                 )}
 

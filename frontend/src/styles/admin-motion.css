@@ -122,7 +122,7 @@ html.admin-dark .glass-strong {
 /* Dentro de la hoja de filtros, cada filtro ocupa todo el ancho y tiene altura de dedo. */
 .hoja-filtros { display: grid; gap: 0.75rem; }
 .hoja-filtros > select, .hoja-filtros > label, .hoja-filtros > div, .hoja-filtros > button { width: 100%; }
-.hoja-filtros select, .hoja-filtros input { min-height: 3rem; width: 100%; font-size: 1rem; }
+.hoja-filtros select, .hoja-filtros input, .hoja-filtros [data-desplegable] { min-height: 3rem; width: 100%; font-size: 1rem; }
 .hoja-filtros > label { display: grid; gap: 0.35rem; }
 @media (prefers-reduced-motion: reduce) {
   .hoja-panel, .hoja-panel-fondo { transition: none; }

@@ -13,6 +13,7 @@ import Spinner from "../../components/Spinner.jsx";
 import { CAJA } from "../../components/admin/Tarjetas.jsx";
 import { IconArrowLeft, IconCheck, IconPackage, IconPlus, IconSearch, IconTrash } from "../../components/Icons.jsx";
 import { ETIQUETA_DOCUMENTO } from "./AdminCompras.jsx";
+import Desplegable from "../../components/Desplegable.jsx";
 
 // Registrar lo que llegó de un proveedor: se toca el producto en la lista, se escribe cuántas
 // unidades llegaron de cada talla y color, y lo que costó cada una. Si es algo que la tienda aún
@@ -270,10 +271,10 @@ export default function AdminCompraNueva() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="compra-proveedor" className={ETIQUETA}>Proveedor</label>
-              <select id="compra-proveedor" value={proveedorId} onChange={(e) => setProveedorId(e.target.value)} className={CAMPO}>
+              <Desplegable id="compra-proveedor" value={proveedorId} onChange={(e) => setProveedorId(e.target.value)} className={CAMPO}>
                 <option value="">Elige un proveedor</option>
                 {proveedores?.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-              </select>
+              </Desplegable>
             </div>
             <div>
               <label htmlFor="compra-fecha" className={ETIQUETA}>Fecha de la compra</label>
@@ -282,9 +283,9 @@ export default function AdminCompraNueva() {
             <div>
               <label htmlFor="compra-tipo" className={ETIQUETA}>Documento <span className="font-normal text-plum-soft">(opcional)</span></label>
               <div className="flex gap-2">
-                <select id="compra-tipo" value={tipoDocumento} onChange={(e) => setTipoDocumento(e.target.value)} className={`${CAMPO} !w-32 shrink-0`}>
+                <Desplegable id="compra-tipo" value={tipoDocumento} onChange={(e) => setTipoDocumento(e.target.value)} className={`${CAMPO} !w-32 shrink-0`}>
                   {Object.entries(ETIQUETA_DOCUMENTO).map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
-                </select>
+                </Desplegable>
                 <input aria-label="Número del documento" maxLength={40} value={numeroDocumento} onChange={(e) => setNumeroDocumento(e.target.value)} placeholder="F001-00123" className={`${CAMPO} min-w-0`} />
               </div>
             </div>
@@ -541,10 +542,10 @@ function LineaNueva({ l, categorias, editar, quitar }) {
         </div>
         <div>
           <label htmlFor={`categoria-${id}`} className={ETIQUETA}>Categoría</label>
-          <select id={`categoria-${id}`} value={l.categoria_id} onChange={(e) => { const v = e.target.value; editar(() => ({ categoria_id: v })); }} className={CAMPO}>
+          <Desplegable id={`categoria-${id}`} value={l.categoria_id} onChange={(e) => { const v = e.target.value; editar(() => ({ categoria_id: v })); }} className={CAMPO}>
             <option value="">Elige una categoría</option>
             {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-          </select>
+          </Desplegable>
         </div>
         <div>
           <label htmlFor={`tallas-${id}`} className={ETIQUETA}>Tallas <span className="font-normal text-plum-soft">(si tiene)</span></label>

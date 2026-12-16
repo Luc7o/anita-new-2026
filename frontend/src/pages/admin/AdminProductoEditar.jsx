@@ -17,6 +17,7 @@ import EtiquetasCodigo from "../../components/admin/EtiquetasCodigo.jsx";
 import { SkeletonFormularioAdmin } from "../../components/admin/EsqueletosAdmin.jsx";
 import { CAJA, ENLACE, Tarjeta } from "../../components/admin/Tarjetas.jsx";
 import { IconArrowLeft, IconChevronLeft, IconChevronRight, IconClose, IconUpload } from "../../components/Icons.jsx";
+import Desplegable from "../../components/Desplegable.jsx";
 
 // Crear o editar un producto, a página completa: fotos primero, tallas y colores como etiquetas y
 // el stock en un cuadro de talla por color. Almacén entra aquí solo para el stock: el resto lo ve
@@ -290,10 +291,10 @@ export default function AdminProductoEditar() {
                       )}
                     </div>
                     {colores.length > 0 && (
-                      <select value={img.color} onChange={(e) => setImagenes((l) => l.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)))} aria-label={`Color de la foto ${i + 1}`} className="h-10 w-full border-t border-plum/10 bg-transparent px-2.5 text-sm text-plum">
+                      <Desplegable value={img.color} onChange={(e) => setImagenes((l) => l.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)))} aria-label={`Color de la foto ${i + 1}`} className="h-10 w-full border-t border-plum/10 bg-transparent px-2.5 text-sm text-plum">
                         <option value="">Todos los colores</option>
                         {colores.map((c) => <option key={c} value={c}>{c}</option>)}
-                      </select>
+                      </Desplegable>
                     )}
                   </li>
                 ))}
@@ -353,15 +354,15 @@ export default function AdminProductoEditar() {
 
           <Tarjeta titulo="Dónde aparece">
             <label htmlFor="prod-categoria" className={ETIQUETA}>Categoría</label>
-            <select id="prod-categoria" value={form.categoria_id} onChange={campo("categoria_id")} className={CAMPO}>
+            <Desplegable id="prod-categoria" value={form.categoria_id} onChange={campo("categoria_id")} className={CAMPO}>
               <option value="">Elige una…</option>
               {categorias.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-            </select>
+            </Desplegable>
             <label htmlFor="prod-genero" className={`${ETIQUETA} mt-5`}>Para quién {opcional}</label>
-            <select id="prod-genero" value={form.genero} onChange={campo("genero")} className={CAMPO}>
+            <Desplegable id="prod-genero" value={form.genero} onChange={campo("genero")} className={CAMPO}>
               <option value="">Sin definir</option>
               {GENEROS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-            </select>
+            </Desplegable>
           </Tarjeta>
 
           <Tarjeta titulo="En la tienda">

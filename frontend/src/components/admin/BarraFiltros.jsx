@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { IconSearch, IconClose } from "../Icons.jsx";
 import useConsulta from "../../hooks/useConsulta.js";
 import HojaPanel from "./HojaPanel.jsx";
+import Desplegable from "../Desplegable.jsx";
 
 // Búsqueda y filtros con el MISMO aspecto en todas las pantallas del panel:
 // buscador a la izquierda, filtros al lado y "Limpiar filtros" cuando hay alguno activo.
@@ -22,9 +23,9 @@ export function coincide(busqueda, ...campos) {
 
 export function SelectFiltro({ etiqueta, value, onChange, children }) {
   return (
-    <select aria-label={etiqueta} value={value} onChange={(e) => onChange(e.target.value)} className={`${claseControl} pl-4 pr-3`}>
+    <Desplegable aria-label={etiqueta} value={value} onChange={(e) => onChange(e.target.value)} className={`${claseControl} pl-4 pr-3`}>
       {children}
-    </select>
+    </Desplegable>
   );
 }
 
