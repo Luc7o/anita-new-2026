@@ -5,6 +5,7 @@ import { useFocusTrap } from "../../../hooks/useFocusTrap.js";
 import { useSinGuardar } from "../../../hooks/useSinGuardar.js";
 import { textoVariante } from "../../../utils/tallas.js";
 import Spinner from "../../../components/Spinner.jsx";
+import Desplegable from "../../../components/Desplegable.jsx";
 
 const OPCIONES = [
   { id: "merma", etiqueta: "Se dañó o se perdió", signo: -1, tipo: "merma", motivos: ["Se dañó", "Se perdió", "Falla de fábrica"] },
@@ -83,10 +84,10 @@ export default function ModalAjusteStock({ producto, variante, onCerrar, onHecho
         {tieneVariantes && (
           <div className="mt-5">
             <label htmlFor="ajuste-variante" className={ETIQUETA}>Talla y color</label>
-            <select id="ajuste-variante" value={varianteId} onChange={(e) => setVarianteId(e.target.value)} className={`${CAMPO} h-11`}>
+            <Desplegable id="ajuste-variante" value={varianteId} onChange={(e) => setVarianteId(e.target.value)} className={`${CAMPO} h-11`}>
               <option value="">Elige…</option>
               {producto.variantes.map((v) => <option key={v.variante_id} value={v.variante_id}>{textoVariante(v) || "Única"} (hay {v.stock})</option>)}
-            </select>
+            </Desplegable>
           </div>
         )}
 

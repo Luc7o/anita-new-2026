@@ -129,8 +129,10 @@ export function BotonGoogle({ texto = "continue_with", aceptaTerminos, bloqueado
   return (
     <div>
       <div className="relative">
-        {/* Sin la casilla marcada, el botón (un iframe de Google) queda tapado e inerte. */}
-        <div ref={contenedor} inert={bloqueado || undefined} className={`flex w-full justify-center ${bloqueado ? "opacity-50" : ""}`} />
+        {/* Sin la casilla marcada, el botón (un iframe de Google) queda tapado e inerte.
+            colorScheme light: con el tema oscuro, el navegador le pinta fondo blanco al iframe de
+            Google (que es claro) y se veía un rectángulo blanco alrededor del botón. */}
+        <div ref={contenedor} inert={bloqueado || undefined} style={{ colorScheme: "light" }} className={`flex w-full justify-center ${bloqueado ? "opacity-50" : ""}`} />
         {bloqueado && (
           <button
             type="button"

@@ -193,7 +193,20 @@ export function FormReclamo() {
             <label htmlFor="rc-pedido-num" className={claseLabel}>
               N° de pedido <span className="font-normal text-plum-soft">(opcional)</span>
             </label>
-            <input id="rc-pedido-num" maxLength={40} className={claseInput} value={form.numero_pedido} onChange={cambiar("numero_pedido")} />
+            <input
+              id="rc-pedido-num"
+              maxLength={40}
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder="Ej.: ANS-20261216-A1B2C3"
+              pattern="[A-Za-z0-9\-]+"
+              title="Usa solo letras, números y guiones"
+              aria-describedby="rc-pedido-num-ayuda"
+              className={claseInput}
+              value={form.numero_pedido}
+              onChange={(e) => fijar("numero_pedido", e.target.value.toUpperCase())}
+            />
+            <p id="rc-pedido-num-ayuda" className="mt-1 text-xs text-plum-soft">Usa solo letras, números y guiones.</p>
           </div>
         </div>
         <div>

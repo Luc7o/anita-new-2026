@@ -14,6 +14,7 @@ import BarraFiltros, { coincide } from "../../components/admin/BarraFiltros.jsx"
 import { CAJA } from "../../components/admin/Tarjetas.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { CAJERO, SUPERADMIN, ADMINISTRATIVO, VENTAS, ALMACEN } from "../../roles.js";
+import Desplegable from "../../components/Desplegable.jsx";
 
 const CLIENTE = "cliente";
 // Lo que puede hacer cada rol, en palabras de la tienda (los permisos reales: roles.js y roles.py).
@@ -291,7 +292,7 @@ export default function AdminUsuarios() {
                 <label htmlFor="staff-rol" className="mb-1.5 block text-sm font-semibold text-plum">
                   Rol
                 </label>
-                <select
+                <Desplegable
                   id="staff-rol"
                   value={form.rol}
                   onChange={actualizarCampo("rol")}
@@ -304,7 +305,7 @@ export default function AdminUsuarios() {
                         {label}
                       </option>
                     ))}
-                </select>
+                </Desplegable>
                 <p className="mt-1.5 text-xs text-plum-soft">{QUE_HACE[form.rol]}</p>
               </div>
             </div>
@@ -362,14 +363,14 @@ function Persona({ u, soyYo, roles, alCambiarRol, alCambiarEstado }) {
           <span className="px-4 text-sm font-semibold text-plum">{roles[u.rol] || u.rol}</span>
         ) : (
           <>
-            <select
+            <Desplegable
               value={u.rol}
               onChange={(e) => alCambiarRol(u, e.target.value)}
               aria-label={`Rol de ${nombre}`}
               className="h-10 w-44 rounded-full border border-plum/15 bg-[var(--admin-surface)] px-3.5 text-sm font-semibold text-plum transition-colors hover:border-plum focus:border-plum focus:outline-hidden"
             >
               {Object.entries(roles).map(([valor, label]) => <option key={valor} value={valor}>{label}</option>)}
-            </select>
+            </Desplegable>
             <button type="button" onClick={() => alCambiarEstado(u)} className={`min-h-10 w-24 rounded-full text-sm font-semibold transition-colors ${activo ? "text-plum-soft hover:text-peligro" : "text-exito hover:underline"}`}>
               {activo ? "Desactivar" : "Reactivar"}
             </button>
