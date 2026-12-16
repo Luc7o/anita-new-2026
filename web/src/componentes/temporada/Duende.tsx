@@ -2,13 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { fuegosArtificiales } from "@/lib/fuegosArtificiales";
-import { RelojDibujo } from "./RelojDibujo";
 
 // Mascota de temporada que camina por abajo de la pantalla y con la que se puede jugar: el
 // duendecito navideño (cargando un regalo) o, en Año Nuevo, el Relojito de medianoche. Un toque
 // la hace saltar (cinco seguidos la enojan y sale corriendo), se puede agarrar con el mouse o el
 // dedo y lanzarla; rebota en los bordes y, si cae fuerte o la agitan, queda mareada un rato.
-// El Relojito además marca la hora de Lima, al tocarlo dice cuánto falta para el año nuevo, al
+// El Relojito además, al tocarlo, dice cuánto falta para el año nuevo, al
 // agitarlo suenan sus campanitas, y a las 00:00 (hora de Lima) celebra con fuegos artificiales.
 // Toda la física va aquí; el aspecto de cada estado está en globals.css («Duende navideño»).
 // No aparece para quien pidió «reducir movimiento».
@@ -57,8 +56,12 @@ function cuentaRegresiva() {
 // Dibujo del duende en piezas (public/temporada/duende), todas del mismo tamaño para que calcen
 // encimadas: las dos piernas, que giran desde la cadera al caminar y patalear, y un cuerpo por
 // cara; globals.css deja visible el cuerpo que toca según data-cara.
+// El Relojito (public/temporada/reloj) va igual, con una cara más: feliz, para la medianoche.
 const PIERNAS = ["atras", "adelante"] as const;
-const CARAS = ["normal", "sorpresa", "mareado", "enojado"] as const;
+const DIBUJO: Record<Personaje, { carpeta: string; caras: readonly Cara[]; ancho: number; alto: number }> = {
+  duende: { carpeta: "duende", caras: ["normal", "sorpresa", "mareado", "enojado"], ancho: 139, alto: 240 },
+  reloj: { carpeta: "reloj", caras: ["normal", "sorpresa", "mareado", "enojado", "feliz"], ancho: 180, alto: 255 },
+};
 
 const entre = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const alAzar = (lista: string[]) => lista[Math.floor(Math.random() * lista.length)] ?? "";
@@ -67,8 +70,6 @@ export function Duende({ personaje = "duende" }: { personaje?: Personaje }) {
   const raiz = useRef<HTMLDivElement>(null);
   const giro = useRef<HTMLDivElement>(null);
   const globo = useRef<HTMLSpanElement>(null);
-  const manecillaHora = useRef<SVGLineElement>(null);
-  const manecillaMinuto = useRef<SVGLineElement>(null);
 
   useEffect(() => {
     const el = raiz.current;
@@ -104,7 +105,6 @@ export function Duende({ personaje = "duende" }: { personaje?: Personaje }) {
     let toques: number[] = [];
     let golpes = 0; // toques seguidos del Relojito: uno sí uno no dice la cuenta regresiva
     let meta = esReloj ? medianocheQueViene() : null;
-    let minutoMostrado = -1;
     // Agitarlo mientras se lo tiene agarrado: cambios de dirección en poco tiempo.
     let ultimoDx = 0;
     let vueltas: number[] = [];
@@ -281,18 +281,7 @@ export function Duende({ personaje = "duende" }: { personaje?: Personaje }) {
         sonandoHasta = 0;
         delete el.dataset.sonando;
       }
-      if (esReloj) {
-        if (meta && Date.now() >= meta && puntero === -1) celebrar();
-        // Manecillas con la hora de Lima (se mueven una vez por minuto).
-        const lima = ahoraEnLima();
-        const m = lima.getUTCMinutes();
-        if (m !== minutoMostrado) {
-          minutoMostrado = m;
-          const h = lima.getUTCHours() % 12;
-          manecillaHora.current?.setAttribute("transform", `rotate(${h * 30 + m * 0.5} 32 36)`);
-          manecillaMinuto.current?.setAttribute("transform", `rotate(${m * 6} 32 36)`);
-        }
-      }
+      if (esReloj && meta && Date.now() >= meta && puntero === -1) celebrar();
 
       if (hasta && t >= hasta) {
         if (estado === "mareado" || estado === "corre") ponerCara("normal");
@@ -380,7 +369,7 @@ export function Duende({ personaje = "duende" }: { personaje?: Personaje }) {
       }
 
       el.style.transform = `translate3d(${x}px, ${-y}px, 0)`;
-      // El Relojito es simétrico y no se voltea: así sus manecillas marcan bien la hora.
+      // El Relojito es simétrico y no se voltea (su carita y su hora quedan siempre derechas).
       g.style.transform = `rotate(${rot}deg) scaleX(${esReloj ? 1 : dir})`;
       cuadro = requestAnimationFrame(paso);
     };
@@ -408,21 +397,15 @@ export function Duende({ personaje = "duende" }: { personaje?: Personaje }) {
     };
   }, [personaje]);
 
-  if (personaje === "reloj") {
-    return (
-      <div ref={raiz} aria-hidden="true" className="duende duende-reloj" data-estado="camina" data-cara="normal">
-        <span ref={globo} className="duende-globo" />
-        <div ref={giro} className="duende-giro">
-          <div className="duende-cuerpo">
-            <RelojDibujo hora={manecillaHora} minuto={manecillaMinuto} />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  const dibujo = DIBUJO[personaje];
   return (
-    <div ref={raiz} aria-hidden="true" className="duende" data-estado="camina" data-cara="normal">
+    <div
+      ref={raiz}
+      aria-hidden="true"
+      className={personaje === "reloj" ? "duende duende-reloj" : "duende"}
+      data-estado="camina"
+      data-cara="normal"
+    >
       <span ref={globo} className="duende-globo" />
       <div ref={giro} className="duende-giro">
         <div className="duende-cuerpo">
@@ -430,22 +413,22 @@ export function Duende({ personaje = "duende" }: { personaje?: Personaje }) {
             <img
               key={pierna}
               className={`duende-foto duende-pierna duende-pierna-${pierna}`}
-              src={`/temporada/duende/pierna-${pierna}.webp`}
+              src={`/temporada/${dibujo.carpeta}/pierna-${pierna}.webp`}
               alt=""
-              width={139}
-              height={240}
+              width={dibujo.ancho}
+              height={dibujo.alto}
               draggable={false}
               decoding="async"
             />
           ))}
-          {CARAS.map((cara) => (
+          {dibujo.caras.map((cara) => (
             <img
               key={cara}
               className={`duende-foto duende-foto-${cara}`}
-              src={`/temporada/duende/cuerpo-${cara}.webp`}
+              src={`/temporada/${dibujo.carpeta}/cuerpo-${cara}.webp`}
               alt=""
-              width={139}
-              height={240}
+              width={dibujo.ancho}
+              height={dibujo.alto}
               draggable={false}
               decoding="async"
             />

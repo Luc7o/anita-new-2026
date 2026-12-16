@@ -752,31 +752,20 @@ html.tema-ano-nuevo:not(.dark) .logo-e::before { filter: brightness(0.8) saturat
 .duende[data-estado="agarrado"] .duende-pierna { animation: duende-pataleo 0.16s ease-in-out infinite alternate; }
 .duende[data-estado] .duende-pierna-atras { animation-direction: alternate-reverse; }
 .duende[data-estado="mareado"] .duende-cuerpo { animation: duende-tambaleo 0.5s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-/* Relojito de medianoche (Año Nuevo): mismo motor que el duende, dibujado en SVG
-   (componentes/temporada/RelojDibujo.tsx). Más ancho y bajito; una carita por data-cara; las
-   patitas giran desde la cadera y las campanitas tiemblan cuando suena (data-sonando). */
-.duende-reloj .duende-cuerpo { width: 64px; height: 80px; }
+/* Relojito de medianoche (Año Nuevo): mismo motor y mismas piezas que el duende, con sus
+   imágenes en public/temporada/reloj (lienzo de 180x255). Las piernas giran desde la bolita
+   de la cadera, escondida bajo el reloj; cuando suena (data-sonando) tiembla entero. */
+.duende-reloj .duende-cuerpo { width: 60px; height: 85px; }
 @media (max-width: 1023px) {
-  .duende-reloj .duende-cuerpo { width: 50px; height: 62px; }
+  .duende-reloj .duende-cuerpo { width: 46px; height: 65px; }
 }
-.reloj-svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.duende-reloj .duende-pierna { transform-box: fill-box; transform-origin: 50% 0; }
-.reloj-cara { opacity: 0; }
-.duende[data-cara="normal"] .reloj-cara-normal,
-.duende[data-cara="sorpresa"] .reloj-cara-sorpresa,
-.duende[data-cara="mareado"] .reloj-cara-mareado,
-.duende[data-cara="enojado"] .reloj-cara-enojado,
-.duende[data-cara="feliz"] .reloj-cara-feliz { opacity: 1; }
-.reloj-campanas { transform-box: fill-box; transform-origin: 50% 100%; }
-.duende-reloj[data-sonando] .reloj-campanas { animation: reloj-campanas 0.07s linear infinite alternate; }
-.duende-reloj[data-sonando] .duende-cuerpo { animation: reloj-temblor 0.09s linear infinite alternate; }
-@keyframes reloj-campanas {
-  from { transform: rotate(-9deg) translateY(-1px); }
-  to { transform: rotate(9deg) translateY(0); }
-}
+.duende-reloj .duende-pierna-atras { transform-origin: 38.3% 66.7%; }
+.duende-reloj .duende-pierna-adelante { transform-origin: 60.8% 66.7%; }
+.duende[data-cara="feliz"] .duende-foto-feliz { opacity: 1; }
+.duende-reloj[data-sonando] .duende-cuerpo { animation: reloj-temblor 0.08s linear infinite alternate; }
 @keyframes reloj-temblor {
-  from { transform: translateX(-1.5px); }
-  to { transform: translateX(1.5px); }
+  from { transform: translateX(-1.5px) rotate(-4deg); }
+  to { transform: translateX(1.5px) rotate(4deg); }
 }
 
 .duende-globo {
