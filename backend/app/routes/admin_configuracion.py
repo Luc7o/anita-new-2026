@@ -1,6 +1,6 @@
 import re
 from flask import Blueprint, request, jsonify
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.extensions import db
 from app.models import ConfiguracionTienda
 from app.utils.decorators import requiere_roles
@@ -106,7 +106,16 @@ def actualizar_configuracion_tienda():
             db.session.rollback()
             return jsonify({"error": str(e)}), 400
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError as e:
+        db.session.rollback()
+        # La base aún no conoce un tema nuevo (p. ej. Año Nuevo sin la migración 011): mejor un
+        # aviso claro que un «Error interno del servidor».
+        if "ck_tema_temporada_tema" in str(e.orig):
+            return jsonify({"error": "La base de datos aún no acepta ese tema de temporada: falta "
+                                     "aplicar la migración 011 (tema de Año Nuevo)."}), 400
+        raise
     return jsonify(_con_sedes(config))
 
 
