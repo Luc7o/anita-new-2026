@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { publicarBandeja } from "../../components/admin/notificaciones.js";
 import { Link } from "react-router-dom";
 import { api } from "../../api/client.js";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -50,6 +51,7 @@ export default function AdminInicio() {
     try {
       const [b, v] = await Promise.all([api.adminBandeja(), verVentas ? api.adminNegocio(rango(diasRef.current)) : null]);
       setBandeja(b);
+      publicarBandeja(b); // la campanita se actualiza con esto, sin pedirlo de nuevo
       if (t === turno.current) setVentas(v);
     } catch {
       setError(true);

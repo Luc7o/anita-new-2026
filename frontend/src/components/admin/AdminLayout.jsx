@@ -7,6 +7,7 @@ import { LayoutGroup, motion } from "motion/react";
 import BarraLateral from "./BarraLateral.jsx";
 import BarraInferiorPanel from "./BarraInferiorPanel.jsx";
 import BuscadorPanel from "./BuscadorPanel.jsx";
+import CampanaNotificaciones from "./CampanaNotificaciones.jsx";
 import { seccionesDelRol, ubicar } from "./secciones.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { IconSearch } from "../Icons.jsx";
@@ -156,6 +157,7 @@ export default function AdminLayout() {
           >
             <IconSearch size={18} />
           </button>
+          {rol && rol !== "cajero" && <CampanaNotificaciones lado="bottom" className="h-11 w-11" />}
         </header>
 
         <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-8">
