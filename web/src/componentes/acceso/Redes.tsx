@@ -10,7 +10,8 @@ function linkWhatsApp(numero: string | null) {
 }
 
 // Redes de la tienda, desde Configuración (si un dato está vacío, ese ícono no sale).
-export async function Redes({ className = "mt-6" }: { className?: string } = {}) {
+// conWhatsApp={false}: sin WhatsApp (en la tienda va en el botón flotante de la esquina).
+export async function Redes({ className = "mt-6", conWhatsApp = true }: { className?: string; conWhatsApp?: boolean } = {}) {
   const [c] = await db
     .select({
       whatsapp: configuracionTienda.whatsapp,
@@ -26,7 +27,7 @@ export async function Redes({ className = "mt-6" }: { className?: string } = {})
     [c.facebook, "Facebook", IconoFacebook],
     [c.instagram, "Instagram", IconoInstagram],
     [c.tiktok, "TikTok", IconoTikTok],
-    [linkWhatsApp(c.whatsapp), "WhatsApp", IconoWhatsApp],
+    [conWhatsApp ? linkWhatsApp(c.whatsapp) : null, "WhatsApp", IconoWhatsApp],
   ] as const;
   const conEnlace = enlaces.filter(([href]) => href?.trim());
   if (conEnlace.length === 0) return null;
