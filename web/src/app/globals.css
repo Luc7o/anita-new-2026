@@ -537,3 +537,63 @@ a, button, summary, label, [role="button"] { touch-action: manipulation; }
   }
   .carrusel::-webkit-scrollbar { display: none; }
 }
+
+/* ── Tema de temporada «Noche roja» (Navidad) ────────────────────────────────────────────
+   La clase tema-navidad la pone (tienda)/layout.tsx cuando el admin activa el tema. El rojo
+   reemplaza al magenta del logo en botones, destacados y foco; en oscuro, el fondo es carbón
+   con un toque rojizo. */
+html.tema-navidad {
+  --color-berry: #c8303b;
+  --color-berry-dark: #9e1f29;
+  --color-berry-light: #ff8f97;
+  --c-berry: 200 48 59;
+  --c-acento: 158 31 41;
+  --c-focus: 200 48 59;
+  --c-lilac: 251 231 232;
+}
+html.tema-navidad.dark:not(.admin-mode) {
+  --c-ivory: 22 17 19;
+  --c-chrome: 22 17 19;
+  --c-lilac: 66 27 32;
+  --c-acento: 255 143 151;
+  --c-focus: 255 143 151;
+}
+html.tema-navidad.dark:not(.admin-mode) ::selection { background: rgba(255, 143, 151, 0.3); }
+
+/* Copos de nieve (componentes/temporada/Nieve.tsx): cada copo cae de arriba abajo y su copo
+   interior se mece a los lados. Encima de todo, pero sin recibir clics. */
+.nieve {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+.copo {
+  position: absolute;
+  top: -2rem;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 3px rgb(28 26 29 / 0.35);
+  will-change: transform;
+  animation: copo-caer var(--duracion) linear var(--retraso) infinite;
+}
+.copo > span {
+  display: inline-block;
+  animation: copo-mecer calc(var(--duracion) / 3) ease-in-out var(--retraso) infinite alternate;
+}
+@keyframes copo-caer {
+  to { transform: translateY(calc(100vh + 3rem)) rotate(240deg); }
+}
+@keyframes copo-mecer {
+  from { transform: translateX(calc(var(--vaiven) * -1)); }
+  to { transform: translateX(var(--vaiven)); }
+}
+/* En celular, la mitad de copos. */
+@media (max-width: 639px) {
+  .copo:nth-child(2n) { display: none; }
+}
+/* Quien pidió reducir movimiento no ve copos cayendo. */
+@media (prefers-reduced-motion: reduce) {
+  .nieve { display: none; }
+}
